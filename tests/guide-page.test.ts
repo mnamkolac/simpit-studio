@@ -243,6 +243,32 @@ describe('trying it on screen', () => {
     click(`[data-zonetab="${zoneOf(c)}"]`); click(`.plan .ctl[data-id="${c.id}"]`);
     expect(text('#flyhost')).toContain('reaches the sim as a joystick');
   });
+  it('says of every switch of every aircraft that sends nothing why, and of no other', async () => {
+    const wrong: string[] = [];
+    for (const pack of packs.filter(p => p.zones?.length)) {
+      click('[data-stage=cockpit]'); click(`[data-cockpit=${pack.id}]`); click('[data-stage=try]'); await run(3000);
+      const ways = map(app.view().jobs)!.selectors, mine = app.view().profiles[0]!;
+      for (const c of pack.controls) {
+        const s = ways.filter(x => x.contacts.some(y => c.contacts?.some(k => k.key === y.key)));
+        if (s.length !== 1 || !app.view().cat.aircraft.panel.get(c.panel)?.zone) continue;
+        click(`[data-zonetab="${zoneOf(c)}"]`);
+        for (let i = 0; i < 2; i++) { click(`.plan .ctl[data-id="${c.id}"]`); await run(250); }
+        const said = [...root.querySelectorAll('#flyhost .sent li b')].some(b => b.textContent === s[0]!.label), why = /has nothing like this|Nothing is sent yet/.test(text('#flyhost .one'));
+        if (said === why) wrong.push(`${pack.id} ${mine.id} ${c.id}: sent ${said}, explained ${why}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+  it('explains the numbers still missing', async () => {
+    click('[data-stage=start]'); click('#example'); await run(1500);
+    const open = map(app.view().jobs)!.selectors.filter(x => x.contacts.some(y => y.value === null)), pack = app.view().cat.aircraft.pack;
+    expect(open.length).toBe(3);
+    for (const x of open) {
+      const c = pack.controls.find(y => y.contacts?.some(k => k.key === x.contacts[0]!.key))!;
+      click(`[data-zonetab="${zoneOf(c)}"]`); click(`.plan .ctl[data-id="${c.id}"]`); await run(200);
+      expect(text('#flyhost .one')).toContain(`the number for "${x.contacts[0]!.text}" still has to be read`);
+    }
+  });
 });
 
 describe('building it', () => {
