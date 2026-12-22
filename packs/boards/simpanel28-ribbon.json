@@ -1,0 +1,125 @@
+{
+  "$schema": "../../schemas/board-pack.schema.json",
+  "format": "simpit-board-pack",
+  "version": 1,
+  "id": "simpanel28-ribbon",
+  "aliases": ["SimPanel28x"],
+  "order": 5,
+  "menu": "SimPanel boards",
+  "label": "SimPanel28 on the J31 ribbon · 24 V",
+  "short": "SimPanel28 ribbon",
+  "desc": "a SimPanel28 on the J31 ribbon",
+  "volts": "24 V",
+  "link": "I²C on the main board's J31 ribbon",
+  "note": "Second board on the main board's J31 ribbon, sharing its Pro Micro: switch plugs and LED outputs only. Set JP2/JP3 for its address.",
+  "about": "**SimPanel on the J31 ribbon:** a second board that adds switch plugs and LED outputs only.",
+  "role": "expansion",
+  "expands": ["simpanel28", "simpanel56"],
+  "targets": ["dcs-bios", "simpit-link"],
+  "links": {},
+  "chips": [
+    {"id": "U2", "type": "mcp23017", "address": null, "iodir": ["0x7F", "0x7F"], "pullups": ["0x7F", "0x7F"], "closedReads": 0},
+    {"id": "U3", "type": "mcp23017", "address": null, "iodir": ["0x7F", "0x7F"], "pullups": ["0x7F", "0x7F"], "closedReads": 0}
+  ],
+  "addressSets": [
+    {"name": "JP2 on, JP3 open", "addresses": {"U2": "0x22", "U3": "0x23"}},
+    {"name": "JP2 open, JP3 on", "addresses": {"U2": "0x24", "U3": "0x25"}},
+    {"name": "JP2 on, JP3 on", "addresses": {"U2": "0x26", "U3": "0x27"}}
+  ],
+  "runs": ["^[A-H]\\d$", "^J2\\d$"],
+  "groups": [{"id": "plug", "name": "Switch inputs", "switchText": "24 V switch"}, {"id": "ind", "name": "LED outputs"}],
+  "pins": [
+    {"id": "A2", "group": "plug", "text": "SW1 · U2 GPA0", "short": "SW1", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPA0"}},
+    {"id": "A3", "group": "plug", "text": "SW2 · U2 GPA1", "short": "SW2", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPA1"}},
+    {"id": "A4", "group": "plug", "text": "SW3 · U2 GPA2", "short": "SW3", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPA2"}},
+    {"id": "A5", "group": "plug", "text": "SW4 · U2 GPA3", "short": "SW4", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPA3"}},
+    {"id": "A6", "group": "plug", "text": "SW5 · U2 GPA4", "short": "SW5", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPA4"}},
+    {"id": "A7", "group": "plug", "text": "SW6 · U2 GPA5", "short": "SW6", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPA5"}},
+    {"id": "A8", "group": "plug", "text": "SW7 · U2 GPA6", "short": "SW7", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPA6"}},
+    {"id": "B2", "group": "plug", "text": "SW8 · U2 GPB0", "short": "SW8", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPB0"}},
+    {"id": "B3", "group": "plug", "text": "SW9 · U2 GPB1", "short": "SW9", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPB1"}},
+    {"id": "B4", "group": "plug", "text": "SW10 · U2 GPB2", "short": "SW10", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPB2"}},
+    {"id": "B5", "group": "plug", "text": "SW11 · U2 GPB3", "short": "SW11", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPB3"}},
+    {"id": "B6", "group": "plug", "text": "SW12 · U2 GPB4", "short": "SW12", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPB4"}},
+    {"id": "B7", "group": "plug", "text": "SW13 · U2 GPB5", "short": "SW13", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPB5"}},
+    {"id": "B8", "group": "plug", "text": "SW14 · U2 GPB6", "short": "SW14", "caps": ["sw"], "at": {"on": "chip", "chip": "U2", "bit": "GPB6"}},
+    {"id": "C2", "group": "plug", "text": "SW15 · U3 GPA0", "short": "SW15", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPA0"}},
+    {"id": "C3", "group": "plug", "text": "SW16 · U3 GPA1", "short": "SW16", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPA1"}},
+    {"id": "C4", "group": "plug", "text": "SW17 · U3 GPA2", "short": "SW17", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPA2"}},
+    {"id": "C5", "group": "plug", "text": "SW18 · U3 GPA3", "short": "SW18", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPA3"}},
+    {"id": "C6", "group": "plug", "text": "SW19 · U3 GPA4", "short": "SW19", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPA4"}},
+    {"id": "C7", "group": "plug", "text": "SW20 · U3 GPA5", "short": "SW20", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPA5"}},
+    {"id": "C8", "group": "plug", "text": "SW21 · U3 GPA6", "short": "SW21", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPA6"}},
+    {"id": "D2", "group": "plug", "text": "SW22 · U3 GPB0", "short": "SW22", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPB0"}},
+    {"id": "D3", "group": "plug", "text": "SW23 · U3 GPB1", "short": "SW23", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPB1"}},
+    {"id": "D4", "group": "plug", "text": "SW24 · U3 GPB2", "short": "SW24", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPB2"}},
+    {"id": "D5", "group": "plug", "text": "SW25 · U3 GPB3", "short": "SW25", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPB3"}},
+    {"id": "D6", "group": "plug", "text": "SW26 · U3 GPB4", "short": "SW26", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPB4"}},
+    {"id": "D7", "group": "plug", "text": "SW27 · U3 GPB5", "short": "SW27", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPB5"}},
+    {"id": "D8", "group": "plug", "text": "SW28 · U3 GPB6", "short": "SW28", "caps": ["sw"], "at": {"on": "chip", "chip": "U3", "bit": "GPB6"}},
+    {
+      "id": "J30.1",
+      "group": "ind",
+      "text": "LED out 1 · U2 GPA7",
+      "short": "OUT1",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U2", "bit": "GPA7"}
+    },
+    {
+      "id": "J30.2",
+      "group": "ind",
+      "text": "LED out 2 · U2 GPB7",
+      "short": "OUT2",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U2", "bit": "GPB7"}
+    },
+    {
+      "id": "J30.3",
+      "group": "ind",
+      "text": "LED out 3 · U3 GPA7",
+      "short": "OUT3",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U3", "bit": "GPA7"}
+    },
+    {
+      "id": "J30.4",
+      "group": "ind",
+      "text": "LED out 4 · U3 GPB7",
+      "short": "OUT4",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U3", "bit": "GPB7"}
+    }
+  ],
+  "pairs": [],
+  "diagram": {
+    "kind": "blocks",
+    "blocks": [
+      {
+        "title": "Plug A · switches 1–7",
+        "sub": "Degson 3.81 mm, 24 V",
+        "rows": [{"fixed": "1", "text": "+24 V common"}, {"pin": "A2"}, {"pin": "A3"}, {"pin": "A4"}, {"pin": "A5"}, {"pin": "A6"}, {"pin": "A7"}, {"pin": "A8"}]
+      },
+      {
+        "title": "Plug B · switches 8–14",
+        "sub": "Degson 3.81 mm, 24 V",
+        "rows": [{"fixed": "1", "text": "+24 V common"}, {"pin": "B2"}, {"pin": "B3"}, {"pin": "B4"}, {"pin": "B5"}, {"pin": "B6"}, {"pin": "B7"}, {"pin": "B8"}]
+      },
+      {
+        "title": "Plug C · switches 15–21",
+        "sub": "Degson 3.81 mm, 24 V",
+        "rows": [{"fixed": "1", "text": "+24 V common"}, {"pin": "C2"}, {"pin": "C3"}, {"pin": "C4"}, {"pin": "C5"}, {"pin": "C6"}, {"pin": "C7"}, {"pin": "C8"}]
+      },
+      {
+        "title": "Plug D · switches 22–28",
+        "sub": "Degson 3.81 mm, 24 V",
+        "rows": [{"fixed": "1", "text": "+24 V common"}, {"pin": "D2"}, {"pin": "D3"}, {"pin": "D4"}, {"pin": "D5"}, {"pin": "D6"}, {"pin": "D7"}, {"pin": "D8"}]
+      },
+      {"title": "LED outputs J30", "sub": "5 V on/off, 330 Ω on board", "rows": [{"pin": "J30.1"}, {"pin": "J30.2"}, {"pin": "J30.3"}, {"pin": "J30.4"}]},
+      {"title": "Bus", "rows": [{"fixed": "J31", "text": "I²C ribbon from the main board"}, {"fixed": "P1", "text": "24 V switch supply"}]}
+    ]
+  }
+}

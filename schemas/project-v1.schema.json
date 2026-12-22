@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "simpit:project-v1",
+  "title": "p51-setup.json as written by the P-51D panel I/O map, draft 3",
+  "description": "Read only: the app loads this and saves version 2. Board names map through the aliases in the board packs.",
+  "type": "object",
+  "required": ["format", "version", "boards", "overrides"],
+  "properties": {
+    "format": { "const": "p51map-setup" },
+    "version": { "const": 1 },
+    "saved": { "type": "string" },
+    "boards": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "maxItems": 2,
+        "items": { "enum": ["SimPanel28", "SimPanel56", "Pro Micro", "BU0836X", "SimPanel28x", "SimPanel56x"] }
+      }
+    },
+    "overrides": { "type": "object", "additionalProperties": { "type": "string" } }
+  }
+}

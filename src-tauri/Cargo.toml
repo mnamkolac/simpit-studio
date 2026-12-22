@@ -1,0 +1,26 @@
+[package]
+name = "simpit-studio"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["net", "io-util", "sync", "macros", "rt"] }
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+futures-util = "0.3"
+serialport = { version = "4", default-features = false }
+socket2 = { version = "0.6", features = ["all"] }
+sha2 = "0.10"
+ureq = { version = "3", default-features = false }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

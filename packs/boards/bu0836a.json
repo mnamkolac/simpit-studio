@@ -1,0 +1,410 @@
+{
+  "$schema": "../../schemas/board-pack.schema.json",
+  "format": "simpit-board-pack",
+  "version": 1,
+  "id": "bu0836a",
+  "order": 22,
+  "menu": "Leo Bodnar boards",
+  "label": "Leo Bodnar BU0836A · HID",
+  "short": "BU0836A",
+  "desc": "a Leo Bodnar BU0836A, HID only",
+  "volts": "5 V",
+  "link": "USB: HID only, no DCS-BIOS, no outputs",
+  "note": "8 pots and 32 buttons, wired as a matrix of 6 rows and 6 columns. Each switch needs a diode once 3 or more can be closed together.",
+  "about": "**Leo Bodnar BU0836A:** 8 analog axes and 32 buttons in a 6 × 6 matrix with diodes. HID only.",
+  "role": "main",
+  "targets": ["bindings-sheet"],
+  "links": {"usbHid": true},
+  "runs": ["^AX\\d+$", "^IN\\d+$", "^S\\d+$"],
+  "groups": [
+    {
+      "id": "axis",
+      "name": "Analog axes",
+      "collapse": true,
+      "hints": {
+        "an": "HID axis: bind it in DCS controls where the module offers an axis for it.",
+        "ax": "HID axis: bind it in DCS controls where the module offers an axis for it."
+      }
+    },
+    {
+      "id": "btn",
+      "name": "Button inputs",
+      "collapse": true,
+      "hints": {
+        "sw": "Joystick button: bind it in DCS controls.",
+        "swp": "Joystick button: bind it in DCS controls.",
+        "enc": "Set this input pair as an encoder in Leo Bodnar's utility."
+      }
+    }
+  ],
+  "pins": [
+    {"id": "AX1", "group": "axis", "text": "analog 1 · HID axis X", "short": "X", "caps": ["an"], "at": {"on": "hid", "axis": "X"}},
+    {"id": "AX2", "group": "axis", "text": "analog 2 · HID axis Y", "short": "Y", "caps": ["an"], "at": {"on": "hid", "axis": "Y"}},
+    {"id": "AX3", "group": "axis", "text": "analog 3 · HID axis Z", "short": "Z", "caps": ["an"], "at": {"on": "hid", "axis": "Z"}},
+    {"id": "AX4", "group": "axis", "text": "analog 4 · HID axis Rx", "short": "Rx", "caps": ["an"], "at": {"on": "hid", "axis": "Rx"}},
+    {"id": "AX5", "group": "axis", "text": "analog 5 · HID axis Ry", "short": "Ry", "caps": ["an"], "at": {"on": "hid", "axis": "Ry"}},
+    {"id": "AX6", "group": "axis", "text": "analog 6 · HID axis Rz", "short": "Rz", "caps": ["an"], "at": {"on": "hid", "axis": "Rz"}},
+    {"id": "AX7", "group": "axis", "text": "analog 7 · HID axis Slider", "short": "Slider", "caps": ["an"], "at": {"on": "hid", "axis": "Slider"}},
+    {"id": "AX8", "group": "axis", "text": "analog 8 · HID axis Dial", "short": "Dial", "caps": ["an"], "at": {"on": "hid", "axis": "Dial"}},
+    {
+      "id": "S1",
+      "group": "btn",
+      "text": "row 1, column 1 · HID button 1",
+      "short": "BTN1",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 1}
+    },
+    {
+      "id": "S2",
+      "group": "btn",
+      "text": "row 1, column 2 · HID button 2",
+      "short": "BTN2",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 2}
+    },
+    {
+      "id": "S3",
+      "group": "btn",
+      "text": "row 1, column 3 · HID button 3",
+      "short": "BTN3",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 3}
+    },
+    {
+      "id": "S4",
+      "group": "btn",
+      "text": "row 1, column 4 · HID button 4",
+      "short": "BTN4",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 4}
+    },
+    {
+      "id": "S5",
+      "group": "btn",
+      "text": "row 1, column 5 · HID button 5",
+      "short": "BTN5",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 5}
+    },
+    {
+      "id": "S6",
+      "group": "btn",
+      "text": "row 1, column 6 · HID button 6",
+      "short": "BTN6",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 6}
+    },
+    {
+      "id": "S7",
+      "group": "btn",
+      "text": "row 2, column 1 · HID button 7",
+      "short": "BTN7",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 7}
+    },
+    {
+      "id": "S8",
+      "group": "btn",
+      "text": "row 2, column 2 · HID button 8",
+      "short": "BTN8",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 8}
+    },
+    {
+      "id": "S9",
+      "group": "btn",
+      "text": "row 2, column 3 · HID button 9",
+      "short": "BTN9",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 9}
+    },
+    {
+      "id": "S10",
+      "group": "btn",
+      "text": "row 2, column 4 · HID button 10",
+      "short": "BTN10",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 10}
+    },
+    {
+      "id": "S11",
+      "group": "btn",
+      "text": "row 2, column 5 · HID button 11",
+      "short": "BTN11",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 11}
+    },
+    {
+      "id": "S12",
+      "group": "btn",
+      "text": "row 2, column 6 · HID button 12",
+      "short": "BTN12",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 12}
+    },
+    {
+      "id": "S13",
+      "group": "btn",
+      "text": "row 3, column 1 · HID button 13",
+      "short": "BTN13",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 13}
+    },
+    {
+      "id": "S14",
+      "group": "btn",
+      "text": "row 3, column 2 · HID button 14",
+      "short": "BTN14",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 14}
+    },
+    {
+      "id": "S15",
+      "group": "btn",
+      "text": "row 3, column 3 · HID button 15",
+      "short": "BTN15",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 15}
+    },
+    {
+      "id": "S16",
+      "group": "btn",
+      "text": "row 3, column 4 · HID button 16",
+      "short": "BTN16",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 16}
+    },
+    {
+      "id": "S17",
+      "group": "btn",
+      "text": "row 3, column 5 · HID button 17",
+      "short": "BTN17",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 17}
+    },
+    {
+      "id": "S18",
+      "group": "btn",
+      "text": "row 3, column 6 · HID button 18",
+      "short": "BTN18",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 18}
+    },
+    {
+      "id": "S19",
+      "group": "btn",
+      "text": "row 4, column 1 · HID button 19",
+      "short": "BTN19",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 19}
+    },
+    {
+      "id": "S20",
+      "group": "btn",
+      "text": "row 4, column 2 · HID button 20",
+      "short": "BTN20",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 20}
+    },
+    {
+      "id": "S21",
+      "group": "btn",
+      "text": "row 4, column 3 · HID button 21",
+      "short": "BTN21",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 21}
+    },
+    {
+      "id": "S22",
+      "group": "btn",
+      "text": "row 4, column 4 · HID button 22",
+      "short": "BTN22",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 22}
+    },
+    {
+      "id": "S23",
+      "group": "btn",
+      "text": "row 4, column 5 · HID button 23",
+      "short": "BTN23",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 23}
+    },
+    {
+      "id": "S24",
+      "group": "btn",
+      "text": "row 4, column 6 · HID button 24",
+      "short": "BTN24",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 24}
+    },
+    {
+      "id": "S25",
+      "group": "btn",
+      "text": "row 5, column 1 · HID button 25",
+      "short": "BTN25",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 25}
+    },
+    {
+      "id": "S26",
+      "group": "btn",
+      "text": "row 5, column 2 · HID button 26",
+      "short": "BTN26",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 26}
+    },
+    {
+      "id": "S27",
+      "group": "btn",
+      "text": "row 5, column 3 · HID button 27",
+      "short": "BTN27",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 27}
+    },
+    {
+      "id": "S28",
+      "group": "btn",
+      "text": "row 5, column 4 · HID button 28",
+      "short": "BTN28",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 28}
+    },
+    {
+      "id": "S29",
+      "group": "btn",
+      "text": "row 5, column 5 · HID button 29",
+      "short": "BTN29",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 29}
+    },
+    {
+      "id": "S30",
+      "group": "btn",
+      "text": "row 5, column 6 · HID button 30",
+      "short": "BTN30",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 30}
+    },
+    {
+      "id": "S31",
+      "group": "btn",
+      "text": "row 6, column 1 · HID button 31",
+      "short": "BTN31",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 31}
+    },
+    {
+      "id": "S32",
+      "group": "btn",
+      "text": "row 6, column 2 · HID button 32",
+      "short": "BTN32",
+      "caps": ["sw", "swp"],
+      "wire": "Between its row and column pin, with a diode (1N4148) once 3 or more contacts can be closed together.",
+      "at": {"on": "hid", "button": 32}
+    }
+  ],
+  "pairs": [
+    ["S1", "S2"],
+    ["S3", "S4"],
+    ["S5", "S6"],
+    ["S7", "S8"],
+    ["S9", "S10"],
+    ["S11", "S12"],
+    ["S13", "S14"],
+    ["S15", "S16"],
+    ["S17", "S18"],
+    ["S19", "S20"],
+    ["S21", "S22"],
+    ["S23", "S24"],
+    ["S25", "S26"],
+    ["S27", "S28"],
+    ["S29", "S30"],
+    ["S31", "S32"]
+  ],
+  "diagram": {
+    "kind": "blocks",
+    "blocks": [
+      {
+        "title": "Analog 1–8",
+        "sub": "5 V, wiper and GND each",
+        "rows": [{"pin": "AX1"}, {"pin": "AX2"}, {"pin": "AX3"}, {"pin": "AX4"}, {"pin": "AX5"}, {"pin": "AX6"}, {"pin": "AX7"}, {"pin": "AX8"}]
+      },
+      {
+        "title": "Inputs 1–16",
+        "sub": "row and column of the matrix",
+        "rows": [
+          {"pin": "S1"},
+          {"pin": "S2"},
+          {"pin": "S3"},
+          {"pin": "S4"},
+          {"pin": "S5"},
+          {"pin": "S6"},
+          {"pin": "S7"},
+          {"pin": "S8"},
+          {"pin": "S9"},
+          {"pin": "S10"},
+          {"pin": "S11"},
+          {"pin": "S12"},
+          {"pin": "S13"},
+          {"pin": "S14"},
+          {"pin": "S15"},
+          {"pin": "S16"}
+        ]
+      },
+      {
+        "title": "Inputs 17–32",
+        "sub": "row and column of the matrix",
+        "rows": [
+          {"pin": "S17"},
+          {"pin": "S18"},
+          {"pin": "S19"},
+          {"pin": "S20"},
+          {"pin": "S21"},
+          {"pin": "S22"},
+          {"pin": "S23"},
+          {"pin": "S24"},
+          {"pin": "S25"},
+          {"pin": "S26"},
+          {"pin": "S27"},
+          {"pin": "S28"},
+          {"pin": "S29"},
+          {"pin": "S30"},
+          {"pin": "S31"},
+          {"pin": "S32"}
+        ]
+      }
+    ]
+  }
+}

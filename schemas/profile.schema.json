@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "simpit:profile",
+  "title": "Profile",
+  "description": "What the signals of one cockpit mean in one aircraft of one sim. The program on the PC translates with it; boards never see it.",
+  "type": "object",
+  "required": [ "format", "version", "id", "cockpit", "name", "sim", "map", "out" ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "simpit-profile" },
+    "version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "order": { "type": "number" },
+    "cockpit": { "type": "string", "description": "Id of the aircraft pack whose signals it translates" },
+    "name": { "type": "string", "description": "The aircraft: F4U-1D Corsair" },
+    "sim": { "type": "string", "description": "Id of the sim link: dcs, xplane, msfs" },
+    "simName": { "type": "string" },
+    "match": { "type": "array", "items": { "type": "string" }, "description": "Names the sim gives this aircraft, so the profile is picked by itself. * at the end = any ending. Left out = any aircraft." },
+    "same": { "type": "boolean", "description": "Signals not listed in map go to the sim under their own names: a cockpit built for this very aircraft" },
+    "map": { "type": "array", "items": { "$ref": "#/$defs/way" }, "description": "From the cockpit to the sim. One signal may have several ways." },
+    "out": { "type": "array", "items": { "$ref": "#/$defs/lamp" }, "description": "From the sim to lamps and meters" },
+    "left": { "type": "array", "items": { "type": "string" }, "description": "What this aircraft has and the cockpit doesn't" },
+    "about": { "type": "string" }
+  },
+  "$defs": {
+    "way": {
+      "type": "object",
+      "required": [ "from" ],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string", "description": "Signal of the cockpit" },
+        "to": { "type": "string", "description": "DCS-BIOS id · dref:… of X-Plane · event:… or var:… of MSFS" },
+        "text": { "type": "string", "description": "What the sim calls it" },
+        "values": { "type": "array", "items": { "type": [ "number", "null" ] }, "description": "Selector: value per position of the cockpit switch, null = send nothing" },
+        "acts": { "type": "array", "items": { "type": [ "string", "null" ] }, "description": "Selector: what to trigger per position. Encoder: one step down, one step up. cmd:… of X-Plane, event:… of MSFS (with a number after a space, if it takes one). If a position has none, the others are held down as long as the switch is there." },
+        "seek": { "type": "boolean", "description": "The sim takes only steps: step until its own value matches. With acts: trigger the act of this position until it does, for toggles" },
+        "scale": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Dial, or a selector whose own values run from 0 to a largest: value at 0 and at full" },
+        "step": { "type": "number", "description": "Encoder: size of one step; 0 = plain INC and DEC" },
+        "nudge": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Encoder on a rocker switch: value for down, for up, and at rest" },
+        "sure": { "type": "boolean", "description": "The sim's own list names these positions. Otherwise try them once." }
+      }
+    },
+    "lamp": {
+      "type": "object",
+      "required": [ "from", "to" ],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string", "description": "Value of the sim" },
+        "to": { "type": "string", "description": "Output signal of the cockpit" },
+        "text": { "type": "string" },
+        "on": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Lit from … to, both included. Left out = the value itself, scaled" },
+        "scale": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Value that is dark, value that is full. Default 0 and the sim's largest" }
+      }
+    }
+  }
+}

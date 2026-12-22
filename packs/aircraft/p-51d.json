@@ -1,0 +1,3217 @@
+{
+  "$schema": "../../schemas/aircraft-pack.schema.json",
+  "format": "simpit-aircraft-pack",
+  "version": 1,
+  "id": "p-51d",
+  "order": 1,
+  "name": "P-51D Mustang",
+  "shortName": "P-51D",
+  "title": "P-51D panel I/O map",
+  "sim": {
+    "id": "dcs",
+    "name": "DCS",
+    "link": "DCS-BIOS",
+    "inputNames": {"button": "JOY_BTN{n}", "axes": {"X": "JOY_X", "Y": "JOY_Y", "Z": "JOY_Z", "Rx": "JOY_RX", "Ry": "JOY_RY", "Rz": "JOY_RZ", "Slider": "JOY_SLIDER1", "Dial": "JOY_SLIDER2"}}
+  },
+  "source": {"kind": "dcs-bios-json", "module": "P-51D", "imported": "2026-12-22"},
+  "texts": {
+    "intro": "IFF, homing and Detrola are left out because DCS doesn't simulate them. Draft 3, 21 Dec 2026.",
+    "unwired": "Everything else in the DCS-BIOS P-51D module has a pin above, or a HID axis on QUAD. These are left off on purpose. Controls that don't fit the boards you chose are listed under Boards.",
+    "rules": [
+      "**Three-position toggles use two inputs.** The centre position is the one with no contact.",
+      "**Every selector leaves its rest position unwired:** ignition OFF, bomb-rocket SAFE, rocket release OFF, supercharger LOW, mixture IDLE CUT-OFF, flaps UP, fuel MAIN L.H., BC-602 OFF. Debounce selectors at 50 ms or more so the gap between detents never reads as the rest position.",
+      "**Detented levers get one microswitch per detent** (flaps, mixture). Firmware sends the value DCS expects for each detent and holds the last one between detents.",
+      "**Axes you fly with are USB game-controller axes** on the QUAD board (throttle, prop, twist grip): faster than DCS-BIOS, with DCS axis tuning, and usable in other sims. On a board without HID they fall back to DCS-BIOS; the twist grip then has nowhere to go.",
+      "**Trims read the pointer, not the knob.** An AS5600 sits on each indicator shaft behind a gear reduction, so the range is fixed and needs no homing. Firmware steps the DCS trim until it matches the pointer, so trims need a DCS-BIOS board.",
+      "**Guards get a reed switch**, so DCS sees the cover open before the switch moves (supercharger, starter, coolant, oil).",
+      "**24 V plugs take any switch**, old or new. The 5 V XH pins J21–J27 take only sensors, pots, encoders and new switches; give a switch there a 1 kΩ pull-up at the switch for about 5 mA of wetting. Never 24 V on an XH pin.",
+      "**Encoders, including their push contacts, stay on 5 V.** That is why the instrument panel gets the 5 V SimPanel56.",
+      "**Two kinds of light outputs.** J30 is on/off only (5 V, 330 Ω on board, for small indicator LEDs). L1/L2 are MOSFET PWM channels on the 12–24 V lights supply, up to 1 A, for the cockpit and UV lamps.",
+      "**Plug order follows the modules** where the counts allow, so a module comes out by pulling its own plugs. Exception: FRONT plug B is shared."
+    ],
+    "sources": "Sources: DCS-BIOS P-51D module (DCS-Skunkworks, P-51D.lua), the DCS: P-51D flight manual for panel layout, the SimPanel28 / SimPanel56 rev A notes, and leobodnar.com for the BU0836X (8 axes, 32 inputs, 16 encoders). Panel drawings are schematic and drawn for this map, so they can be shared.",
+    "drawingNote": "Schematic, not to scale · draft 3, 21 Dec 2026"
+  },
+  "share": {"I": "F"},
+  "slots": [
+    {"id": "P", "name": "PORT", "where": "Left console", "color": "#d8392d", "ink": "#ffffff", "link": "RS-485"},
+    {"id": "Q", "name": "QUAD", "where": "Throttle quadrant", "color": "#7c55d4", "ink": "#ffffff", "link": "USB: HID axes + DCS-BIOS serial"},
+    {"id": "F", "name": "FRONT", "where": "Switch box, engine panel, gear lights, floor valves", "color": "#2c6fdb", "ink": "#ffffff", "link": "RS-485"},
+    {"id": "S", "name": "STBD", "where": "Right console", "color": "#16a34a", "ink": "#ffffff", "link": "RS-485"},
+    {"id": "I", "name": "INSTR", "where": "Instrument panel and K-14 (later)", "color": "#e9a21a", "ink": "#16130c", "link": "RS-485"}
+  ],
+  "zones": [
+    {
+      "id": "left",
+      "name": "Left console",
+      "title": "LEFT CONSOLE  ·  seen from the seat",
+      "w": 1200,
+      "h": 700,
+      "slots": ["P", "Q"],
+      "forward": {"text": "FORWARD  →", "x": 1170, "anchor": "end"},
+      "notes": [
+        {
+          "x": 850,
+          "y": 440,
+          "w": 330,
+          "lines": [
+            {"text": "Left cockpit lamp (A-7), set by COCKPIT LTS", "contact": "light#2"},
+            {"text": "QUAD: own Pro Micro on USB, HID axes", "board": "Q"},
+            {"text": "Trims: AS5600 on the pointer shafts"},
+            {"text": "Spare: C5–C8, D2–D8, J28, J29, L2", "spare": "P"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "front",
+      "name": "Front",
+      "title": "FRONT  ·  instrument panel, switch box, floor",
+      "w": 1200,
+      "h": 1150,
+      "slots": ["F", "I"],
+      "extras": [{"text": "GEAR LIGHTS · PRESS TO TEST", "x": 690, "y": 551, "size": 9.5}, {"frame": [690, 805, 200, 140]}, {"text": "ROCKETS", "x": 790, "y": 822, "size": 9, "dim": true}],
+      "notes": [
+        {
+          "x": 40,
+          "y": 790,
+          "w": 500,
+          "lines": [
+            {"text": "Left UV lamp (C-5), set by the L.H. rheostat", "contact": "light#0"},
+            {"text": "Right UV lamp (C-5), set by the U.V. rheostat", "contact": "light#1"},
+            {"text": "FRONT is full: 28/28 inputs, 7/7 XH. Spare: J29, J30.4", "spare": "F"},
+            {"text": "INSTR is the 5 V board: encoder contacts are 5 V parts", "board": "I"},
+            {"text": "Spare on INSTR: B3–H8 (48 inputs), J30.2–J32.4", "spare": "I"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "name": "Right console",
+      "title": "RIGHT CONSOLE  ·  seen from the seat",
+      "w": 1200,
+      "h": 760,
+      "slots": ["S"],
+      "forward": {"text": "←  FORWARD", "x": 310, "anchor": "start"},
+      "notes": [
+        {
+          "x": 240,
+          "y": 575,
+          "w": 390,
+          "lines": [
+            {"text": "Right cockpit lamp (A-7), set by COCKPIT LTS", "contact": "light#3"},
+            {"text": "BC-602 transmit lamp", "contact": "vhftx#0"},
+            {"text": "Channel lamps A–D are lit by the isostat itself"},
+            {"text": "Spare: D8, J28, J29, J30.2–J30.4, L2", "spare": "S"},
+            {"text": "IFF, homing, Detrola: not in DCS, not wired"}
+          ]
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {"id": "rad", "name": "RADIATOR AIR CONTROLS", "title": "RADIATOR AIR CONTROLS", "zone": "left", "style": "panel", "rect": [40, 70, 400, 220]},
+    {"id": "thr", "name": "THROTTLE QUADRANT", "title": "THROTTLE QUADRANT", "zone": "left", "style": "panel", "rect": [480, 50, 320, 330]},
+    {"id": "salvo", "name": "BOMB SALVO", "title": "BOMB SALVO", "zone": "left", "style": "panel", "rect": [840, 50, 150, 140]},
+    {"id": "gear", "name": "LANDING GEAR", "title": "LANDING GEAR", "zone": "left", "style": "panel", "rect": [840, 210, 150, 200]},
+    {"id": "flap", "name": "FLAPS", "title": "FLAPS", "zone": "left", "style": "panel", "rect": [40, 320, 180, 210]},
+    {"id": "carb", "name": "CARBURETOR AIR", "title": "CARBURETOR AIR", "zone": "left", "style": "panel", "rect": [240, 320, 200, 210]},
+    {"id": "trim", "name": "TRIM TABS", "title": "TRIM TABS", "zone": "left", "style": "panel", "rect": [480, 410, 340, 250]},
+    {"id": "lfloor", "name": "FLOOR, LEFT OF SEAT", "title": "FLOOR, LEFT OF SEAT", "zone": "left", "style": "floor", "rect": [40, 560, 400, 110]},
+    {"id": "k14", "name": "K-14 SIGHT", "title": "K-14 SIGHT", "zone": "front", "style": "panel", "rect": [520, 40, 160, 90]},
+    {"id": "k14sel", "name": "K-14 SEL / DIM", "title": "K-14 SEL / DIM", "zone": "front", "style": "panel", "rect": [40, 150, 110, 300]},
+    {
+      "id": "ip",
+      "name": "Instrument panel",
+      "zone": "front",
+      "style": "instrument",
+      "rect": [170, 140, 860, 380],
+      "plaque": {"title": "INSTRUMENT PANEL", "text": "gauges run on the ESP32 nodes, not on this map"},
+      "gauges": [
+        {"x": 300, "y": 210, "r": 38, "label": "CLOCK"},
+        {"x": 400, "y": 210, "r": 38, "label": "COMPASS"},
+        {"x": 800, "y": 210, "r": 38, "label": "SUCTION"},
+        {"x": 900, "y": 210, "r": 38, "label": "MANIFOLD"},
+        {"x": 300, "y": 320, "r": 40, "label": "AIRSPEED"},
+        {"x": 420, "y": 320, "r": 40, "label": "DIR. GYRO"},
+        {"x": 600, "y": 318, "r": 52, "label": "FLIGHT IND."},
+        {"x": 780, "y": 320, "r": 40, "label": "TACH"},
+        {"x": 880, "y": 320, "r": 38, "label": "COOLANT"},
+        {"x": 970, "y": 320, "r": 36, "label": "CARB AIR"},
+        {"x": 300, "y": 440, "r": 40, "label": "ALTIMETER"},
+        {"x": 420, "y": 440, "r": 40, "label": "TURN & BANK"},
+        {"x": 600, "y": 440, "r": 40, "label": "CLIMB"},
+        {"x": 780, "y": 440, "r": 40, "label": "ENGINE"},
+        {"x": 880, "y": 440, "r": 38, "label": "HYDRAULIC"},
+        {"x": 970, "y": 440, "r": 36, "label": "ACCEL."}
+      ]
+    },
+    {"id": "ecp", "name": "ENGINE CONTROL PANEL", "title": "ENGINE CONTROL PANEL", "zone": "front", "style": "panel", "rect": [110, 560, 450, 190]},
+    {"id": "gearlt", "name": "Gear lights", "zone": "front", "style": "panel", "rect": [590, 530, 200, 88]},
+    {"id": "park", "name": "PARKING BRAKE", "title": "PARKING BRAKE", "zone": "front", "style": "panel", "rect": [840, 530, 120, 90]},
+    {"id": "fsp", "name": "FRONT SWITCH PANEL", "title": "FRONT SWITCH PANEL", "zone": "front", "style": "panel", "rect": [570, 628, 420, 327]},
+    {"id": "floor", "name": "FLOOR", "title": "FLOOR", "zone": "front", "style": "floor", "rect": [250, 985, 700, 125]},
+    {"id": "canopy", "name": "CANOPY CRANK", "title": "CANOPY CRANK", "zone": "right", "style": "panel", "rect": [30, 60, 180, 150]},
+    {"id": "canrel", "name": "EMERG. CANOPY RELEASE", "title": "EMERG. CANOPY RELEASE", "zone": "right", "style": "panel", "rect": [30, 225, 180, 85]},
+    {"id": "oxy", "name": "OXYGEN REGULATOR", "title": "OXYGEN REGULATOR", "zone": "right", "style": "panel", "rect": [30, 325, 180, 175]},
+    {"id": "reckey", "name": "RECOGNITION LIGHTS KEY", "title": "RECOGNITION LIGHTS KEY", "zone": "right", "style": "panel", "rect": [240, 55, 200, 85]},
+    {"id": "elec", "name": "ELECTRICAL CONTROL PANEL", "title": "ELECTRICAL CONTROL PANEL", "zone": "right", "style": "panel", "rect": [240, 150, 390, 400]},
+    {"id": "aps13", "name": "AN/APS-13 RADAR", "title": "AN/APS-13 RADAR", "zone": "right", "style": "panel", "rect": [645, 150, 160, 400]},
+    {"id": "detrola", "name": "DETROLA  (not in DCS)", "title": "DETROLA  (not in DCS)", "zone": "right", "style": "dummy", "rect": [645, 595, 220, 150]},
+    {"id": "vhf", "name": "VHF  BC-602", "title": "VHF  BC-602", "zone": "right", "style": "panel", "rect": [825, 60, 160, 480]},
+    {"id": "iff", "name": "IFF  (not in DCS)", "title": "IFF  (not in DCS)", "zone": "right", "style": "dummy", "rect": [1000, 60, 185, 302]},
+    {"id": "homing", "name": "HOMING  (not in DCS)", "title": "HOMING  (not in DCS)", "zone": "right", "style": "dummy", "rect": [1000, 375, 185, 200]},
+    {"id": "rfloor", "name": "FLOOR, RIGHT OF SEAT", "title": "FLOOR, RIGHT OF SEAT", "zone": "right", "style": "floor", "rect": [890, 590, 295, 140]}
+  ],
+  "controls": [
+    {
+      "id": "coolant",
+      "label": "Coolant radiator air",
+      "panel": "rad",
+      "status": "wired",
+      "signals": ["COOLANT_CONTROL", "COOLANT_CONTROL_COVER"],
+      "positions": "AUTOMATIC / OPEN / CLOSE / OFF",
+      "note": "OFF is the spring-return rest position, so it has no contact. The guard holds the switch in AUTOMATIC.",
+      "contacts": [
+        {
+          "key": "coolant#0",
+          "type": "sw",
+          "text": "AUTOMATIC",
+          "slot": "P",
+          "signal": "COOLANT_CONTROL",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Radiator Air Controls › Radiator coolant Auto"
+        },
+        {
+          "key": "coolant#1",
+          "type": "sw",
+          "text": "OPEN (spring)",
+          "slot": "P",
+          "signal": "COOLANT_CONTROL",
+          "value": 3,
+          "valueSource": "dcs-input",
+          "binding": "Radiator Air Controls › Radiator coolant Open"
+        },
+        {
+          "key": "coolant#2",
+          "type": "sw",
+          "text": "CLOSE (spring)",
+          "slot": "P",
+          "signal": "COOLANT_CONTROL",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Radiator Air Controls › Radiator coolant Close"
+        },
+        {
+          "key": "coolant#3",
+          "type": "sw",
+          "text": "guard open (reed)",
+          "slot": "P",
+          "signal": "COOLANT_CONTROL_COVER",
+          "value": 1,
+          "valueSource": "assumed",
+          "valueNote": "1 = guard open",
+          "binding": "Radiator Air Controls › Radiator coolant Cover",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [
+        {"mode": "position", "signal": "COOLANT_CONTROL_COVER", "contacts": ["coolant#3"], "noContact": {"value": 0}},
+        {"mode": "position", "signal": "COOLANT_CONTROL", "contacts": ["coolant#0", "coolant#1", "coolant#2"], "noContact": {"value": 0}}
+      ],
+      "draw": {
+        "symbol": "tog",
+        "x": 105,
+        "y": 180,
+        "tag": [105, 252],
+        "guard": true,
+        "three": true,
+        "labels": [[0, -58, "COOLANT", 11], [0, -42, "AUTOMATIC", 8.5], [0, 36, "CLOSE · OFF · OPEN", 8.5]]
+      }
+    },
+    {
+      "id": "oil",
+      "label": "Oil radiator air",
+      "panel": "rad",
+      "status": "wired",
+      "signals": ["OIL_CONTROL", "OIL_CONTROL_COVER"],
+      "positions": "AUTOMATIC / OPEN / CLOSE / OFF",
+      "note": "Same as the coolant switch.",
+      "contacts": [
+        {
+          "key": "oil#0",
+          "type": "sw",
+          "text": "AUTOMATIC",
+          "slot": "P",
+          "signal": "OIL_CONTROL",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Radiator Air Controls › Radiator oil Auto"
+        },
+        {
+          "key": "oil#1",
+          "type": "sw",
+          "text": "OPEN (spring)",
+          "slot": "P",
+          "signal": "OIL_CONTROL",
+          "value": 3,
+          "valueSource": "dcs-input",
+          "binding": "Radiator Air Controls › Radiator oil Open"
+        },
+        {
+          "key": "oil#2",
+          "type": "sw",
+          "text": "CLOSE (spring)",
+          "slot": "P",
+          "signal": "OIL_CONTROL",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Radiator Air Controls › Radiator oil Close"
+        },
+        {
+          "key": "oil#3",
+          "type": "sw",
+          "text": "guard open (reed)",
+          "slot": "P",
+          "signal": "OIL_CONTROL_COVER",
+          "value": 1,
+          "valueSource": "assumed",
+          "valueNote": "1 = guard open",
+          "binding": "Radiator Air Controls › Radiator oil Cover",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [
+        {"mode": "position", "signal": "OIL_CONTROL_COVER", "contacts": ["oil#3"], "noContact": {"value": 0}},
+        {"mode": "position", "signal": "OIL_CONTROL", "contacts": ["oil#0", "oil#1", "oil#2"], "noContact": {"value": 0}}
+      ],
+      "draw": {"symbol": "tog", "x": 200, "y": 180, "tag": [200, 252], "guard": true, "three": true, "labels": [[0, -58, "OIL", 11], [0, -42, "AUTOMATIC", 8.5], [0, 36, "CLOSE · OFF · OPEN", 8.5]]}
+    },
+    {
+      "id": "ldglt",
+      "label": "Landing light",
+      "panel": "rad",
+      "status": "wired",
+      "signals": ["LANDING_LIGHT"],
+      "positions": "ON / OFF",
+      "contacts": [
+        {
+          "key": "ldglt#0",
+          "type": "sw",
+          "text": "ON",
+          "slot": "P",
+          "signal": "LANDING_LIGHT",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Environment System › Landing Light",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "LANDING_LIGHT", "contacts": ["ldglt#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 290, "y": 180, "tag": [290, 252], "labels": [[0, -58, "LANDING", 11], [0, -45, "LIGHT", 11], [0, -28, "ON", 8.5], [0, 36, "OFF", 8.5]]}
+    },
+    {
+      "id": "lfluor",
+      "label": "Left UV (fluorescent) light rheostat",
+      "panel": "rad",
+      "status": "wired",
+      "signals": ["LEFT_FLUORESCENT_LIGHT"],
+      "positions": "OFF / START / ON…DIM",
+      "note": "10 k pot. Sets the left UV lamp at the instrument panel (FRONT L1).",
+      "noteOtherBoard": "10 k pot. Sets the left UV lamp at the instrument panel (a FRONT light channel).",
+      "contacts": [{"key": "lfluor#0", "type": "an", "text": "rheostat", "slot": "P", "signal": "LEFT_FLUORESCENT_LIGHT", "binding": "Axis Commands › Left Fluorescent Light"}],
+      "logic": [{"mode": "analog", "signal": "LEFT_FLUORESCENT_LIGHT", "contact": "lfluor#0"}],
+      "draw": {"symbol": "knob", "x": 385, "y": 185, "tag": [385, 252], "r": 24, "labels": [[0, -63, "L.H. FLUOR", 11], [0, -50, "LIGHT", 11], [-30, 38, "OFF", 8], [30, 38, "START", 8]]}
+    },
+    {
+      "id": "mixture",
+      "label": "Mixture lever",
+      "panel": "thr",
+      "status": "wired",
+      "signals": ["MIXTURE_CONTROL"],
+      "positions": "IDLE CUT-OFF / RUN / EMERGENCY FULL RICH",
+      "note": "Two microswitches; IDLE CUT-OFF is no contact. Sent through DCS-BIOS over the quadrant board's own USB serial, next to its HID axes.",
+      "noteOtherBoard": "Two microswitches; IDLE CUT-OFF is no contact.",
+      "contacts": [
+        {"key": "mixture#0", "type": "sw", "text": "RUN", "slot": "Q", "signal": "MIXTURE_CONTROL", "value": 1, "valueSource": "dcs-input", "binding": "Flight Control › Mixture RUN"},
+        {
+          "key": "mixture#1",
+          "type": "sw",
+          "text": "EMERGENCY FULL RICH",
+          "slot": "Q",
+          "signal": "MIXTURE_CONTROL",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Flight Control › Mixture EMERGENCY FULL RICH"
+        }
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "MIXTURE_CONTROL",
+          "contacts": ["mixture#0", "mixture#1"],
+          "noContact": {"value": 0, "afterMs": 1500, "onlyFrom": ["mixture#0"]},
+          "noContactBinding": "Flight Control › Mixture IDLE CUT OFF"
+        }
+      ],
+      "draw": {"symbol": "lever", "x": 545, "y": 210, "tag": [545, 352], "knob": "#c9302c", "top": 110, "bot": 330, "labels": [[0, -112, "MIXTURE", 10]]}
+    },
+    {
+      "id": "prop",
+      "label": "Propeller RPM lever",
+      "panel": "thr",
+      "status": "wired",
+      "signals": ["PROPELLER_RPM"],
+      "note": "AS5600 on a USB game-controller axis, bound in DCS controls. Gets DCS axis tuning and works in other sims; DCS-BIOS PROPELLER_RPM is not used.",
+      "noteOtherBoard": "AS5600 sensor. On a HID board it is a game-controller axis bound in DCS controls, with DCS axis tuning; on a DCS-BIOS-only board it sends PROPELLER_RPM.",
+      "contacts": [
+        {
+          "key": "prop#0",
+          "type": "ax",
+          "text": "HID axis",
+          "slot": "Q",
+          "signal": "PROPELLER_RPM",
+          "hid": "prefer",
+          "hidText": "HID axis (PROPELLER_RPM unused)",
+          "binding": "Axis Commands › Engine RPM Setting"
+        }
+      ],
+      "logic": [{"mode": "analog", "signal": "PROPELLER_RPM", "contact": "prop#0"}],
+      "draw": {"symbol": "lever", "x": 625, "y": 180, "tag": [625, 352], "knob": "#1b1b1b", "top": 110, "bot": 330, "labels": [[0, -82, "PROP", 10]]}
+    },
+    {
+      "id": "throttle",
+      "label": "Throttle",
+      "panel": "thr",
+      "status": "wired",
+      "signals": ["THROTTLE"],
+      "note": "AS5600 on a USB game-controller axis, bound in DCS controls. DCS-BIOS THROTTLE is not used.",
+      "noteOtherBoard": "AS5600 sensor. On a HID board it is a game-controller axis bound in DCS controls; on a DCS-BIOS-only board it sends THROTTLE.",
+      "contacts": [
+        {
+          "key": "throttle#0",
+          "type": "ax",
+          "text": "HID axis",
+          "slot": "Q",
+          "signal": "THROTTLE",
+          "hid": "prefer",
+          "hidText": "HID axis (THROTTLE unused)",
+          "binding": "Axis Commands › Throttle"
+        }
+      ],
+      "logic": [{"mode": "analog", "signal": "THROTTLE", "contact": "throttle#0"}],
+      "draw": {"symbol": "lever", "x": 720, "y": 170, "tag": [708, 352], "knob": "#262626", "grip": true, "top": 110, "bot": 330, "labels": [[0, -72, "THROTTLE", 10]]}
+    },
+    {
+      "id": "mic",
+      "label": "Microphone button (throttle grip)",
+      "panel": "thr",
+      "status": "wired",
+      "signals": ["MICROPHONE_ON"],
+      "note": "HID button: bind it to the mic in DCS and as push-to-talk in SRS.",
+      "noteOtherBoard": "On a HID board, bind it to the mic in DCS and as push-to-talk in SRS. On a DCS-BIOS-only board it sends MICROPHONE_ON, without SRS push-to-talk.",
+      "contacts": [
+        {
+          "key": "mic#0",
+          "type": "sw",
+          "text": "HID button",
+          "slot": "Q",
+          "signal": "MICROPHONE_ON",
+          "hid": "prefer",
+          "hidText": "HID button (MICROPHONE_ON unused)",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Communications › COMM Push to talk (call radio menu)"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "MICROPHONE_ON", "contacts": ["mic#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "push", "x": 752, "y": 168, "tag": [770, 205], "r": 6}
+    },
+    {
+      "id": "frict",
+      "label": "Throttle and prop/mixture friction locks",
+      "panel": "thr",
+      "status": "mechanical",
+      "signals": ["LOCK_THROTTLE", "LOCK_PROPELLER_MIXTURE"],
+      "note": "Mechanical friction only; nothing to read.",
+      "draw": {"symbol": "knob", "x": 600, "y": 312, "tag": [660, 312], "r": 9}
+    },
+    {
+      "id": "twist",
+      "label": "Throttle twist grip (K-14 range)",
+      "panel": "thr",
+      "status": "wired",
+      "note": "Not in DCS-BIOS; bind it as the gunsight range axis in DCS. Optional: you mostly fly procedures.",
+      "noteOtherBoard": "Not in DCS-BIOS, so it needs a HID board; bind it as the gunsight range axis in DCS. Optional: you mostly fly procedures.",
+      "contacts": [{"key": "twist#0", "type": "ax", "text": "HID axis", "slot": "Q", "hid": "only", "hidText": "HID axis (not in DCS-BIOS)", "binding": "Axis Commands › K-14 Range to target"}],
+      "draw": {"symbol": "txt", "x": 760, "y": 245, "tag": [770, 278], "labels": [[10, 0, "TWIST GRIP", 8.5]]}
+    },
+    {
+      "id": "salvoL",
+      "label": "Bomb salvo, left",
+      "panel": "salvo",
+      "status": "wired",
+      "signals": ["LFT_PYLOD_SLVO"],
+      "contacts": [
+        {
+          "key": "salvoL#0",
+          "type": "sw",
+          "text": "pulled",
+          "slot": "P",
+          "signal": "LFT_PYLOD_SLVO",
+          "value": 1,
+          "valueSource": "assumed",
+          "valueNote": "1 = pulled",
+          "binding": "Systems › Bomb salvo release Left"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "LFT_PYLOD_SLVO", "contacts": ["salvoL#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "pull", "x": 885, "y": 122, "tag": [885, 166], "labels": [[0, -36, "L", 11]]}
+    },
+    {
+      "id": "salvoR",
+      "label": "Bomb salvo, right",
+      "panel": "salvo",
+      "status": "wired",
+      "signals": ["RT_PYLOD_SLVO"],
+      "contacts": [
+        {
+          "key": "salvoR#0",
+          "type": "sw",
+          "text": "pulled",
+          "slot": "P",
+          "signal": "RT_PYLOD_SLVO",
+          "value": 1,
+          "valueSource": "assumed",
+          "valueNote": "1 = pulled",
+          "binding": "Systems › Bomb salvo release Right"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "RT_PYLOD_SLVO", "contacts": ["salvoR#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "pull", "x": 950, "y": 122, "tag": [950, 166], "labels": [[0, -36, "R", 11]]}
+    },
+    {
+      "id": "gear",
+      "label": "Landing gear handle",
+      "panel": "gear",
+      "status": "wired",
+      "signals": ["LANDING_GEAR_CONTR0L_HANDLE"],
+      "positions": "UP / DOWN",
+      "note": "One microswitch at UP; DOWN is no contact.",
+      "contacts": [
+        {
+          "key": "gear#0",
+          "type": "sw",
+          "text": "UP",
+          "slot": "P",
+          "signal": "LANDING_GEAR_CONTR0L_HANDLE",
+          "value": null,
+          "valueNote": "Move the handle UP in the DCS cockpit and read the number in the DCS-BIOS Hub: 0 or 1",
+          "binding": "Systems › Landing Gear Up"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "LANDING_GEAR_CONTR0L_HANDLE", "contacts": ["gear#0"], "noContact": {"value": null}, "noContactBinding": "Systems › Landing Gear Down"}],
+      "draw": {"symbol": "lever", "x": 915, "y": 300, "tag": [915, 395], "knob": "#d9d4c4", "top": 245, "bot": 370, "wheel": true, "labels": [[-34, -48, "UP", 10], [-34, 62, "DOWN", 10]]}
+    },
+    {
+      "id": "flaps",
+      "label": "Flap handle",
+      "panel": "flap",
+      "status": "wired",
+      "signals": ["FLAPS_CONTROL_HANDLE"],
+      "positions": "UP / 10° / 20° / 30° / 40° / 50°, one detent each",
+      "note": "One microswitch per detent; UP is no contact. DCS-BIOS takes the handle as a pot, so firmware sends one value per detent: read the six values off the handle in the DCS-BIOS Hub. Between detents it keeps the last one.",
+      "contacts": [
+        {"key": "flaps#0", "type": "sw", "text": "10°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": 52428, "valueSource": "dcs-input"},
+        {"key": "flaps#1", "type": "sw", "text": "20°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": 39321, "valueSource": "dcs-input"},
+        {"key": "flaps#2", "type": "sw", "text": "30°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": 26214, "valueSource": "dcs-input"},
+        {"key": "flaps#3", "type": "sw", "text": "40°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": 13107, "valueSource": "dcs-input"},
+        {"key": "flaps#4", "type": "sw", "text": "50°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": 0, "valueSource": "dcs-input"}
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "FLAPS_CONTROL_HANDLE",
+          "contacts": ["flaps#0", "flaps#1", "flaps#2", "flaps#3", "flaps#4"],
+          "noContact": {"value": 65535, "afterMs": 1500, "onlyFrom": ["flaps#0"]}
+        }
+      ],
+      "draw": {
+        "symbol": "lever",
+        "x": 130,
+        "y": 400,
+        "tag": [130, 508],
+        "knob": "#1b1b1b",
+        "top": 365,
+        "bot": 490,
+        "detents": true,
+        "labels": [[30, -32, "UP", 9], [30, -7, "10", 8.5], [30, 18, "20", 8.5], [30, 43, "30", 8.5], [30, 68, "40", 8.5], [30, 90, "50", 8.5]]
+      }
+    },
+    {
+      "id": "ramair",
+      "label": "Carburetor ram air lever",
+      "panel": "carb",
+      "status": "wired",
+      "signals": ["CARB_COLD_AIR"],
+      "positions": "RAM AIR / UNRAMMED FILTERED AIR",
+      "note": "Analog (pot or AS5600), so in-between positions work as in DCS.",
+      "contacts": [
+        {
+          "key": "ramair#0",
+          "type": "an",
+          "text": "lever angle",
+          "slot": "P",
+          "signal": "CARB_COLD_AIR",
+          "valueSource": "dcs-input",
+          "valueNote": "0 = UNRAMMED FILTERED AIR, full = RAM AIR",
+          "binding": "Axis Commands › Cold Air Control"
+        }
+      ],
+      "logic": [{"mode": "analog", "signal": "CARB_COLD_AIR", "contact": "ramair#0"}],
+      "draw": {"symbol": "lever", "x": 290, "y": 420, "tag": [290, 508], "knob": "#1b1b1b", "top": 375, "bot": 480, "labels": [[0, -62, "RAM AIR", 9.5], [0, 72, "UNRAMMED", 8.5]]}
+    },
+    {
+      "id": "hotair",
+      "label": "Carburetor hot air lever",
+      "panel": "carb",
+      "status": "wired",
+      "signals": ["CARB_WARM_AIR"],
+      "positions": "NORMAL / HOT",
+      "note": "Analog, like the ram air lever.",
+      "contacts": [
+        {
+          "key": "hotair#0",
+          "type": "an",
+          "text": "lever angle",
+          "slot": "P",
+          "signal": "CARB_WARM_AIR",
+          "valueSource": "dcs-input",
+          "valueNote": "0 = HOT, full = NORMAL",
+          "binding": "Axis Commands › Warm Air Control"
+        }
+      ],
+      "logic": [{"mode": "analog", "signal": "CARB_WARM_AIR", "contact": "hotair#0"}],
+      "draw": {"symbol": "lever", "x": 390, "y": 420, "tag": [390, 508], "knob": "#1b1b1b", "top": 375, "bot": 480, "labels": [[0, -62, "HOT AIR", 9.5], [0, 72, "HOT", 8.5]]}
+    },
+    {
+      "id": "ruddertrim",
+      "label": "Rudder trim knob",
+      "panel": "trim",
+      "status": "wired",
+      "signals": ["RUDDER_TRIM", "RUDDER_TRIM_G"],
+      "note": "AS5600 on the pointer shaft behind a gear reduction, like the real indicator: absolute, fixed range, no homing. Firmware compares the pointer with the trim position DCS exports (RUDDER_TRIM_G) and sends RUDDER_TRIM steps until they match.",
+      "contacts": [{"key": "ruddertrim#0", "type": "an", "text": "pointer angle", "slot": "P", "signal": "RUDDER_TRIM", "binding": "Axis Commands › Trim Rudder"}],
+      "logic": [{"mode": "follow", "signal": "RUDDER_TRIM", "readback": "RUDDER_TRIM_G", "contact": "ruddertrim#0"}],
+      "draw": {"symbol": "knob", "x": 570, "y": 525, "tag": [570, 600], "r": 34, "dial": true, "labels": [[0, -58, "RUDDER TRIM", 10]]}
+    },
+    {
+      "id": "ailtrim",
+      "label": "Aileron trim knob",
+      "panel": "trim",
+      "status": "wired",
+      "signals": ["AILERON_TRIM", "AILERON_TRIM_G"],
+      "note": "AS5600 on the pointer shaft behind a gear reduction, like the real indicator: absolute, fixed range, no homing. Firmware compares the pointer with the trim position DCS exports (AILERON_TRIM_G) and sends AILERON_TRIM steps until they match.",
+      "contacts": [{"key": "ailtrim#0", "type": "an", "text": "pointer angle", "slot": "P", "signal": "AILERON_TRIM", "binding": "Axis Commands › Trim Aileron"}],
+      "logic": [{"mode": "follow", "signal": "AILERON_TRIM", "readback": "AILERON_TRIM_G", "contact": "ailtrim#0"}],
+      "draw": {"symbol": "knob", "x": 760, "y": 475, "tag": [760, 520], "r": 26, "dial": true, "labels": [[0, -50, "AILERON", 10]]}
+    },
+    {
+      "id": "elevtrim",
+      "label": "Elevator trim wheel",
+      "panel": "trim",
+      "status": "wired",
+      "signals": ["ELEVATOR_TRIM", "ELEVATOR_TRIM_G"],
+      "note": "AS5600 on the pointer shaft behind a gear reduction, like the real indicator: absolute, fixed range, no homing. Firmware compares the pointer with the trim position DCS exports (ELEVATOR_TRIM_G) and sends ELEVATOR_TRIM steps until they match.",
+      "contacts": [{"key": "elevtrim#0", "type": "an", "text": "pointer angle", "slot": "P", "signal": "ELEVATOR_TRIM", "binding": "Axis Commands › Trim Elevator"}],
+      "logic": [{"mode": "follow", "signal": "ELEVATOR_TRIM", "readback": "ELEVATOR_TRIM_G", "contact": "elevtrim#0"}],
+      "draw": {"symbol": "wheel", "x": 670, "y": 575, "tag": [670, 640], "r": 48, "labels": [[0, -56, "ELEVATOR", 10]]}
+    },
+    {
+      "id": "defrost",
+      "label": "Windshield defroster knob",
+      "panel": "lfloor",
+      "status": "wired",
+      "signals": ["DEFROSTER"],
+      "positions": "OFF … ON",
+      "contacts": [{"key": "defrost#0", "type": "an", "text": "pot", "slot": "P", "signal": "DEFROSTER"}],
+      "logic": [{"mode": "analog", "signal": "DEFROSTER", "contact": "defrost#0"}],
+      "draw": {"symbol": "knob", "x": 110, "y": 625, "tag": [170, 625], "r": 18, "labels": [[0, -28, "DEFROSTER", 9.5]]}
+    },
+    {
+      "id": "armrest",
+      "label": "Arm rest",
+      "panel": "lfloor",
+      "status": "mechanical",
+      "signals": ["ARM_REST"],
+      "note": "Mechanical.",
+      "draw": {"symbol": "plate", "x": 280, "y": 625, "tag": [370, 625], "w": 60, "h": 22, "labels": [[0, -20, "ARM REST", 9.5]]}
+    },
+    {
+      "id": "mask",
+      "label": "K-14 fixed reticle mask lever",
+      "panel": "k14",
+      "status": "wired",
+      "signals": ["RET_MASK_LVR"],
+      "contacts": [
+        {
+          "key": "mask#0",
+          "type": "sw",
+          "text": "mask down",
+          "slot": "I",
+          "signal": "RET_MASK_LVR",
+          "value": null,
+          "valueNote": "Move the mask lever down in the DCS cockpit and read the number in the DCS-BIOS Hub: 0 or 1",
+          "binding": "K-14 gunsight › Gunsight fixed ring blanc lever",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "RET_MASK_LVR", "contacts": ["mask#0"], "noContact": {"value": null}}],
+      "draw": {"symbol": "tog", "x": 560, "y": 82, "tag": [560, 112]}
+    },
+    {
+      "id": "wingspan",
+      "label": "K-14 wingspan selector",
+      "panel": "k14",
+      "status": "no-pin",
+      "signals": ["WING_SPAN_SEL"],
+      "note": "No analog pin left on INSTR. D10 can read it if you drop lighting channel 2 (remove JP6).",
+      "noteOtherBoard": "Needs an analog input. The draft-2 INSTR board has none left.",
+      "contacts": [{"key": "wingspan#0", "type": "an", "text": "selector", "slot": "I", "signal": "WING_SPAN_SEL", "optional": true, "binding": "Axis Commands › K-14 Target span"}],
+      "logic": [{"mode": "analog", "signal": "WING_SPAN_SEL", "contact": "wingspan#0"}],
+      "draw": {"symbol": "knob", "x": 640, "y": 82, "tag": [640, 112], "r": 13}
+    },
+    {
+      "id": "gyrosel",
+      "label": "K-14 gyro selector",
+      "panel": "k14sel",
+      "status": "wired",
+      "signals": ["GUNSIGHT_FIXED_GYRO"],
+      "positions": "FIXED / FIXED & GYRO / GYRO",
+      "note": "FIXED & GYRO (middle) is no contact.",
+      "contacts": [
+        {
+          "key": "gyrosel#0",
+          "type": "sw",
+          "text": "FIXED",
+          "slot": "I",
+          "signal": "GUNSIGHT_FIXED_GYRO",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "binding": "K-14 gunsight › Gunsight mode FIXED"
+        },
+        {
+          "key": "gyrosel#1",
+          "type": "sw",
+          "text": "GYRO",
+          "slot": "I",
+          "signal": "GUNSIGHT_FIXED_GYRO",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "K-14 gunsight › Gunsight mode GYRO"
+        }
+      ],
+      "logic": [
+        {"mode": "position", "signal": "GUNSIGHT_FIXED_GYRO", "contacts": ["gyrosel#0", "gyrosel#1"], "noContact": {"value": 1}, "noContactBinding": "K-14 gunsight › Gunsight mode FIXED GYRO"}
+      ],
+      "draw": {"symbol": "rot", "x": 95, "y": 215, "tag": [95, 262], "r": 20, "angles": [[150, "FIXED"], [90, "F+G"], [30, "GYRO"]], "ptr": 90}
+    },
+    {
+      "id": "gyromotor",
+      "label": "K-14 gyro motor",
+      "panel": "k14sel",
+      "status": "wired",
+      "signals": ["GUNSIGHT_ON_OFF"],
+      "positions": "ON / OFF",
+      "contacts": [
+        {
+          "key": "gyromotor#0",
+          "type": "sw",
+          "text": "ON",
+          "slot": "I",
+          "signal": "GUNSIGHT_ON_OFF",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "K-14 gunsight › Gunsight gyromotor power",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "GUNSIGHT_ON_OFF", "contacts": ["gyromotor#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 95, "y": 318, "tag": [95, 354], "labels": [[0, -24, "ON", 8]]}
+    },
+    {
+      "id": "dimmer",
+      "label": "K-14 dimmer rheostat",
+      "panel": "k14sel",
+      "status": "wired",
+      "signals": ["GUNSIGHT_BRT"],
+      "contacts": [{"key": "dimmer#0", "type": "an", "text": "rheostat", "slot": "I", "signal": "GUNSIGHT_BRT", "binding": "Axis Commands › K-14 Brightness"}],
+      "logic": [{"mode": "analog", "signal": "GUNSIGHT_BRT", "contact": "dimmer#0"}],
+      "draw": {"symbol": "knob", "x": 95, "y": 395, "tag": [95, 430], "r": 16}
+    },
+    {
+      "id": "clockknob",
+      "label": "Clock knob",
+      "panel": "ip",
+      "status": "wired",
+      "signals": ["CLOCK_ADJUST_BUTTON", "CLOCK_ADJUST"],
+      "note": "Pull-and-turn: an encoder plus a microswitch for the pull.",
+      "contacts": [
+        {
+          "key": "clockknob#0",
+          "type": "swp",
+          "text": "knob pulled",
+          "slot": "I",
+          "signal": "CLOCK_ADJUST_BUTTON",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Front Dash › Clock Winding/Adjust",
+          "bindingFlips": true
+        },
+        {
+          "key": "clockknob#1",
+          "type": "enc",
+          "text": "encoder",
+          "slot": "I",
+          "signal": "CLOCK_ADJUST",
+          "binding": "Front Dash › Clock Winding/Adjust Decrease",
+          "bindingMore": "Front Dash › Clock Winding/Adjust Increase"
+        }
+      ],
+      "logic": [
+        {"mode": "position", "signal": "CLOCK_ADJUST_BUTTON", "contacts": ["clockknob#0"], "send": "step-until", "noContact": {"value": 0}},
+        {"mode": "encoder", "signal": "CLOCK_ADJUST", "contact": "clockknob#1", "dec": "-3200", "inc": "+3200"}
+      ],
+      "draw": {"symbol": "enc", "x": 262, "y": 238, "tag": [262, 262], "r": 10}
+    },
+    {
+      "id": "compassknob",
+      "label": "Remote compass course knob",
+      "panel": "ip",
+      "status": "wired",
+      "signals": ["REMOTE_COMPASS_SET"],
+      "contacts": [
+        {
+          "key": "compassknob#0",
+          "type": "enc",
+          "text": "encoder",
+          "slot": "I",
+          "signal": "REMOTE_COMPASS_SET",
+          "binding": "Front Dash › Compass course Decrease",
+          "bindingMore": "Front Dash › Compass course Increase"
+        }
+      ],
+      "logic": [{"mode": "encoder", "signal": "REMOTE_COMPASS_SET", "contact": "compassknob#0", "dec": "-3200", "inc": "+3200"}],
+      "draw": {"symbol": "enc", "x": 362, "y": 238, "tag": [372, 262], "r": 10}
+    },
+    {
+      "id": "dgknob",
+      "label": "Directional gyro cage/set knob",
+      "panel": "ip",
+      "status": "wired",
+      "signals": ["HDG_CAGE_BUTTON", "HDG_CAGE_ROTARY"],
+      "note": "Push-to-cage encoder (EC11 with switch). 5 V only, hence the 5 V board.",
+      "noteOtherBoard": "Push-to-cage encoder (EC11 with switch). Encoder and push contact are 5 V parts.",
+      "contacts": [
+        {
+          "key": "dgknob#0",
+          "type": "swp",
+          "text": "pushed (cage)",
+          "slot": "I",
+          "signal": "HDG_CAGE_BUTTON",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Front Dash › Directional gyro Cage/Uncage",
+          "bindingFlips": true
+        },
+        {
+          "key": "dgknob#1",
+          "type": "enc",
+          "text": "encoder",
+          "slot": "I",
+          "signal": "HDG_CAGE_ROTARY",
+          "binding": "Front Dash › Directional gyro heading Decrease",
+          "bindingMore": "Front Dash › Directional gyro heading Increase"
+        }
+      ],
+      "logic": [
+        {"mode": "position", "signal": "HDG_CAGE_BUTTON", "contacts": ["dgknob#0"], "noContact": {"value": 0}},
+        {"mode": "encoder", "signal": "HDG_CAGE_ROTARY", "contact": "dgknob#1", "dec": "-3200", "inc": "+3200"}
+      ],
+      "draw": {"symbol": "enc", "x": 382, "y": 348, "tag": [382, 372], "r": 10}
+    },
+    {
+      "id": "ahknob",
+      "label": "Flight indicator cage knob",
+      "panel": "ip",
+      "status": "wired",
+      "signals": ["CAGE_BUTTON"],
+      "note": "CAGE_ROTARY is left out: the pull alone cages it.",
+      "contacts": [
+        {
+          "key": "ahknob#0",
+          "type": "sw",
+          "text": "pulled (caged)",
+          "slot": "I",
+          "signal": "CAGE_BUTTON",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Front Dash › Horizon Cage",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "CAGE_BUTTON", "contacts": ["ahknob#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "push", "x": 548, "y": 365, "tag": [540, 390], "r": 9}
+    },
+    {
+      "id": "ahpitch",
+      "label": "Flight indicator pitch adjust",
+      "panel": "ip",
+      "status": "wired",
+      "signals": ["PITCH_ADJUST"],
+      "contacts": [
+        {
+          "key": "ahpitch#0",
+          "type": "enc",
+          "text": "encoder",
+          "slot": "I",
+          "signal": "PITCH_ADJUST",
+          "binding": "Front Dash › Horizon pitch Decrease",
+          "bindingMore": "Front Dash › Horizon pitch Increase"
+        }
+      ],
+      "logic": [{"mode": "encoder", "signal": "PITCH_ADJUST", "contact": "ahpitch#0", "dec": "-3200", "inc": "+3200"}],
+      "draw": {"symbol": "enc", "x": 652, "y": 365, "tag": [668, 390], "r": 9}
+    },
+    {
+      "id": "ahcagerot",
+      "label": "Flight indicator cage rotary",
+      "panel": "ip",
+      "status": "mechanical",
+      "signals": ["CAGE_ROTARY"],
+      "note": "Covered by the cage pull (CAGE_BUTTON).",
+      "draw": {"symbol": "none", "x": 0, "y": 0}
+    },
+    {
+      "id": "altknob",
+      "label": "Altimeter setting knob",
+      "panel": "ip",
+      "status": "wired",
+      "signals": ["SET_PRESSURE"],
+      "note": "Used every flight, so ENC1.",
+      "noteOtherBoard": "Used every flight: give it a dedicated encoder header where the board has one.",
+      "contacts": [
+        {
+          "key": "altknob#0",
+          "type": "enc",
+          "text": "encoder",
+          "slot": "I",
+          "signal": "SET_PRESSURE",
+          "binding": "Front Dash › Altimeter pressure set Decrease",
+          "bindingMore": "Front Dash › Altimeter pressure set Increase"
+        }
+      ],
+      "logic": [{"mode": "encoder", "signal": "SET_PRESSURE", "contact": "altknob#0", "dec": "-3200", "inc": "+3200"}],
+      "draw": {"symbol": "enc", "x": 262, "y": 468, "tag": [262, 492], "r": 10}
+    },
+    {
+      "id": "gknob",
+      "label": "Accelerometer reset knob",
+      "panel": "ip",
+      "status": "wired",
+      "signals": ["ACCELEROMETER_RST"],
+      "contacts": [
+        {"key": "gknob#0", "type": "sw", "text": "turned to reset", "slot": "I", "signal": "ACCELEROMETER_RST", "value": 1, "valueSource": "dcs-input", "binding": "Front Dash › G-meter Reset"}
+      ],
+      "logic": [{"mode": "position", "signal": "ACCELEROMETER_RST", "contacts": ["gknob#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "push", "x": 932, "y": 468, "tag": [932, 492], "r": 8}
+    },
+    {
+      "id": "radarlamp",
+      "label": "Tail warning radar lamp",
+      "panel": "ip",
+      "status": "wired",
+      "signals": ["RADAR_WARNING_LIGHT"],
+      "contacts": [{"key": "radarlamp#0", "type": "led", "text": "lamp", "slot": "I", "signal": "RADAR_WARNING_LIGHT"}],
+      "logic": [{"mode": "output", "signal": "RADAR_WARNING_LIGHT", "contact": "radarlamp#0"}],
+      "draw": {"symbol": "lamp", "x": 985, "y": 172, "tag": [985, 200], "color": "#ffe14a", "labels": [[0, -18, "RADAR", 8]]}
+    },
+    {
+      "id": "superch",
+      "label": "Supercharger",
+      "panel": "ecp",
+      "status": "wired",
+      "signals": ["SUPERCHARGER_AUTO_LOW_HIGH", "SUPERCHARGER_SWITCH_COVER"],
+      "positions": "AUTO / LOW / HIGH",
+      "note": "LOW is the middle, no contact. HIGH springs back to LOW.",
+      "contacts": [
+        {
+          "key": "superch#0",
+          "type": "sw",
+          "text": "AUTO",
+          "slot": "F",
+          "signal": "SUPERCHARGER_AUTO_LOW_HIGH",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "binding": "Engine Control Panel › Supercharger switch AUTO"
+        },
+        {
+          "key": "superch#1",
+          "type": "sw",
+          "text": "HIGH (spring)",
+          "slot": "F",
+          "signal": "SUPERCHARGER_AUTO_LOW_HIGH",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Engine Control Panel › Supercharger switch HIGH"
+        },
+        {
+          "key": "superch#2",
+          "type": "sw",
+          "text": "guard open (reed)",
+          "slot": "F",
+          "signal": "SUPERCHARGER_SWITCH_COVER",
+          "value": 1,
+          "valueSource": "assumed",
+          "valueNote": "1 = guard open",
+          "binding": "Engine Control Panel › Supercharger switch Cover",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [
+        {"mode": "position", "signal": "SUPERCHARGER_SWITCH_COVER", "contacts": ["superch#2"], "noContact": {"value": 0}},
+        {
+          "mode": "position",
+          "signal": "SUPERCHARGER_AUTO_LOW_HIGH",
+          "contacts": ["superch#0", "superch#1"],
+          "noContact": {"value": 1},
+          "noContactBinding": "Engine Control Panel › Supercharger switch LOW"
+        }
+      ],
+      "draw": {
+        "symbol": "tog",
+        "x": 165,
+        "y": 650,
+        "tag": [165, 724],
+        "guard": true,
+        "three": true,
+        "labels": [[0, -52, "SUPERCHGR", 10], [0, -36, "HIGH", 8], [-22, 4, "LOW", 8], [0, 36, "AUTO", 8]]
+      }
+    },
+    {
+      "id": "hblower",
+      "label": "High blower lamp (press to test)",
+      "panel": "ecp",
+      "status": "wired",
+      "signals": ["HIGH_BLOWER_TEST_LAMP", "HIGH_BLOWER_LAMP"],
+      "contacts": [
+        {
+          "key": "hblower#0",
+          "type": "sw",
+          "text": "pressed (test)",
+          "slot": "F",
+          "signal": "HIGH_BLOWER_TEST_LAMP",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Engine Control Panel › High Blower lamp test"
+        },
+        {"key": "hblower#1", "type": "led", "text": "lamp", "slot": "F", "signal": "HIGH_BLOWER_LAMP"}
+      ],
+      "logic": [
+        {"mode": "position", "signal": "HIGH_BLOWER_TEST_LAMP", "contacts": ["hblower#0"], "noContact": {"value": 0}},
+        {"mode": "output", "signal": "HIGH_BLOWER_LAMP", "contact": "hblower#1"}
+      ],
+      "draw": {"symbol": "lamp", "x": 240, "y": 652, "tag": [240, 724], "color": "#ffb21e", "push": true, "labels": [[0, -52, "HIGH", 10], [0, -38, "BLOWER", 10], [0, 30, "PUSH", 8]]}
+    },
+    {
+      "id": "booster",
+      "label": "Fuel booster pump",
+      "panel": "ecp",
+      "status": "wired",
+      "signals": ["FUEL_BOOSTER"],
+      "positions": "ON / OFF",
+      "contacts": [{"key": "booster#0", "type": "sw", "text": "ON", "slot": "F", "signal": "FUEL_BOOSTER", "value": 1, "valueSource": "dcs-input", "binding": "Engine Control Panel › Fuel Booster ON"}],
+      "logic": [{"mode": "position", "signal": "FUEL_BOOSTER", "contacts": ["booster#0"], "noContact": {"value": 0}, "noContactBinding": "Engine Control Panel › Fuel Booster OFF"}],
+      "draw": {"symbol": "tog", "x": 312, "y": 650, "tag": [312, 724], "labels": [[0, -52, "FUEL", 10], [0, -38, "BOOSTER", 10], [0, -24, "ON", 8], [0, 34, "OFF", 8]]}
+    },
+    {
+      "id": "dilute",
+      "label": "Oil dilute",
+      "panel": "ecp",
+      "status": "wired",
+      "signals": ["OIL_DILUTE"],
+      "positions": "ON / OFF",
+      "note": "DCS-BIOS treats it as a push button (held ON).",
+      "contacts": [{"key": "dilute#0", "type": "sw", "text": "ON", "slot": "F", "signal": "OIL_DILUTE", "value": 1, "valueSource": "dcs-input", "binding": "Engine Control Panel › Oil Dilute"}],
+      "logic": [{"mode": "position", "signal": "OIL_DILUTE", "contacts": ["dilute#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 382, "y": 650, "tag": [382, 724], "labels": [[0, -52, "OIL", 10], [0, -38, "DILUTE", 10], [0, -24, "ON", 8], [0, 34, "OFF", 8]]}
+    },
+    {
+      "id": "starter",
+      "label": "Starter",
+      "panel": "ecp",
+      "status": "wired",
+      "signals": ["STARTER", "STARTER_COVER"],
+      "positions": "ON (momentary) / OFF",
+      "contacts": [
+        {"key": "starter#0", "type": "sw", "text": "ON (spring)", "slot": "F", "signal": "STARTER", "value": 1, "valueSource": "dcs-input", "binding": "Engine Control Panel › Starter"},
+        {
+          "key": "starter#1",
+          "type": "sw",
+          "text": "guard open (reed)",
+          "slot": "F",
+          "signal": "STARTER_COVER",
+          "value": 1,
+          "valueSource": "assumed",
+          "valueNote": "1 = guard open",
+          "binding": "Engine Control Panel › Starter Switch Cover",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [
+        {"mode": "position", "signal": "STARTER_COVER", "contacts": ["starter#1"], "noContact": {"value": 0}},
+        {"mode": "position", "signal": "STARTER", "contacts": ["starter#0"], "noContact": {"value": 0}}
+      ],
+      "draw": {"symbol": "tog", "x": 452, "y": 650, "tag": [452, 724], "guard": true, "labels": [[0, -52, "STARTER", 10], [0, -36, "ON", 8]]}
+    },
+    {
+      "id": "primer",
+      "label": "Primer",
+      "panel": "ecp",
+      "status": "wired",
+      "signals": ["PRIMER"],
+      "positions": "ON (momentary) / OFF",
+      "contacts": [{"key": "primer#0", "type": "sw", "text": "ON (spring)", "slot": "F", "signal": "PRIMER", "value": 1, "valueSource": "dcs-input", "binding": "Engine Control Panel › Primer"}],
+      "logic": [{"mode": "position", "signal": "PRIMER", "contacts": ["primer#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 515, "y": 650, "tag": [515, 724], "labels": [[0, -52, "PRIMER", 10], [0, -24, "ON", 8]]}
+    },
+    {
+      "id": "geargreen",
+      "label": "Gear lamp, green (safe)",
+      "panel": "gearlt",
+      "status": "wired",
+      "signals": ["SAFE_LND_GEAR_LT_TEST", "LANDING_GEAR_GREEN"],
+      "contacts": [
+        {
+          "key": "geargreen#0",
+          "type": "sw",
+          "text": "pressed (test)",
+          "slot": "F",
+          "signal": "SAFE_LND_GEAR_LT_TEST",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Systems › Landing Gear Safe Light Test"
+        },
+        {"key": "geargreen#1", "type": "led", "text": "lamp", "slot": "F", "signal": "LANDING_GEAR_GREEN"}
+      ],
+      "logic": [
+        {"mode": "position", "signal": "SAFE_LND_GEAR_LT_TEST", "contacts": ["geargreen#0"], "noContact": {"value": 0}},
+        {"mode": "output", "signal": "LANDING_GEAR_GREEN", "contact": "geargreen#1"}
+      ],
+      "draw": {"symbol": "lamp", "x": 640, "y": 576, "tag": [640, 603], "color": "#3fe060", "push": true}
+    },
+    {
+      "id": "gearred",
+      "label": "Gear lamp, red (unsafe)",
+      "panel": "gearlt",
+      "status": "wired",
+      "signals": ["UNSAFE_LND_GEAR_LT_TEST", "LANDING_GEAR_RED"],
+      "contacts": [
+        {
+          "key": "gearred#0",
+          "type": "sw",
+          "text": "pressed (test)",
+          "slot": "F",
+          "signal": "UNSAFE_LND_GEAR_LT_TEST",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Systems › Landing Gear Unsafe Light Test"
+        },
+        {"key": "gearred#1", "type": "led", "text": "lamp", "slot": "F", "signal": "LANDING_GEAR_RED"}
+      ],
+      "logic": [
+        {"mode": "position", "signal": "UNSAFE_LND_GEAR_LT_TEST", "contacts": ["gearred#0"], "noContact": {"value": 0}},
+        {"mode": "output", "signal": "LANDING_GEAR_RED", "contact": "gearred#1"}
+      ],
+      "draw": {"symbol": "lamp", "x": 740, "y": 576, "tag": [740, 603], "color": "#ff4a3d", "push": true}
+    },
+    {
+      "id": "parkbrake",
+      "label": "Parking brake handle",
+      "panel": "park",
+      "status": "wired",
+      "signals": ["PARK_BRAKE_HANDLE"],
+      "note": "Handle only. The pedal microswitch and pawl servo of your brake state machine sit on the pedal module.",
+      "noteOtherBoard": "Handle only. A pedal microswitch and pawl servo for the brake logic sit on the pedal module.",
+      "contacts": [{"key": "parkbrake#0", "type": "sw", "text": "pulled", "slot": "F", "signal": "PARK_BRAKE_HANDLE", "value": 1, "valueSource": "dcs-input", "binding": "Systems › Wheel brake Parking"}],
+      "logic": [{"mode": "position", "signal": "PARK_BRAKE_HANDLE", "contacts": ["parkbrake#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "pull", "x": 900, "y": 582, "tag": [900, 606]}
+    },
+    {
+      "id": "ignition",
+      "label": "Ignition",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["IGNITION"],
+      "positions": "OFF / R / L / BOTH",
+      "note": "OFF is no contact. Debounce selectors at 50 ms or more so the gap between detents never reads as OFF.",
+      "contacts": [
+        {"key": "ignition#0", "type": "sw", "text": "R", "slot": "F", "signal": "IGNITION", "value": 1, "valueSource": "dcs-input", "binding": "Front Switch Box › Ignition switch Right"},
+        {"key": "ignition#1", "type": "sw", "text": "L", "slot": "F", "signal": "IGNITION", "value": 2, "valueSource": "dcs-input", "binding": "Front Switch Box › Ignition switch Left"},
+        {"key": "ignition#2", "type": "sw", "text": "BOTH", "slot": "F", "signal": "IGNITION", "value": 3, "valueSource": "dcs-input", "binding": "Front Switch Box › Ignition switch BOTH"}
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "IGNITION",
+          "contacts": ["ignition#0", "ignition#1", "ignition#2"],
+          "noContact": {"value": 0},
+          "noContactBinding": "Front Switch Box › Ignition switch OFF"
+        }
+      ],
+      "draw": {
+        "symbol": "rot",
+        "x": 655,
+        "y": 712,
+        "tag": [655, 792],
+        "r": 38,
+        "angles": [[-40, "OFF"], [-80, "R"], [-100, "L"], [-140, "BOTH"]],
+        "ptr": -140,
+        "big": true,
+        "labels": [[0, -50, "IGNITION", 9.5]]
+      }
+    },
+    {
+      "id": "bombsel",
+      "label": "Bomb-rocket selector",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["ROCKETS_BOMBS_MODES"],
+      "positions": "SAFE / ROCKETS / BOMBS BOTH / BOMBS TRAIN",
+      "note": "SAFE is no contact.",
+      "contacts": [
+        {
+          "key": "bombsel#0",
+          "type": "sw",
+          "text": "ROCKETS",
+          "slot": "F",
+          "signal": "ROCKETS_BOMBS_MODES",
+          "value": 3,
+          "valueSource": "dcs-input",
+          "binding": "Front Switch Box › Bomb-rocket selector switch ROCKETS"
+        },
+        {
+          "key": "bombsel#1",
+          "type": "sw",
+          "text": "BOMBS BOTH",
+          "slot": "F",
+          "signal": "ROCKETS_BOMBS_MODES",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Front Switch Box › Bomb-rocket selector switch BOTH"
+        },
+        {
+          "key": "bombsel#2",
+          "type": "sw",
+          "text": "BOMBS TRAIN",
+          "slot": "F",
+          "signal": "ROCKETS_BOMBS_MODES",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Front Switch Box › Bomb-rocket selector switch TRAIN"
+        }
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "ROCKETS_BOMBS_MODES",
+          "contacts": ["bombsel#0", "bombsel#1", "bombsel#2"],
+          "noContact": {"value": 0},
+          "noContactBinding": "Front Switch Box › Bomb-rocket selector switch SAFE"
+        }
+      ],
+      "draw": {
+        "symbol": "rot",
+        "x": 780,
+        "y": 700,
+        "tag": [780, 766],
+        "r": 20,
+        "angles": [[180, "SAFE"], [90, "ROCKETS"], [225, "BOTH"], [-45, "TRAIN"]],
+        "ptr": 180,
+        "labels": [[0, 48, "BOMBS", 8.5]]
+      }
+    },
+    {
+      "id": "bombL",
+      "label": "Left bomb arming",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["LEFT_BOMB_ARM_CHEM"],
+      "positions": "CHEM RELEASE (up) / OFF / ARM (down)",
+      "contacts": [
+        {
+          "key": "bombL#0",
+          "type": "sw",
+          "text": "ARM",
+          "slot": "F",
+          "signal": "LEFT_BOMB_ARM_CHEM",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "binding": "Front Switch Box › Bomb arming switch left ARM"
+        },
+        {
+          "key": "bombL#1",
+          "type": "sw",
+          "text": "CHEM RELEASE",
+          "slot": "F",
+          "signal": "LEFT_BOMB_ARM_CHEM",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Front Switch Box › Bomb arming switch left CHEM. RELEASE"
+        }
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "LEFT_BOMB_ARM_CHEM",
+          "contacts": ["bombL#0", "bombL#1"],
+          "noContact": {"value": 1},
+          "noContactBinding": "Front Switch Box › Bomb arming switch left OFF"
+        }
+      ],
+      "draw": {"symbol": "tog", "x": 862, "y": 702, "tag": [850, 766], "three": true, "labels": [[0, -36, "LEFT", 8.5], [22, 0, "OFF", 7.5], [0, 34, "ARM", 8]]}
+    },
+    {
+      "id": "bombR",
+      "label": "Right bomb arming",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["RIGHT_BOMB_ARM_CHEM"],
+      "positions": "CHEM RELEASE (up) / OFF / ARM (down)",
+      "contacts": [
+        {
+          "key": "bombR#0",
+          "type": "sw",
+          "text": "ARM",
+          "slot": "F",
+          "signal": "RIGHT_BOMB_ARM_CHEM",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "binding": "Front Switch Box › Bomb arming switch right ARM"
+        },
+        {
+          "key": "bombR#1",
+          "type": "sw",
+          "text": "CHEM RELEASE",
+          "slot": "F",
+          "signal": "RIGHT_BOMB_ARM_CHEM",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Front Switch Box › Bomb arming switch right CHEM. RELEASE"
+        }
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "RIGHT_BOMB_ARM_CHEM",
+          "contacts": ["bombR#0", "bombR#1"],
+          "noContact": {"value": 1},
+          "noContactBinding": "Front Switch Box › Bomb arming switch right OFF"
+        }
+      ],
+      "draw": {"symbol": "tog", "x": 905, "y": 702, "tag": [916, 766], "three": true, "labels": [[0, -36, "RIGHT", 8.5]]}
+    },
+    {
+      "id": "cockpitlt",
+      "label": "Cockpit lights rheostat",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["COCKPIT_LIGHTS"],
+      "positions": "OFF … ON",
+      "note": "Sets both rear cockpit lamps: left above the trim pedestal (PORT L1), right by the BC-602 (STBD L1).",
+      "noteOtherBoard": "Sets both rear cockpit lamps: left above the trim pedestal (PORT light channel), right by the BC-602 (STBD light channel).",
+      "contacts": [{"key": "cockpitlt#0", "type": "an", "text": "rheostat", "slot": "F", "signal": "COCKPIT_LIGHTS", "binding": "Axis Commands › Cockpit Lights"}],
+      "logic": [{"mode": "analog", "signal": "COCKPIT_LIGHTS", "contact": "cockpitlt#0"}],
+      "draw": {"symbol": "knob", "x": 958, "y": 668, "tag": [958, 710], "r": 16, "labels": [[0, -24, "COCKPIT LTS", 8]]}
+    },
+    {
+      "id": "gunsafe",
+      "label": "Gun safety switch",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["GUN_CONTROL"],
+      "positions": "GUNS, CAMERA & SIGHT (up) / OFF / CAMERA & SIGHT (down)",
+      "contacts": [
+        {
+          "key": "gunsafe#0",
+          "type": "sw",
+          "text": "GUNS, CAMERA & SIGHT",
+          "slot": "F",
+          "signal": "GUN_CONTROL",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Front Switch Box › Gun safety switch GUN CAMERA SIGHT"
+        },
+        {
+          "key": "gunsafe#1",
+          "type": "sw",
+          "text": "CAMERA & SIGHT",
+          "slot": "F",
+          "signal": "GUN_CONTROL",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "binding": "Front Switch Box › Gun safety switch CAMERA SIGHT"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "GUN_CONTROL", "contacts": ["gunsafe#0", "gunsafe#1"], "noContact": {"value": 1}, "noContactBinding": "Front Switch Box › Gun safety switch OFF"}],
+      "draw": {"symbol": "tog", "x": 615, "y": 857, "tag": [615, 921], "three": true, "labels": [[0, -48, "GUNS", 9], [0, -36, "CAM SIGHT", 7.5], [-22, 0, "OFF", 7.5], [0, 36, "CAMERA", 7.5]]}
+    },
+    {
+      "id": "rktrel",
+      "label": "Rocket release control",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["RKT_REL_MODE"],
+      "positions": "OFF / SINGLE / AUTO",
+      "note": "OFF is no contact.",
+      "contacts": [
+        {
+          "key": "rktrel#0",
+          "type": "sw",
+          "text": "SINGLE",
+          "slot": "F",
+          "signal": "RKT_REL_MODE",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Rocket Control Panel › Rockets release control switch SINGLE"
+        },
+        {
+          "key": "rktrel#1",
+          "type": "sw",
+          "text": "AUTO",
+          "slot": "F",
+          "signal": "RKT_REL_MODE",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Rocket Control Panel › Rockets release control switch AUTO"
+        }
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "RKT_REL_MODE",
+          "contacts": ["rktrel#0", "rktrel#1"],
+          "noContact": {"value": 0},
+          "noContactBinding": "Rocket Control Panel › Rockets release control switch OFF"
+        }
+      ],
+      "draw": {"symbol": "rot", "x": 725, "y": 855, "tag": [715, 900], "r": 18, "angles": [[160, "OFF"], [100, "SINGLE"], [60, "AUTO"]], "ptr": 160}
+    },
+    {
+      "id": "rktdelay",
+      "label": "Rocket delay",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["RKT_DEL_SWITCH"],
+      "positions": "DELAY / INST.",
+      "note": "INST. is no contact. Sits on plug B because C and D are full.",
+      "noteOtherBoard": "INST. is no contact.",
+      "contacts": [
+        {
+          "key": "rktdelay#0",
+          "type": "sw",
+          "text": "DELAY",
+          "slot": "F",
+          "signal": "RKT_DEL_SWITCH",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Rocket Control Panel › Rockets Delay/Inst",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "RKT_DEL_SWITCH", "contacts": ["rktdelay#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 825, "y": 845, "tag": [825, 883], "labels": [[-26, -2, "DELAY", 7.5], [26, -2, "INST", 7.5]]}
+    },
+    {
+      "id": "rktcount",
+      "label": "Rocket counter knob",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["RKT_COUNT_CON"],
+      "contacts": [{"key": "rktcount#0", "type": "enc", "text": "encoder", "slot": "F", "signal": "RKT_COUNT_CON"}],
+      "logic": [{"mode": "encoder", "signal": "RKT_COUNT_CON", "contact": "rktcount#0", "dec": "DEC", "inc": "INC"}],
+      "draw": {"symbol": "enc", "x": 790, "y": 920, "tag": [845, 923], "r": 14, "labels": [[0, -22, "RESET", 7.5]]}
+    },
+    {
+      "id": "horn",
+      "label": "Gear warning horn silence",
+      "panel": "fsp",
+      "status": "wired",
+      "signals": ["SILENCE_GEAR_HORN"],
+      "contacts": [{"key": "horn#0", "type": "sw", "text": "pressed", "slot": "F", "signal": "SILENCE_GEAR_HORN", "value": 1, "valueSource": "dcs-input", "binding": "Front Switch Box › Silence Horn"}],
+      "logic": [{"mode": "position", "signal": "SILENCE_GEAR_HORN", "contacts": ["horn#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "push", "x": 950, "y": 857, "tag": [950, 895], "r": 10, "labels": [[0, -22, "SILENCE", 8], [0, -12, "HORN", 8]]}
+    },
+    {
+      "id": "fuelshut",
+      "label": "Fuel shut-off valve",
+      "panel": "floor",
+      "status": "wired",
+      "signals": ["FUEL_SHUT_OFF_VALVE"],
+      "positions": "ON / OFF",
+      "note": "Microswitch on the handle, 5 V XH input.",
+      "noteOtherBoard": "Microswitch on the handle.",
+      "contacts": [
+        {
+          "key": "fuelshut#0",
+          "type": "sw",
+          "text": "valve ON (open)",
+          "slot": "F",
+          "signal": "FUEL_SHUT_OFF_VALVE",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Fuel Control › Fuel shut-off valve",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "FUEL_SHUT_OFF_VALVE", "contacts": ["fuelshut#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "pull", "x": 330, "y": 1045, "tag": [330, 1085], "labels": [[0, -34, "FUEL SHUT-OFF", 9]]}
+    },
+    {
+      "id": "fuelsel",
+      "label": "Fuel selector valve",
+      "panel": "floor",
+      "status": "wired",
+      "signals": ["FUEL_SELECTOR_VALVE"],
+      "positions": "FUS. TANK / MAIN L.H. / MAIN R.H. / R.H. DROP / L.H. DROP (order as in the DCS manual)",
+      "note": "Your 4-switch selector; MAIN TANK L.H. is no contact. 5 V XH inputs: put a 1 kΩ pull-up at each switch for about 5 mA of wetting current.",
+      "noteOtherBoard": "A 4-switch selector; MAIN TANK L.H. is no contact. On a 5 V input, put a 1 kΩ pull-up at each switch for about 5 mA of wetting current.",
+      "contacts": [
+        {
+          "key": "fuelsel#0",
+          "type": "sw",
+          "text": "FUS. TANK",
+          "slot": "F",
+          "signal": "FUEL_SELECTOR_VALVE",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Fuel Control › Fuel selector Fuselage Tank"
+        },
+        {
+          "key": "fuelsel#1",
+          "type": "sw",
+          "text": "MAIN TANK R.H.",
+          "slot": "F",
+          "signal": "FUEL_SELECTOR_VALVE",
+          "value": 3,
+          "valueSource": "dcs-input",
+          "binding": "Fuel Control › Fuel selector Right Main Tank"
+        },
+        {
+          "key": "fuelsel#2",
+          "type": "sw",
+          "text": "R.H. COMBAT DROP TANK",
+          "slot": "F",
+          "signal": "FUEL_SELECTOR_VALVE",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "binding": "Fuel Control › Fuel selector Right Combat Tank"
+        },
+        {
+          "key": "fuelsel#3",
+          "type": "sw",
+          "text": "L.H. COMBAT DROP TANK",
+          "slot": "F",
+          "signal": "FUEL_SELECTOR_VALVE",
+          "value": 4,
+          "valueSource": "dcs-input",
+          "binding": "Fuel Control › Fuel selector Left Combat Tank"
+        }
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "FUEL_SELECTOR_VALVE",
+          "contacts": ["fuelsel#0", "fuelsel#1", "fuelsel#2", "fuelsel#3"],
+          "noContact": {"value": 1},
+          "noContactBinding": "Fuel Control › Fuel selector Left Main Tank"
+        }
+      ],
+      "draw": {
+        "symbol": "rot",
+        "x": 520,
+        "y": 1047,
+        "tag": [612, 1075],
+        "r": 36,
+        "angles": [[150, ""], [110, ""], [70, ""], [30, ""], [-10, ""]],
+        "ptr": 110,
+        "big": true,
+        "labels": [[0, 50, "FUEL SELECTOR", 9]]
+      }
+    },
+    {
+      "id": "fairing",
+      "label": "Gear fairing door emergency release",
+      "panel": "floor",
+      "status": "wired",
+      "signals": ["HYD_REL"],
+      "note": "DCS-BIOS calls it \"Hydraulic Release Knob\". Microswitch, 5 V XH input.",
+      "noteOtherBoard": "DCS-BIOS calls it \"Hydraulic Release Knob\". Microswitch.",
+      "contacts": [
+        {
+          "key": "fairing#0",
+          "type": "sw",
+          "text": "pulled",
+          "slot": "F",
+          "signal": "HYD_REL",
+          "value": 1,
+          "valueSource": "assumed",
+          "valueNote": "1 = pulled",
+          "binding": "Systems › Hydraulic Emergency Release Knob",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "HYD_REL", "contacts": ["fairing#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "pull", "x": 720, "y": 1045, "tag": [720, 1085], "labels": [[0, -34, "EMERG. L'D'G GEAR", 8.5], [0, -23, "FAIRING DOORS", 8.5]]}
+    },
+    {
+      "id": "stocklock",
+      "label": "Control stick lock",
+      "panel": "floor",
+      "status": "mechanical",
+      "signals": ["LOCK_STICK_FRWD_NEUT"],
+      "note": "Mechanical lock bracket.",
+      "draw": {"symbol": "plate", "x": 880, "y": 1047, "tag": [880, 1081], "w": 60, "h": 20, "labels": [[0, -20, "STICK LOCK", 9]]}
+    },
+    {
+      "id": "crank",
+      "label": "Canopy hand crank",
+      "panel": "canopy",
+      "status": "wired",
+      "signals": ["CANOPY_HAND_CRANK"],
+      "note": "Your traveling-nut crank with contactless sensing. DCS-BIOS calls it a potentiometer with range −6…6, so try in DCS whether it wants absolute position or crank speed before choosing the sensor.",
+      "noteOtherBoard": "Traveling-nut crank with contactless sensing. DCS-BIOS calls it a potentiometer with range −6…6, so try in DCS whether it wants absolute position or crank speed before choosing the sensor.",
+      "contacts": [
+        {
+          "key": "crank#0",
+          "type": "an",
+          "text": "sensor",
+          "slot": "S",
+          "signal": "CANOPY_HAND_CRANK",
+          "valueSource": "assumed",
+          "valueNote": "Unknown whether DCS takes a position or a speed here",
+          "binding": "Axis Commands › Canopy Crank"
+        }
+      ],
+      "logic": [{"mode": "analog", "signal": "CANOPY_HAND_CRANK", "contact": "crank#0"}],
+      "draw": {"symbol": "crank", "x": 115, "y": 135, "tag": [115, 196], "r": 40}
+    },
+    {
+      "id": "canrel",
+      "label": "Emergency canopy release",
+      "panel": "canrel",
+      "status": "wired",
+      "signals": ["CANOPY_EMERGENCY_RELEASE_HANDLE"],
+      "contacts": [
+        {
+          "key": "canrel#0",
+          "type": "sw",
+          "text": "pulled",
+          "slot": "S",
+          "signal": "CANOPY_EMERGENCY_RELEASE_HANDLE",
+          "value": 1,
+          "valueSource": "assumed",
+          "valueNote": "1 = pulled",
+          "binding": "Systems › Canopy Emergency Release"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "CANOPY_EMERGENCY_RELEASE_HANDLE", "contacts": ["canrel#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "pull", "x": 115, "y": 262, "tag": [115, 296]}
+    },
+    {
+      "id": "o2valve",
+      "label": "Oxygen emergency valve",
+      "panel": "oxy",
+      "status": "wired",
+      "signals": ["OXYGEN_BYPASS"],
+      "contacts": [
+        {
+          "key": "o2valve#0",
+          "type": "sw",
+          "text": "valve open",
+          "slot": "S",
+          "signal": "OXYGEN_BYPASS",
+          "value": 1,
+          "valueSource": "assumed",
+          "valueNote": "1 = valve open",
+          "binding": "Systems › Oxygen regulator Emergency By-Pass Valve",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "OXYGEN_BYPASS", "contacts": ["o2valve#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "knob", "x": 75, "y": 388, "tag": [75, 418], "r": 13, "red": true, "labels": [[0, -22, "EMERG", 8]]}
+    },
+    {
+      "id": "diluter",
+      "label": "Oxygen diluter lever",
+      "panel": "oxy",
+      "status": "wired",
+      "signals": ["OXYGEN_AUTO_MIX"],
+      "positions": "NORMAL OXYGEN / 100% OXYGEN",
+      "note": "NORMAL (auto-mix on) is no contact.",
+      "contacts": [
+        {
+          "key": "diluter#0",
+          "type": "sw",
+          "text": "100% OXYGEN",
+          "slot": "S",
+          "signal": "OXYGEN_AUTO_MIX",
+          "value": null,
+          "valueNote": "Set 100% OXYGEN in the DCS cockpit and read the number in the DCS-BIOS Hub: 0 or 1",
+          "binding": "Systems › Oxygen regulator Deluter lever Auto-Mix On-Off",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "OXYGEN_AUTO_MIX", "contacts": ["diluter#0"], "noContact": {"value": null}}],
+      "draw": {"symbol": "tog", "x": 160, "y": 452, "tag": [160, 486], "labels": [[0, -28, "DILUTER", 8]]}
+    },
+    {
+      "id": "reckey",
+      "label": "Recognition lights keying switch",
+      "panel": "reckey",
+      "status": "wired",
+      "signals": ["REC_LTS_KEY"],
+      "contacts": [
+        {
+          "key": "reckey#0",
+          "type": "sw",
+          "text": "pressed",
+          "slot": "S",
+          "signal": "REC_LTS_KEY",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Recognition lights key"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "REC_LTS_KEY", "contacts": ["reckey#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "push", "x": 300, "y": 110, "tag": [380, 110], "r": 10, "red": true}
+    },
+    {
+      "id": "bump",
+      "label": "Circuit protectors bump plate",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["CIRC_PRO_RST"],
+      "note": "One microswitch behind the hinged plate.",
+      "contacts": [
+        {
+          "key": "bump#0",
+          "type": "sw",
+          "text": "pressed",
+          "slot": "S",
+          "signal": "CIRC_PRO_RST",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Circuit Protectors Cover"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "CIRC_PRO_RST", "contacts": ["bump#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "plate", "x": 278, "y": 330, "tag": [278, 505], "w": 42, "h": 300}
+    },
+    {
+      "id": "rfluor",
+      "label": "Right UV (fluorescent) light rheostat",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["RT_FLRES_LT"],
+      "positions": "OFF / START / ON…DIM",
+      "contacts": [{"key": "rfluor#0", "type": "an", "text": "rheostat", "slot": "S", "signal": "RT_FLRES_LT", "binding": "Axis Commands › Right Fluorescent Light"}],
+      "logic": [{"mode": "analog", "signal": "RT_FLRES_LT", "contact": "rfluor#0"}],
+      "draw": {"symbol": "knob", "x": 370, "y": 225, "tag": [370, 275], "r": 25, "labels": [[0, -34, "U.V. LIGHT", 8.5]]}
+    },
+    {
+      "id": "ammeter",
+      "label": "Ammeter (output)",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["AMMETER"],
+      "note": "5 V moving-coil meter on PWM (D6), as in your June test. Add the RC filter at the meter.",
+      "noteOtherBoard": "5 V moving-coil meter on a PWM pin. Add an RC filter at the meter.",
+      "contacts": [{"key": "ammeter#0", "type": "pwm", "text": "PWM out", "slot": "S", "signal": "AMMETER"}],
+      "logic": [{"mode": "output", "signal": "AMMETER", "contact": "ammeter#0"}],
+      "draw": {"symbol": "meter", "x": 510, "y": 225, "tag": [510, 282], "r": 36}
+    },
+    {
+      "id": "gen",
+      "label": "Generator",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["GEN"],
+      "positions": "ON / OFF",
+      "contacts": [{"key": "gen#0", "type": "sw", "text": "ON", "slot": "S", "signal": "GEN", "value": 1, "valueSource": "dcs-input", "binding": "Right Switch Panel › Generator", "bindingFlips": true}],
+      "logic": [{"mode": "position", "signal": "GEN", "contacts": ["gen#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 345, "y": 345, "tag": [345, 400], "three": false, "labels": [[0, 32, "GEN", 8]]}
+    },
+    {
+      "id": "bat",
+      "label": "Battery",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["BAT"],
+      "positions": "ON / OFF",
+      "contacts": [{"key": "bat#0", "type": "sw", "text": "ON", "slot": "S", "signal": "BAT", "value": 1, "valueSource": "dcs-input", "binding": "Right Switch Panel › Battery", "bindingFlips": true}],
+      "logic": [{"mode": "position", "signal": "BAT", "contacts": ["bat#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 390, "y": 345, "tag": [390, 412], "three": false, "labels": [[0, 32, "BAT", 8]]}
+    },
+    {
+      "id": "gunheat",
+      "label": "Gun heat",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["GUN_HEAT"],
+      "positions": "ON / OFF",
+      "contacts": [
+        {
+          "key": "gunheat#0",
+          "type": "sw",
+          "text": "ON",
+          "slot": "S",
+          "signal": "GUN_HEAT",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Gun heat",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "GUN_HEAT", "contacts": ["gunheat#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 435, "y": 345, "tag": [435, 400], "three": false, "labels": [[0, 32, "GUN HT", 8]]}
+    },
+    {
+      "id": "pitot",
+      "label": "Pitot heat",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["PITOT"],
+      "positions": "ON / OFF",
+      "contacts": [
+        {
+          "key": "pitot#0",
+          "type": "sw",
+          "text": "ON",
+          "slot": "S",
+          "signal": "PITOT",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Pitot heat",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "PITOT", "contacts": ["pitot#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 480, "y": 345, "tag": [480, 412], "three": false, "labels": [[0, 32, "PITOT", 8]]}
+    },
+    {
+      "id": "wing",
+      "label": "Wing position lights",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["WING_LTS"],
+      "positions": "BRIGHT / OFF / DIM",
+      "contacts": [
+        {
+          "key": "wing#0",
+          "type": "sw",
+          "text": "BRIGHT",
+          "slot": "S",
+          "signal": "WING_LTS",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "valueNote": "DCS names 2 BRIGHT; the DCS-BIOS position list has it the other way round",
+          "binding": "Right Switch Panel › Position lights wing BRIGHT"
+        },
+        {
+          "key": "wing#1",
+          "type": "sw",
+          "text": "DIM",
+          "slot": "S",
+          "signal": "WING_LTS",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "valueNote": "DCS names 2 BRIGHT; the DCS-BIOS position list has it the other way round",
+          "binding": "Right Switch Panel › Position lights wing DIM"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "WING_LTS", "contacts": ["wing#0", "wing#1"], "noContact": {"value": 1}, "noContactBinding": "Right Switch Panel › Position lights wing OFF"}],
+      "draw": {"symbol": "tog", "x": 540, "y": 345, "tag": [540, 400], "three": true, "labels": [[0, 32, "WING", 8]]}
+    },
+    {
+      "id": "tail",
+      "label": "Tail position lights",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["TAIL_LTS"],
+      "positions": "BRIGHT / OFF / DIM",
+      "contacts": [
+        {
+          "key": "tail#0",
+          "type": "sw",
+          "text": "BRIGHT",
+          "slot": "S",
+          "signal": "TAIL_LTS",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "valueNote": "DCS names 2 BRIGHT; the DCS-BIOS position list has it the other way round",
+          "binding": "Right Switch Panel › Position light tail BRIGHT"
+        },
+        {
+          "key": "tail#1",
+          "type": "sw",
+          "text": "DIM",
+          "slot": "S",
+          "signal": "TAIL_LTS",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "valueNote": "DCS names 2 BRIGHT; the DCS-BIOS position list has it the other way round",
+          "binding": "Right Switch Panel › Position light tail DIM"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "TAIL_LTS", "contacts": ["tail#0", "tail#1"], "noContact": {"value": 1}, "noContactBinding": "Right Switch Panel › Position light tail OFF"}],
+      "draw": {"symbol": "tog", "x": 595, "y": 345, "tag": [595, 412], "three": true, "labels": [[0, 32, "TAIL", 8]]}
+    },
+    {
+      "id": "recred",
+      "label": "Red recognition light",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["RED_REC_LT"],
+      "positions": "KEY (up) / OFF / STEADY (down)",
+      "contacts": [
+        {
+          "key": "recred#0",
+          "type": "sw",
+          "text": "KEY",
+          "slot": "S",
+          "signal": "RED_REC_LT",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Recognition light red Key"
+        },
+        {
+          "key": "recred#1",
+          "type": "sw",
+          "text": "STEADY",
+          "slot": "S",
+          "signal": "RED_REC_LT",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Recognition light red Steady"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "RED_REC_LT", "contacts": ["recred#0", "recred#1"], "noContact": {"value": 1}, "noContactBinding": "Right Switch Panel › Recognition light red Off"}],
+      "draw": {"symbol": "tog", "x": 360, "y": 470, "tag": [360, 525], "three": true, "labels": [[0, 32, "RED", 8]]}
+    },
+    {
+      "id": "recgrn",
+      "label": "Green recognition light",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["GRN_REC_LT"],
+      "positions": "KEY (up) / OFF / STEADY (down)",
+      "contacts": [
+        {
+          "key": "recgrn#0",
+          "type": "sw",
+          "text": "KEY",
+          "slot": "S",
+          "signal": "GRN_REC_LT",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Recognition light green Key"
+        },
+        {
+          "key": "recgrn#1",
+          "type": "sw",
+          "text": "STEADY",
+          "slot": "S",
+          "signal": "GRN_REC_LT",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Recognition light green Steady"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "GRN_REC_LT", "contacts": ["recgrn#0", "recgrn#1"], "noContact": {"value": 1}, "noContactBinding": "Right Switch Panel › Recognition light green Off"}],
+      "draw": {"symbol": "tog", "x": 420, "y": 470, "tag": [420, 537], "three": true, "labels": [[0, 32, "GREEN", 8]]}
+    },
+    {
+      "id": "recamb",
+      "label": "Amber recognition light",
+      "panel": "elec",
+      "status": "wired",
+      "signals": ["AMBR_REC_LT"],
+      "positions": "KEY (up) / OFF / STEADY (down)",
+      "contacts": [
+        {
+          "key": "recamb#0",
+          "type": "sw",
+          "text": "KEY",
+          "slot": "S",
+          "signal": "AMBR_REC_LT",
+          "value": 0,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Recognition light amber Key"
+        },
+        {
+          "key": "recamb#1",
+          "type": "sw",
+          "text": "STEADY",
+          "slot": "S",
+          "signal": "AMBR_REC_LT",
+          "value": 2,
+          "valueSource": "dcs-input",
+          "binding": "Right Switch Panel › Recognition light amber Steady"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "AMBR_REC_LT", "contacts": ["recamb#0", "recamb#1"], "noContact": {"value": 1}, "noContactBinding": "Right Switch Panel › Recognition light amber Off"}],
+      "draw": {"symbol": "tog", "x": 480, "y": 470, "tag": [480, 525], "three": true, "labels": [[0, 32, "AMBER", 8]]}
+    },
+    {
+      "id": "radarlt",
+      "label": "Radar signal light rheostat",
+      "panel": "aps13",
+      "status": "wired",
+      "signals": ["WARNING_RADAR_LIGHT"],
+      "contacts": [{"key": "radarlt#0", "type": "an", "text": "rheostat", "slot": "S", "signal": "WARNING_RADAR_LIGHT", "binding": "Axis Commands › Tail Warning Radar Light Brightness"}],
+      "logic": [{"mode": "analog", "signal": "WARNING_RADAR_LIGHT", "contact": "radarlt#0"}],
+      "draw": {"symbol": "knob", "x": 690, "y": 240, "tag": [690, 280], "r": 20, "labels": [[0, -30, "SIGNAL LIGHT", 8]]}
+    },
+    {
+      "id": "radarpwr",
+      "label": "Tail warning radar power",
+      "panel": "aps13",
+      "status": "wired",
+      "signals": ["WARNING_RADAR_POWER"],
+      "positions": "ON / OFF",
+      "contacts": [
+        {
+          "key": "radarpwr#0",
+          "type": "sw",
+          "text": "ON",
+          "slot": "S",
+          "signal": "WARNING_RADAR_POWER",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Rear Warning Radar › Rear warning radar Power",
+          "bindingFlips": true
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "WARNING_RADAR_POWER", "contacts": ["radarpwr#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 695, "y": 360, "tag": [695, 400], "labels": [[0, -38, "POWER", 8], [0, -26, "ON", 7.5]]}
+    },
+    {
+      "id": "radartest",
+      "label": "Tail warning radar test",
+      "panel": "aps13",
+      "status": "wired",
+      "signals": ["WARNING_RADAR_TEST"],
+      "contacts": [
+        {
+          "key": "radartest#0",
+          "type": "sw",
+          "text": "TEST",
+          "slot": "S",
+          "signal": "WARNING_RADAR_TEST",
+          "value": 1,
+          "valueSource": "dcs-input",
+          "binding": "Rear Warning Radar › Rear warning radar Test"
+        }
+      ],
+      "logic": [{"mode": "position", "signal": "WARNING_RADAR_TEST", "contacts": ["radartest#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "tog", "x": 765, "y": 360, "tag": [765, 400], "labels": [[0, -38, "TEST", 8]]}
+    },
+    {
+      "id": "vhfvol",
+      "label": "VHF audio volume",
+      "panel": "aps13",
+      "status": "wired",
+      "signals": ["RADIO_VOLUME"],
+      "contacts": [{"key": "vhfvol#0", "type": "an", "text": "pot", "slot": "S", "signal": "RADIO_VOLUME", "binding": "Axis Commands › VHF Radio Volume"}],
+      "logic": [{"mode": "analog", "signal": "RADIO_VOLUME", "contact": "vhfvol#0"}],
+      "draw": {"symbol": "knob", "x": 725, "y": 470, "tag": [725, 510], "r": 17, "labels": [[0, -26, "AUDIO", 8]]}
+    },
+    {
+      "id": "detfreq",
+      "label": "Detrola tuning",
+      "panel": "detrola",
+      "status": "not-simulated",
+      "signals": ["DETROLA_FREQUENCY"],
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "knob", "x": 715, "y": 655, "r": 28}
+    },
+    {
+      "id": "detvol",
+      "label": "Detrola OFF/volume",
+      "panel": "detrola",
+      "status": "not-simulated",
+      "signals": ["DETROLA_VOLUME"],
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "knob", "x": 800, "y": 655, "r": 13}
+    },
+    {
+      "id": "vhfdim",
+      "label": "BC602 light dimmer",
+      "panel": "vhf",
+      "status": "mechanical",
+      "signals": ["RADIO_LIGHTS_DIMMER"],
+      "note": "Mechanical shutter over the lamps, as on the real box.",
+      "draw": {"symbol": "tog", "x": 860, "y": 100, "tag": [945, 100], "labels": [[-24, 3, "DIM", 8]]}
+    },
+    {
+      "id": "vhfoff",
+      "label": "BC602 OFF button",
+      "panel": "vhf",
+      "status": "implied",
+      "signals": ["VHF_RADIO_ON_OFF"],
+      "note": "No contact: OFF releases the latched channel, so \"no channel latched\" means OFF. Firmware presses OFF in DCS when A–D all open.",
+      "logic": [{"mode": "press-when-none", "signal": "VHF_RADIO_ON_OFF", "contacts": ["vhfA#0", "vhfB#0", "vhfC#0", "vhfD#0"], "afterMs": 300}],
+      "draw": {"symbol": "push", "x": 860, "y": 160, "tag": [945, 160], "r": 9, "labels": [[-24, 3, "OFF", 8]]}
+    },
+    {
+      "id": "vhfA",
+      "label": "BC602 channel A",
+      "panel": "vhf",
+      "status": "wired",
+      "signals": ["VHF_RADIO_CHAN_A", "VHF_RADIO_A_LIGHT"],
+      "note": "Lamp lit by the isostat itself (LED in series with the switch, or a second isostat section): no board output.",
+      "contacts": [{"key": "vhfA#0", "type": "sw", "text": "pressed", "slot": "S", "signal": "VHF_RADIO_CHAN_A", "value": 1, "valueSource": "dcs-input", "binding": "VHF Radio › Radio chanel A"}],
+      "logic": [{"mode": "position", "signal": "VHF_RADIO_CHAN_A", "contacts": ["vhfA#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "push", "x": 860, "y": 215, "tag": [940, 215], "r": 9, "lamp": [898, "#5df07a"], "labels": [[-24, 3, "A", 9]]}
+    },
+    {
+      "id": "vhfB",
+      "label": "BC602 channel B",
+      "panel": "vhf",
+      "status": "wired",
+      "signals": ["VHF_RADIO_CHAN_B", "VHF_RADIO_B_LIGHT"],
+      "note": "Lamp lit by the isostat itself (LED in series with the switch, or a second isostat section): no board output.",
+      "contacts": [{"key": "vhfB#0", "type": "sw", "text": "pressed", "slot": "S", "signal": "VHF_RADIO_CHAN_B", "value": 1, "valueSource": "dcs-input", "binding": "VHF Radio › Radio chanel B"}],
+      "logic": [{"mode": "position", "signal": "VHF_RADIO_CHAN_B", "contacts": ["vhfB#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "push", "x": 860, "y": 270, "tag": [940, 270], "r": 9, "lamp": [898, "#5df07a"], "labels": [[-24, 3, "B", 9]]}
+    },
+    {
+      "id": "vhfC",
+      "label": "BC602 channel C",
+      "panel": "vhf",
+      "status": "wired",
+      "signals": ["VHF_RADIO_CHAN_C", "VHF_RADIO_C_LIGHT"],
+      "note": "Lamp lit by the isostat itself (LED in series with the switch, or a second isostat section): no board output.",
+      "contacts": [{"key": "vhfC#0", "type": "sw", "text": "pressed", "slot": "S", "signal": "VHF_RADIO_CHAN_C", "value": 1, "valueSource": "dcs-input", "binding": "VHF Radio › Radio chanel C"}],
+      "logic": [{"mode": "position", "signal": "VHF_RADIO_CHAN_C", "contacts": ["vhfC#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "push", "x": 860, "y": 325, "tag": [940, 325], "r": 9, "lamp": [898, "#5df07a"], "labels": [[-24, 3, "C", 9]]}
+    },
+    {
+      "id": "vhfD",
+      "label": "BC602 channel D",
+      "panel": "vhf",
+      "status": "wired",
+      "signals": ["VHF_RADIO_CHAN_D", "VHF_RADIO_D_LIGHT"],
+      "note": "Lamp lit by the isostat itself (LED in series with the switch, or a second isostat section): no board output.",
+      "contacts": [{"key": "vhfD#0", "type": "sw", "text": "pressed", "slot": "S", "signal": "VHF_RADIO_CHAN_D", "value": 1, "valueSource": "dcs-input", "binding": "VHF Radio › Radio chanel D"}],
+      "logic": [{"mode": "position", "signal": "VHF_RADIO_CHAN_D", "contacts": ["vhfD#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "push", "x": 860, "y": 380, "tag": [940, 380], "r": 9, "lamp": [898, "#5df07a"], "labels": [[-24, 3, "D", 9]]}
+    },
+    {
+      "id": "vhftx",
+      "label": "BC602 transmit lamp",
+      "panel": "vhf",
+      "status": "wired",
+      "signals": ["VHF_RADIO_TX_LIGHT"],
+      "note": "Driven by DCS, so it lights only while you transmit.",
+      "contacts": [{"key": "vhftx#0", "type": "led", "text": "lamp", "slot": "S", "signal": "VHF_RADIO_TX_LIGHT"}],
+      "logic": [{"mode": "output", "signal": "VHF_RADIO_TX_LIGHT", "contact": "vhftx#0"}],
+      "draw": {"symbol": "lamp", "x": 898, "y": 160, "tag": [945, 131], "color": "#f4f2e8", "labels": [[0, 27, "TX", 8]]}
+    },
+    {
+      "id": "vhfmode",
+      "label": "BC602 mode switch",
+      "panel": "vhf",
+      "status": "wired",
+      "signals": ["RADIO_MODE3", "RADIO_MODE2"],
+      "positions": "T / R / REM",
+      "note": "R is no contact. DCS-BIOS lists this switch twice (RADIO_MODE2 and RADIO_MODE3); check in the Hub which one moves it.",
+      "contacts": [
+        {"key": "vhfmode#0", "type": "sw", "text": "T (transmit)", "slot": "S", "signal": "RADIO_MODE3", "value": 0, "valueSource": "dcs-input", "binding": "VHF Radio › Radio Mode T"},
+        {"key": "vhfmode#1", "type": "sw", "text": "REM", "slot": "S", "signal": "RADIO_MODE3", "value": 2, "valueSource": "dcs-input", "binding": "VHF Radio › Radio mode REM"}
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "RADIO_MODE3",
+          "contacts": ["vhfmode#0", "vhfmode#1"],
+          "send": "step-until",
+          "alternate": "RADIO_MODE2",
+          "noContact": {"value": 1},
+          "noContactBinding": "VHF Radio › Radio mode R"
+        }
+      ],
+      "draw": {"symbol": "tog", "x": 900, "y": 470, "tag": [930, 512], "three": true, "labels": [[22, -16, "T", 8], [24, 0, "R", 8], [26, 16, "REM", 8]]}
+    },
+    {
+      "id": "vhflock",
+      "label": "BC602 mode lock lever",
+      "panel": "vhf",
+      "status": "mechanical",
+      "signals": ["VHF_LOCKING_LEVER"],
+      "note": "Mechanical lock only.",
+      "draw": {"symbol": "tog", "x": 860, "y": 470, "tag": [860, 512], "labels": [[0, -26, "LOCK", 8]]}
+    },
+    {
+      "id": "vhffreq",
+      "label": "VHF frequencies",
+      "panel": "vhf",
+      "status": "mechanical",
+      "signals": ["VHF_RADIO"],
+      "note": "Read/write radio value; channels are set in the mission editor.",
+      "draw": {"symbol": "none", "x": 0, "y": 0}
+    },
+    {
+      "id": "iffcode",
+      "label": "IFF code selector",
+      "panel": "iff",
+      "status": "not-simulated",
+      "signals": ["IFF_CODE"],
+      "positions": "1 … 6",
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "rot", "x": 1075, "y": 125, "r": 22, "angles": [[160, "1"], [130, "2"], [100, "3"], [70, "4"], [40, "5"], [10, "6"]], "ptr": 160}
+    },
+    {
+      "id": "iffg",
+      "label": "IFF G switch",
+      "panel": "iff",
+      "status": "not-simulated",
+      "signals": ["IFF_TIME_OFF_ON"],
+      "positions": "ON / OFF / TIME",
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "tog", "x": 1150, "y": 125, "three": true, "labels": [[0, -30, "G", 9]]}
+    },
+    {
+      "id": "iffemerg",
+      "label": "IFF emergency (distress)",
+      "panel": "iff",
+      "status": "not-simulated",
+      "signals": ["IFF_DISTRESS"],
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "tog", "x": 1030, "y": 228, "labels": [[0, -28, "EMERG", 8]]}
+    },
+    {
+      "id": "iffpwr",
+      "label": "IFF on-off",
+      "panel": "iff",
+      "status": "not-simulated",
+      "signals": ["OFF_POWER"],
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "tog", "x": 1030, "y": 312, "labels": [[0, -27, "ON-OFF", 8]]}
+    },
+    {
+      "id": "iffdetc",
+      "label": "IFF detonator circuit (push to reset)",
+      "panel": "iff",
+      "status": "not-simulated",
+      "signals": ["IFF_DET_CIRCUIT"],
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "push", "x": 1100, "y": 226, "r": 9, "labels": [[0, -17, "DET. CIRCUIT", 7.5]]}
+    },
+    {
+      "id": "iffdetL",
+      "label": "IFF detonator, left",
+      "panel": "iff",
+      "status": "not-simulated",
+      "signals": ["IFF_DET_LEFT"],
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "push", "x": 1095, "y": 305, "r": 11, "red": true, "labels": [[27, -20, "DANGER", 8]]}
+    },
+    {
+      "id": "iffdetR",
+      "label": "IFF detonator, right",
+      "panel": "iff",
+      "status": "not-simulated",
+      "signals": ["IFF_DET_RIGHT"],
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "push", "x": 1150, "y": 305, "r": 11, "red": true}
+    },
+    {
+      "id": "hommode",
+      "label": "Homing adapter mode",
+      "panel": "homing",
+      "status": "not-simulated",
+      "signals": ["HOMING_ADAPTER_MODE"],
+      "positions": "HOMING / COMM. / TRANS.",
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "tog", "x": 1045, "y": 440, "three": true, "labels": [[30, -16, "HOMING", 7.5], [30, 0, "COMM", 7.5], [30, 16, "TRANS", 7.5]]}
+    },
+    {
+      "id": "homcw",
+      "label": "Homing signal type",
+      "panel": "homing",
+      "status": "not-simulated",
+      "signals": ["HOMING_ADAPTER_POWER"],
+      "positions": "CW / MCW",
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "tog", "x": 1045, "y": 527, "labels": [[-20, -14, "CW", 7.5], [-22, 14, "MCW", 7.5]]}
+    },
+    {
+      "id": "homcb",
+      "label": "Homing circuit breaker",
+      "panel": "homing",
+      "status": "not-simulated",
+      "signals": ["HOMING_ADAPTER_CB"],
+      "note": "Not simulated in DCS, so left out. Build it as a dummy for looks.",
+      "draw": {"symbol": "push", "x": 1130, "y": 522, "r": 9, "labels": [[0, -18, "C.B.", 8]]}
+    },
+    {
+      "id": "hotcab",
+      "label": "Cockpit hot air knob",
+      "panel": "rfloor",
+      "status": "wired",
+      "signals": ["HOT_AIR"],
+      "positions": "OFF … ON",
+      "contacts": [{"key": "hotcab#0", "type": "an", "text": "pot", "slot": "S", "signal": "HOT_AIR"}],
+      "logic": [{"mode": "analog", "signal": "HOT_AIR", "contact": "hotcab#0"}],
+      "draw": {"symbol": "knob", "x": 960, "y": 672, "tag": [960, 710], "r": 18, "labels": [[0, -26, "HOT AIR", 8.5]]}
+    },
+    {
+      "id": "coldcab",
+      "label": "Cockpit cold air handle",
+      "panel": "rfloor",
+      "status": "wired",
+      "signals": ["COLD_AIR"],
+      "positions": "ON / OFF",
+      "note": "Two-position handle, microswitch on a 5 V XH input.",
+      "noteOtherBoard": "Two-position handle, one microswitch.",
+      "contacts": [{"key": "coldcab#0", "type": "sw", "text": "ON", "slot": "S", "signal": "COLD_AIR", "value": 65535, "valueSource": "assumed", "valueNote": "Full = ON"}],
+      "logic": [{"mode": "position", "signal": "COLD_AIR", "contacts": ["coldcab#0"], "noContact": {"value": 0}}],
+      "draw": {"symbol": "lever", "x": 1080, "y": 672, "tag": [1135, 672], "knob": "#1b1b1b", "top": 648, "bot": 708, "labels": [[0, -38, "COLD AIR", 8.5]]}
+    }
+  ],
+  "lights": [
+    {"key": "light#0", "type": "lamp", "text": "PWM", "slot": "F", "label": "Left UV lamp (C-5, at the instrument panel), set by the L.H. rheostat", "signal": "LEFT_FLUORESCENT_LIGHT"},
+    {"key": "light#1", "type": "lamp", "text": "PWM", "slot": "F", "label": "Right UV lamp (C-5, at the instrument panel), set by the U.V. rheostat", "signal": "RT_FLRES_LT"},
+    {"key": "light#2", "type": "lamp", "text": "PWM", "slot": "P", "label": "Left cockpit lamp (A-7, above the trim pedestal)", "signal": "COCKPIT_LIGHTS"},
+    {"key": "light#3", "type": "lamp", "text": "PWM", "slot": "S", "label": "Right cockpit lamp (A-7, by the BC-602)", "signal": "COCKPIT_LIGHTS"}
+  ],
+  "presets": [
+    {
+      "id": "draft-2",
+      "name": "draft 2",
+      "boardsText": "five boards, one of them the throttle quadrant's own USB controller",
+      "boards": {"P": "simpanel28", "Q": "pro-micro", "F": "simpanel28", "S": "simpanel28", "I": "simpanel56"},
+      "pins": {
+        "coolant#0": "A2",
+        "coolant#1": "A3",
+        "coolant#2": "A4",
+        "coolant#3": "A5",
+        "oil#0": "A6",
+        "oil#1": "A7",
+        "oil#2": "A8",
+        "oil#3": "B2",
+        "ldglt#0": "B3",
+        "lfluor#0": "J26",
+        "mixture#0": "D3",
+        "mixture#1": "D4",
+        "prop#0": "A1",
+        "throttle#0": "A0",
+        "mic#0": "D2",
+        "twist#0": "A2",
+        "salvoL#0": "B5",
+        "salvoR#0": "B6",
+        "gear#0": "B4",
+        "flaps#0": "B7",
+        "flaps#1": "B8",
+        "flaps#2": "C2",
+        "flaps#3": "C3",
+        "flaps#4": "C4",
+        "ramair#0": "J24",
+        "hotair#0": "J25",
+        "ruddertrim#0": "J22",
+        "ailtrim#0": "J23",
+        "elevtrim#0": "J21",
+        "defrost#0": "J27",
+        "mask#0": "B2",
+        "gyrosel#0": "A6",
+        "gyrosel#1": "A7",
+        "gyromotor#0": "A8",
+        "dimmer#0": "J27",
+        "clockknob#0": "A4",
+        "clockknob#1": "J23+J24",
+        "compassknob#0": "J21+J22",
+        "dgknob#0": "A3",
+        "dgknob#1": "J29",
+        "ahknob#0": "A2",
+        "ahpitch#0": "J25+J26",
+        "altknob#0": "J28",
+        "gknob#0": "A5",
+        "radarlamp#0": "J30.1",
+        "superch#0": "A2",
+        "superch#1": "A3",
+        "superch#2": "A4",
+        "hblower#0": "A5",
+        "hblower#1": "J30.3",
+        "booster#0": "A6",
+        "dilute#0": "A7",
+        "starter#0": "A8",
+        "starter#1": "B2",
+        "primer#0": "B3",
+        "geargreen#0": "B4",
+        "geargreen#1": "J30.1",
+        "gearred#0": "B5",
+        "gearred#1": "J30.2",
+        "parkbrake#0": "B6",
+        "ignition#0": "C2",
+        "ignition#1": "C3",
+        "ignition#2": "C4",
+        "bombsel#0": "C5",
+        "bombsel#1": "C6",
+        "bombsel#2": "C7",
+        "bombL#0": "D3",
+        "bombL#1": "D4",
+        "bombR#0": "D5",
+        "bombR#1": "D6",
+        "cockpitlt#0": "J21",
+        "gunsafe#0": "C8",
+        "gunsafe#1": "D2",
+        "rktrel#0": "D7",
+        "rktrel#1": "D8",
+        "rktdelay#0": "B8",
+        "rktcount#0": "J28",
+        "horn#0": "B7",
+        "fuelshut#0": "J22",
+        "fuelsel#0": "J24",
+        "fuelsel#1": "J25",
+        "fuelsel#2": "J26",
+        "fuelsel#3": "J27",
+        "fairing#0": "J23",
+        "crank#0": "J24",
+        "canrel#0": "C8",
+        "o2valve#0": "C7",
+        "diluter#0": "C6",
+        "reckey#0": "C3",
+        "bump#0": "C2",
+        "rfluor#0": "J21",
+        "ammeter#0": "J27",
+        "gen#0": "A2",
+        "bat#0": "A3",
+        "gunheat#0": "A4",
+        "pitot#0": "A5",
+        "wing#0": "A6",
+        "wing#1": "A7",
+        "tail#0": "A8",
+        "tail#1": "B2",
+        "recred#0": "B3",
+        "recred#1": "B4",
+        "recgrn#0": "B5",
+        "recgrn#1": "B6",
+        "recamb#0": "B7",
+        "recamb#1": "B8",
+        "radarlt#0": "J22",
+        "radarpwr#0": "C4",
+        "radartest#0": "C5",
+        "vhfvol#0": "J23",
+        "vhfA#0": "D2",
+        "vhfB#0": "D3",
+        "vhfC#0": "D4",
+        "vhfD#0": "D5",
+        "vhftx#0": "J30.1",
+        "vhfmode#0": "D6",
+        "vhfmode#1": "D7",
+        "hotcab#0": "J26",
+        "coldcab#0": "J25",
+        "light#0": "L1",
+        "light#1": "L2",
+        "light#2": "L1",
+        "light#3": "L1"
+      }
+    }
+  ],
+  "signals": {
+    "ACCELEROMETER_MAIN": {"kind": "gauge", "text": "Accelerometer Main", "group": "Accelerometer", "read": {"max": 65535, "native": {"address": 20588, "mask": 65535, "shift": 0}}},
+    "ACCELEROMETER_MAX": {"kind": "gauge", "text": "Accelerometer Max", "group": "Accelerometer", "read": {"max": 65535, "native": {"address": 20592, "mask": 65535, "shift": 0}}},
+    "ACCELEROMETER_MIN": {"kind": "gauge", "text": "Accelerometer Min", "group": "Accelerometer", "read": {"max": 65535, "native": {"address": 20590, "mask": 65535, "shift": 0}}},
+    "ACCELEROMETER_RST": {
+      "kind": "selector",
+      "text": "G-meter Reset",
+      "group": "Accelerometer",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20586, "mask": 4096, "shift": 12}}
+    },
+    "AIRSPEED_NEEDLE": {"kind": "gauge", "text": "Airspeed Needle", "group": "Airspeed Indicator", "read": {"max": 65535, "native": {"address": 20530, "mask": 65535, "shift": 0}}},
+    "ALTIMETER_10000_FOOT": {"kind": "gauge", "text": "Altimeter 10000 Foot", "group": "Altimeter", "read": {"max": 65535, "native": {"address": 20540, "mask": 65535, "shift": 0}}},
+    "ALTIMETER_1000_FOOT": {"kind": "gauge", "text": "Altimeter 1000 Foot", "group": "Altimeter", "read": {"max": 65535, "native": {"address": 20538, "mask": 65535, "shift": 0}}},
+    "ALTIMETER_100_FOOT": {"kind": "gauge", "text": "Altimeter 100 Foot", "group": "Altimeter", "read": {"max": 65535, "native": {"address": 20536, "mask": 65535, "shift": 0}}},
+    "ALTIMETER_PRESSURE": {"kind": "gauge", "text": "Altimeter Pressure", "group": "Altimeter", "read": {"max": 65535, "native": {"address": 20534, "mask": 65535, "shift": 0}}},
+    "SET_PRESSURE": {"kind": "endless-dial", "text": "Set Pressure", "group": "Altimeter", "write": {"relativeStep": 3200}, "read": {"max": 65535, "native": {"address": 20532, "mask": 65535, "shift": 0}}},
+    "AHORIZON_BANK": {"kind": "gauge", "text": "Artificial Horizon - Bank", "group": "Artificial Horizon", "read": {"max": 65535, "native": {"address": 20544, "mask": 65535, "shift": 0}}},
+    "AHORIZON_CAGED": {"kind": "gauge", "text": "Artificial Horizon - Caged", "group": "Artificial Horizon", "read": {"max": 65535, "native": {"address": 20550, "mask": 65535, "shift": 0}}},
+    "AHORIZON_PITCH": {"kind": "gauge", "text": "Artificial Horizon - Pitch", "group": "Artificial Horizon", "read": {"max": 65535, "native": {"address": 20546, "mask": 65535, "shift": 0}}},
+    "AHORIZON_PITCH_SHIFT": {"kind": "gauge", "text": "Artificial Horizon - Pitch Shift", "group": "Artificial Horizon", "read": {"max": 65535, "native": {"address": 20548, "mask": 65535, "shift": 0}}},
+    "CAGE_BUTTON": {
+      "kind": "selector",
+      "text": "Artificial Horizon Cage",
+      "group": "Artificial Horizon",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 256, "shift": 8}}
+    },
+    "CAGE_ROTARY": {
+      "kind": "dial",
+      "text": "Artificial Horizon Cage Rotary",
+      "group": "Artificial Horizon",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20554, "mask": 65535, "shift": 0}}
+    },
+    "PITCH_ADJUST": {
+      "kind": "endless-dial",
+      "text": "Pitch Adjustment",
+      "group": "Artificial Horizon",
+      "write": {"relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20552, "mask": 65535, "shift": 0}}
+    },
+    "CLOCK_ADJUST": {"kind": "endless-dial", "text": "Clock Adjust", "group": "Clock", "write": {"relativeStep": 3200}, "read": {"max": 65535, "native": {"address": 20562, "mask": 65535, "shift": 0}}},
+    "CLOCK_ADJUST_BUTTON": {"kind": "selector", "text": "Clock Adjust Button", "group": "Clock", "write": {"step": true}, "read": {"max": 1, "native": {"address": 20528, "mask": 1024, "shift": 10}}},
+    "CLOCK_HOURS": {"kind": "gauge", "text": "Clock Hours", "group": "Clock", "read": {"max": 65535, "native": {"address": 20564, "mask": 65535, "shift": 0}}},
+    "CLOCK_MINUTES": {"kind": "gauge", "text": "Clock Minutes", "group": "Clock", "read": {"max": 65535, "native": {"address": 20566, "mask": 65535, "shift": 0}}},
+    "CLOCK_SECONDS": {"kind": "gauge", "text": "Clock Seconds", "group": "Clock", "read": {"max": 65535, "native": {"address": 20568, "mask": 65535, "shift": 0}}},
+    "ARM_REST": {
+      "kind": "selector",
+      "text": "Arm rest",
+      "group": "Cockpit Mechanical",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20494, "mask": 8, "shift": 3}}
+    },
+    "CANOPY_EMERGENCY_RELEASE_HANDLE": {
+      "kind": "selector",
+      "text": "Canopy Emergency Release Handle",
+      "group": "Cockpit Mechanical",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20494, "mask": 16, "shift": 4}}
+    },
+    "CANOPY_HAND_CRANK": {
+      "kind": "dial",
+      "text": "Canopy Hand Crank",
+      "group": "Cockpit Mechanical",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20504, "mask": 65535, "shift": 0}}
+    },
+    "CANOPY_POS": {"kind": "gauge", "text": "Canopy Position", "group": "Cockpit Mechanical", "read": {"max": 65535, "native": {"address": 20672, "mask": 65535, "shift": 0}}},
+    "MICROPHONE_ON": {
+      "kind": "selector",
+      "text": "Microphone On",
+      "group": "Cockpit Mechanical",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20494, "mask": 4, "shift": 2}}
+    },
+    "AILERON_TRIM": {
+      "kind": "endless-dial",
+      "text": "Aileron Trim",
+      "group": "Control System",
+      "write": {"relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20518, "mask": 65535, "shift": 0}}
+    },
+    "AILERON_TRIM_G": {"kind": "gauge", "text": "Aileron Trim Gauge", "group": "Control System", "read": {"max": 65535, "native": {"address": 20674, "mask": 65535, "shift": 0}}},
+    "CONTR_LOCK_BRACK": {"kind": "gauge", "text": "Control Lock Bracket", "group": "Control System", "read": {"max": 65535, "native": {"address": 20680, "mask": 65535, "shift": 0}}},
+    "ELEVATOR_TRIM": {
+      "kind": "endless-dial",
+      "text": "Elevator Trim",
+      "group": "Control System",
+      "write": {"relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20520, "mask": 65535, "shift": 0}}
+    },
+    "ELEVATOR_TRIM_G": {"kind": "gauge", "text": "Elevator Trim Gauge", "group": "Control System", "read": {"max": 65535, "native": {"address": 20678, "mask": 65535, "shift": 0}}},
+    "FLAPS_CONTROL_HANDLE": {
+      "kind": "dial",
+      "text": "Flaps Control Handle",
+      "group": "Control System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20524, "mask": 65535, "shift": 0}}
+    },
+    "LANDING_GEAR_CONTR0L_HANDLE": {
+      "kind": "selector",
+      "text": "Landing Gear Control Handle",
+      "group": "Control System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20516, "mask": 2, "shift": 1}}
+    },
+    "LOCK_STICK_FRWD_NEUT": {
+      "kind": "selector",
+      "text": "Lock Stick Forward/Neutral",
+      "group": "Control System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20516, "mask": 4, "shift": 2}}
+    },
+    "PARK_BRAKE_HANDLE": {
+      "kind": "selector",
+      "text": "Parking Brake Handle",
+      "group": "Control System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20516, "mask": 1, "shift": 0}}
+    },
+    "RUDDER_TRIM": {
+      "kind": "endless-dial",
+      "text": "Rudder Trim",
+      "group": "Control System",
+      "write": {"relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20522, "mask": 65535, "shift": 0}}
+    },
+    "RUDDER_TRIM_G": {"kind": "gauge", "text": "Rudder Trim Gauge", "group": "Control System", "read": {"max": 65535, "native": {"address": 20676, "mask": 65535, "shift": 0}}},
+    "SAFE_LND_GEAR_LT_TEST": {
+      "kind": "selector",
+      "text": "Safe Landing Gear Light Test",
+      "group": "Control System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20494, "mask": 16384, "shift": 14}}
+    },
+    "UNSAFE_LND_GEAR_LT_TEST": {
+      "kind": "selector",
+      "text": "Unsafe Landing Gear Light Test",
+      "group": "Control System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20494, "mask": 32768, "shift": 15}}
+    },
+    "WINDSHIELD_CRACKS": {"kind": "gauge", "text": "Windshield Crack Holes", "group": "Damage", "read": {"max": 65535, "native": {"address": 20670, "mask": 65535, "shift": 0}}},
+    "WINDSHIELD_OIL_L": {"kind": "indicator", "text": "Windshield Oil Splashes (black)", "group": "Damage", "read": {"max": 1, "native": {"address": 20630, "mask": 8, "shift": 3}}},
+    "DETROLA_FREQUENCY": {
+      "kind": "dial",
+      "text": "Detrola Frequency Selector",
+      "group": "Detrola",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20582, "mask": 65535, "shift": 0}}
+    },
+    "DETROLA_VOLUME": {
+      "kind": "dial",
+      "text": "Detrola Volume",
+      "group": "Detrola",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20584, "mask": 65535, "shift": 0}}
+    },
+    "DIRECTIONAL_GYRO": {"kind": "gauge", "text": "Directional Gyro Heading", "group": "Directional Gyro", "read": {"max": 65535, "native": {"address": 20556, "mask": 65535, "shift": 0}}},
+    "HDG_CAGE_BUTTON": {
+      "kind": "selector",
+      "text": "Directional Gyro Cage",
+      "group": "Directional Gyro",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 512, "shift": 9}}
+    },
+    "HDG_CAGE_ROTARY": {
+      "kind": "endless-dial",
+      "text": "Directional Gyro Heading Set",
+      "group": "Directional Gyro",
+      "write": {"relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20558, "mask": 65535, "shift": 0}}
+    },
+    "AMMETER": {"kind": "gauge", "text": "Ammeter", "group": "Electric System", "read": {"max": 65535, "native": {"address": 20614, "mask": 65535, "shift": 0}}},
+    "FUEL_BOOSTER": {
+      "kind": "selector",
+      "text": "Fuel Booster On/Off",
+      "group": "Engine Control Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 8, "shift": 3}}
+    },
+    "HIGH_BLOWER_LAMP": {"kind": "indicator", "text": "High Blower Lamp (yellow)", "group": "Engine Control Panel", "read": {"max": 1, "native": {"address": 20528, "mask": 4, "shift": 2}}},
+    "HIGH_BLOWER_TEST_LAMP": {
+      "kind": "selector",
+      "text": "High Blower Lamp Test",
+      "group": "Engine Control Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20516, "mask": 32768, "shift": 15}}
+    },
+    "OIL_DILUTE": {
+      "kind": "selector",
+      "text": "Oil Dilute Activate",
+      "group": "Engine Control Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 16, "shift": 4}}
+    },
+    "PRIMER": {
+      "kind": "selector",
+      "text": "Primer Activate",
+      "group": "Engine Control Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 128, "shift": 7}}
+    },
+    "STARTER": {
+      "kind": "selector",
+      "text": "Starter Activate",
+      "group": "Engine Control Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 32, "shift": 5}}
+    },
+    "STARTER_COVER": {
+      "kind": "selector",
+      "text": "Starter Switch Cover",
+      "group": "Engine Control Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 64, "shift": 6}}
+    },
+    "SUPERCHARGER_AUTO_LOW_HIGH": {
+      "kind": "selector",
+      "text": "Supercharger",
+      "group": "Engine Control Panel",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "positions": ["Auto", "Low", "High"], "native": {"address": 20528, "mask": 3, "shift": 0}}
+    },
+    "SUPERCHARGER_SWITCH_COVER": {
+      "kind": "selector",
+      "text": "Supercharger Switch Cover",
+      "group": "Engine Control Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20516, "mask": 16384, "shift": 14}}
+    },
+    "CARB_COLD_AIR": {
+      "kind": "dial",
+      "text": "Carburetor Cold Air Control",
+      "group": "Engine System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20490, "mask": 65535, "shift": 0}}
+    },
+    "CARB_TEMP": {"kind": "gauge", "text": "Carburetor Temperature", "group": "Engine System", "read": {"max": 65535, "native": {"address": 20606, "mask": 65535, "shift": 0}}},
+    "CARB_WARM_AIR": {
+      "kind": "dial",
+      "text": "Carburetor Warm Air Control",
+      "group": "Engine System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20492, "mask": 65535, "shift": 0}}
+    },
+    "COOLANT_CONTROL": {
+      "kind": "selector",
+      "text": "Coolant Control",
+      "group": "Engine System",
+      "write": {"step": true, "setMax": 3},
+      "read": {"max": 3, "native": {"address": 20484, "mask": 6144, "shift": 11}}
+    },
+    "COOLANT_CONTROL_COVER": {
+      "kind": "selector",
+      "text": "Coolant Control Cover",
+      "group": "Engine System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20484, "mask": 1024, "shift": 10}}
+    },
+    "COOLANT_TEMP": {"kind": "gauge", "text": "Coolant Temperature", "group": "Engine System", "read": {"max": 65535, "native": {"address": 20608, "mask": 65535, "shift": 0}}},
+    "ENGINE_RPM": {"kind": "gauge", "text": "Engine RPM", "group": "Engine System", "read": {"max": 65535, "native": {"address": 20594, "mask": 65535, "shift": 0}}},
+    "LOCK_PROPELLER_MIXTURE": {
+      "kind": "dial",
+      "text": "Lock Propeller & Mixture",
+      "group": "Engine System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20502, "mask": 65535, "shift": 0}}
+    },
+    "LOCK_THROTTLE": {
+      "kind": "dial",
+      "text": "Lock Throttle",
+      "group": "Engine System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20500, "mask": 65535, "shift": 0}}
+    },
+    "MANIFOLD_PRESSURE": {"kind": "gauge", "text": "Manifold Pressure", "group": "Engine System", "read": {"max": 65535, "native": {"address": 20600, "mask": 65535, "shift": 0}}},
+    "MIXTURE_CONTROL": {"kind": "selector", "text": "Mixture Control", "group": "Engine System", "write": {"step": true, "setMax": 2}, "read": {"max": 2, "native": {"address": 20494, "mask": 3, "shift": 0}}},
+    "OIL_CONTROL": {
+      "kind": "selector",
+      "text": "Oil Control",
+      "group": "Engine System",
+      "write": {"step": true, "setMax": 3},
+      "read": {"max": 3, "native": {"address": 20484, "mask": 49152, "shift": 14}}
+    },
+    "OIL_CONTROL_COVER": {
+      "kind": "selector",
+      "text": "Oil Control Cover",
+      "group": "Engine System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20484, "mask": 8192, "shift": 13}}
+    },
+    "OIL_PRES": {"kind": "gauge", "text": "Oil Pressure", "group": "Engine System", "read": {"max": 65535, "native": {"address": 20612, "mask": 65535, "shift": 0}}},
+    "OIL_TEMP": {"kind": "gauge", "text": "Oil Temperature", "group": "Engine System", "read": {"max": 65535, "native": {"address": 20610, "mask": 65535, "shift": 0}}},
+    "PROPELLER_RPM": {
+      "kind": "dial",
+      "text": "Propeller RPM",
+      "group": "Engine System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20498, "mask": 65535, "shift": 0}}
+    },
+    "THROTTLE": {
+      "kind": "dial",
+      "text": "Throttle",
+      "group": "Engine System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20496, "mask": 65535, "shift": 0}}
+    },
+    "VACUUM_SUCTION": {"kind": "gauge", "text": "Vacuum System", "group": "Engine System", "read": {"max": 65535, "native": {"address": 20604, "mask": 65535, "shift": 0}}},
+    "COLD_AIR": {
+      "kind": "dial",
+      "text": "Cold Air",
+      "group": "Environment System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20512, "mask": 65535, "shift": 0}}
+    },
+    "DEFROSTER": {
+      "kind": "dial",
+      "text": "Defroster",
+      "group": "Environment System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20510, "mask": 65535, "shift": 0}}
+    },
+    "HOT_AIR": {
+      "kind": "dial",
+      "text": "Hot Air",
+      "group": "Environment System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20514, "mask": 65535, "shift": 0}}
+    },
+    "WINDSHIELD_OIL": {"kind": "gauge", "text": "Windshield Oil", "group": "Environment System", "read": {"max": 65535, "native": {"address": 20616, "mask": 65535, "shift": 0}}},
+    "EXT_LANDING_LIGHT": {"kind": "other", "text": "Landing Light (white)", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20630, "mask": 128, "shift": 7}}},
+    "EXT_POSITION_LIGHT_LEFT": {"kind": "other", "text": "Left Position Light (red)", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20586, "mask": 8192, "shift": 13}}},
+    "EXT_POSITION_LIGHT_RIGHT": {"kind": "other", "text": "Right Position Light (green)", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20586, "mask": 16384, "shift": 14}}},
+    "EXT_POSITION_LIGHT_TAIL": {"kind": "other", "text": "Tail Position Light (white)", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20586, "mask": 32768, "shift": 15}}},
+    "EXT_RECOC_LIGHT_GN": {"kind": "other", "text": "Green Recognition Light (green)", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20630, "mask": 2, "shift": 1}}},
+    "EXT_RECOC_LIGHT_RD": {"kind": "other", "text": "Red Recognition Light (red)", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20630, "mask": 1, "shift": 0}}},
+    "EXT_RECOC_LIGHT_YE": {"kind": "other", "text": "Amber Recognition Light (yellow)", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20630, "mask": 4, "shift": 2}}},
+    "EXT_WOW_LEFT": {"kind": "other", "text": "Weight ON Wheels Left Gear", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20630, "mask": 64, "shift": 6}}},
+    "EXT_WOW_RIGHT": {"kind": "other", "text": "Weight ON Wheels Right Gear", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20630, "mask": 32, "shift": 5}}},
+    "EXT_WOW_TAIL": {"kind": "other", "text": "Weight ON Wheels Tail Gear", "group": "External Aircraft Model", "read": {"max": 1, "native": {"address": 20630, "mask": 16, "shift": 4}}},
+    "COCKPIT_LIGHTS": {
+      "kind": "dial",
+      "text": "Cockpit Lights",
+      "group": "Front Switch Box",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20526, "mask": 65535, "shift": 0}}
+    },
+    "GUN_CONTROL": {
+      "kind": "selector",
+      "text": "Gun/Camera Control",
+      "group": "Front Switch Box",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "native": {"address": 20516, "mask": 96, "shift": 5}}
+    },
+    "IGNITION": {
+      "kind": "selector",
+      "text": "Ignition",
+      "group": "Front Switch Box",
+      "write": {"step": true, "setMax": 3},
+      "read": {"max": 3, "positions": ["Off", "Right", "Left", "Both"], "native": {"address": 20516, "mask": 24, "shift": 3}}
+    },
+    "LEFT_BOMB_ARM_CHEM": {
+      "kind": "selector",
+      "text": "Left Bomb Arm/Chemical Release",
+      "group": "Front Switch Box",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "native": {"address": 20516, "mask": 768, "shift": 8}}
+    },
+    "RIGHT_BOMB_ARM_CHEM": {
+      "kind": "selector",
+      "text": "Right Bomb Arm/Chemical Release",
+      "group": "Front Switch Box",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "native": {"address": 20516, "mask": 3072, "shift": 10}}
+    },
+    "ROCKETS_BOMBS_MODES": {
+      "kind": "selector",
+      "text": "Rockets/Bombs Modes",
+      "group": "Front Switch Box",
+      "write": {"step": true, "setMax": 3},
+      "read": {"max": 3, "native": {"address": 20516, "mask": 12288, "shift": 12}}
+    },
+    "SILENCE_GEAR_HORN": {
+      "kind": "selector",
+      "text": "Silence Landing Gear Warning Horn Cut Off",
+      "group": "Front Switch Box",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20516, "mask": 128, "shift": 7}}
+    },
+    "FUEL_PRESSURE": {"kind": "gauge", "text": "Fuel Pressure", "group": "Fuel System", "read": {"max": 65535, "native": {"address": 20596, "mask": 65535, "shift": 0}}},
+    "FUEL_SELECTOR_VALVE": {
+      "kind": "selector",
+      "text": "Fuel Selector Valve",
+      "group": "Fuel System",
+      "write": {"step": true, "setMax": 4},
+      "read": {"max": 4, "native": {"address": 20494, "mask": 896, "shift": 7}}
+    },
+    "FUEL_SHUT_OFF_VALVE": {
+      "kind": "selector",
+      "text": "Fuel Shut-Off Valve",
+      "group": "Fuel System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20494, "mask": 1024, "shift": 10}}
+    },
+    "FUEL_TANK_FUSELAGE": {"kind": "gauge", "text": "Fuel Tank Fuselage", "group": "Fuel System", "read": {"max": 65535, "native": {"address": 20628, "mask": 65535, "shift": 0}}},
+    "FUEL_TANK_LEFT": {"kind": "gauge", "text": "Fuel Tank Left", "group": "Fuel System", "read": {"max": 65535, "native": {"address": 20624, "mask": 65535, "shift": 0}}},
+    "FUEL_TANK_RIGHT": {"kind": "gauge", "text": "Fuel Tank Right", "group": "Fuel System", "read": {"max": 65535, "native": {"address": 20626, "mask": 65535, "shift": 0}}},
+    "AIRSPEED_MPH_VALUE": {"kind": "other", "text": "Airspeed MPH", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20632, "mask": 65535, "shift": 0}}},
+    "ALTIMETER_VALUE": {"kind": "other", "text": "Altimeter", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20634, "mask": 65535, "shift": 0}}},
+    "AMMETER_VALUE": {"kind": "other", "text": "Ammeter", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20656, "mask": 65535, "shift": 0}}},
+    "BAROMETRIC_PRESSURE_VALUE": {"kind": "other", "text": "Barometric Pressure", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20666, "mask": 65535, "shift": 0}}},
+    "COURSE_VALUE": {"kind": "other", "text": "Remote Compass Course", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20642, "mask": 65535, "shift": 0}}},
+    "DIRECTIONAL_GYRO_VALUE": {"kind": "other", "text": "Directional Gyro", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20638, "mask": 65535, "shift": 0}}},
+    "ENGINE_RPM_VALUE": {"kind": "other", "text": "Engine RPM Value", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20636, "mask": 65535, "shift": 0}}},
+    "FUEL_PRESSURE_VALUE": {"kind": "other", "text": "Fuel Pressure", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20644, "mask": 65535, "shift": 0}}},
+    "FUSELAGE_FUEL_TANK_VALUE": {"kind": "other", "text": "Fuselage Fuel Tank Gallons", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20664, "mask": 65535, "shift": 0}}},
+    "HEADING_VALUE": {"kind": "other", "text": "Remote Compass Heading", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20640, "mask": 65535, "shift": 0}}},
+    "HYDRAULIC_PRESSURE_VALUE": {"kind": "other", "text": "Hydraulic Pressure", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20646, "mask": 65535, "shift": 0}}},
+    "LEFT_FUEL_TANK_VALUE": {"kind": "other", "text": "Left Fuel Tank Gallons", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20660, "mask": 65535, "shift": 0}}},
+    "MANIFOLD_PRESSURE_VALUE": {"kind": "other", "text": "Manifold Pressure", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20648, "mask": 65535, "shift": 0}}},
+    "OIL_PRESSURE_VALUE": {"kind": "other", "text": "Oil Pressure", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20654, "mask": 65535, "shift": 0}}},
+    "OIL_TEMPERATURE_VALUE": {"kind": "other", "text": "Oil Temperature", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20652, "mask": 65535, "shift": 0}}},
+    "OXYGEN_PRESSURE_VALUE": {"kind": "other", "text": "Oxygen Pressure", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20658, "mask": 65535, "shift": 0}}},
+    "RIGHT_FUEL_TANK_VALUE": {"kind": "other", "text": "Right Fuel Tank Gallons", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20662, "mask": 65535, "shift": 0}}},
+    "VACUUM_SUCTION_VALUE": {"kind": "other", "text": "Vacuum Suction read as X.X or XX.X", "group": "Gauge Values", "read": {"max": 65535, "native": {"address": 20650, "mask": 65535, "shift": 0}}},
+    "HOMING_ADAPTER_CB": {
+      "kind": "selector",
+      "text": "Homing Adapter Circuit Breaker",
+      "group": "Homing Adapter",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20586, "mask": 512, "shift": 9}}
+    },
+    "HOMING_ADAPTER_MODE": {
+      "kind": "selector",
+      "text": "Homing Adapter Mode Switch",
+      "group": "Homing Adapter",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "native": {"address": 20586, "mask": 3072, "shift": 10}}
+    },
+    "HOMING_ADAPTER_POWER": {
+      "kind": "selector",
+      "text": "Homing Adapter CW/MCW Switch",
+      "group": "Homing Adapter",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20586, "mask": 256, "shift": 8}}
+    },
+    "HYDRAULIC_PRESSURE": {"kind": "gauge", "text": "Hydraulic Pressure", "group": "Hydraulic System", "read": {"max": 65535, "native": {"address": 20598, "mask": 65535, "shift": 0}}},
+    "HYD_REL": {
+      "kind": "selector",
+      "text": "Hydraulic Release Knob",
+      "group": "Hydraulic System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20484, "mask": 16, "shift": 4}}
+    },
+    "IFF_CODE": {"kind": "selector", "text": "IFF Code 1-6", "group": "IFF", "write": {"step": true, "setMax": 5}, "read": {"max": 5, "native": {"address": 20586, "mask": 224, "shift": 5}}},
+    "IFF_DET_CIRCUIT": {
+      "kind": "selector",
+      "text": "IFF Detonator Circuit On/Off",
+      "group": "IFF",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20586, "mask": 1, "shift": 0}}
+    },
+    "IFF_DET_LEFT": {
+      "kind": "selector",
+      "text": "IFF Detonator Left",
+      "group": "IFF",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20586, "mask": 2, "shift": 1}}
+    },
+    "IFF_DET_RIGHT": {
+      "kind": "selector",
+      "text": "IFF Detonator Right",
+      "group": "IFF",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20586, "mask": 4, "shift": 2}}
+    },
+    "IFF_DISTRESS": {
+      "kind": "selector",
+      "text": "IFF Distress Signal On/Off",
+      "group": "IFF",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20576, "mask": 32768, "shift": 15}}
+    },
+    "IFF_TIME_OFF_ON": {
+      "kind": "selector",
+      "text": "IFF",
+      "group": "IFF",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "positions": ["Time", "Off", "On"], "native": {"address": 20586, "mask": 24, "shift": 3}}
+    },
+    "OFF_POWER": {
+      "kind": "selector",
+      "text": "IFF Power On/Off",
+      "group": "IFF",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20576, "mask": 16384, "shift": 14}}
+    },
+    "GUNSIGHT_BRT": {
+      "kind": "dial",
+      "text": "Gun Sight Brightness",
+      "group": "K14 Gunsight",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20486, "mask": 65535, "shift": 0}}
+    },
+    "GUNSIGHT_FIXED_GYRO": {
+      "kind": "selector",
+      "text": "Fixed Fixed-Gyro Gyro",
+      "group": "K14 Gunsight",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "native": {"address": 20484, "mask": 12, "shift": 2}}
+    },
+    "GUNSIGHT_ON_OFF": {
+      "kind": "selector",
+      "text": "Gunsight On/Off",
+      "group": "K14 Gunsight",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20484, "mask": 1, "shift": 0}}
+    },
+    "RET_MASK_LVR": {
+      "kind": "selector",
+      "text": "Fixed Reticle Mask Lever",
+      "group": "K14 Gunsight",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20484, "mask": 2, "shift": 1}}
+    },
+    "WING_SPAN_SEL": {
+      "kind": "dial",
+      "text": "Wing Span Selector",
+      "group": "K14 Gunsight",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20488, "mask": 65535, "shift": 0}}
+    },
+    "INT_L_LIGHTS": {"kind": "gauge", "text": "Internal Lighting Left (white)", "group": "Light System", "read": {"max": 65535, "native": {"address": 20682, "mask": 65535, "shift": 0}}},
+    "INT_R_LIGHTS": {"kind": "gauge", "text": "Internal Lighting Right (white)", "group": "Light System", "read": {"max": 65535, "native": {"address": 20684, "mask": 65535, "shift": 0}}},
+    "LANDING_GEAR_GREEN": {"kind": "indicator", "text": "Landing Gear Green Light (green)", "group": "Light System", "read": {"max": 1, "native": {"address": 20494, "mask": 4096, "shift": 12}}},
+    "LANDING_GEAR_RED": {"kind": "indicator", "text": "Landing Gear Red Light (red)", "group": "Light System", "read": {"max": 1, "native": {"address": 20494, "mask": 8192, "shift": 13}}},
+    "LANDING_LIGHT": {
+      "kind": "selector",
+      "text": "Landing Light On/Off",
+      "group": "Light System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20494, "mask": 2048, "shift": 11}}
+    },
+    "LEFT_FLUORESCENT_LIGHT": {
+      "kind": "dial",
+      "text": "Left Fluorescent Light",
+      "group": "Light System",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20508, "mask": 65535, "shift": 0}}
+    },
+    "PANEL_LIGHTS": {"kind": "gauge", "text": "Panel Background Lighting (green)", "group": "Light System", "read": {"max": 65535, "native": {"address": 20506, "mask": 65535, "shift": 0}}},
+    "OXYGEN_AUTO_MIX": {
+      "kind": "selector",
+      "text": "Auto-Mix On-Off",
+      "group": "Oxygen System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20494, "mask": 32, "shift": 5}}
+    },
+    "OXYGEN_BYPASS": {
+      "kind": "selector",
+      "text": "Oxygen Emergency By-pass",
+      "group": "Oxygen System",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20494, "mask": 64, "shift": 6}}
+    },
+    "OXYGEN_FLOW": {"kind": "gauge", "text": "Oxygen Flow Blinker", "group": "Oxygen System", "read": {"max": 65535, "native": {"address": 20620, "mask": 65535, "shift": 0}}},
+    "OXYGEN_PRES": {"kind": "gauge", "text": "Oxygen Pressure", "group": "Oxygen System", "read": {"max": 65535, "native": {"address": 20618, "mask": 65535, "shift": 0}}},
+    "VHF_RADIO": {"kind": "text", "text": "VHF RADIO", "group": "Radio Frequencies", "write": {"text": true}},
+    "REMOTE_COMPASS_CRS": {"kind": "gauge", "text": "Remote Compass Course", "group": "Remote Compass", "read": {"max": 65535, "native": {"address": 20574, "mask": 65535, "shift": 0}}},
+    "REMOTE_COMPASS_HDG": {"kind": "gauge", "text": "Remote Compass Heading", "group": "Remote Compass", "read": {"max": 65535, "native": {"address": 20572, "mask": 65535, "shift": 0}}},
+    "REMOTE_COMPASS_SET": {
+      "kind": "endless-dial",
+      "text": "Course Set",
+      "group": "Remote Compass",
+      "write": {"relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20570, "mask": 65535, "shift": 0}}
+    },
+    "AMBR_REC_LT": {
+      "kind": "selector",
+      "text": "Amber Recognition Light",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "positions": ["Key", "Off", "Steady"], "native": {"address": 20480, "mask": 12288, "shift": 12}}
+    },
+    "BAT": {
+      "kind": "selector",
+      "text": "Battery",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20480, "mask": 2, "shift": 1}}
+    },
+    "CIRC_PRO_RST": {
+      "kind": "selector",
+      "text": "Circuit Protectors Reset",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20480, "mask": 32768, "shift": 15}}
+    },
+    "GEN": {
+      "kind": "selector",
+      "text": "Generator",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20480, "mask": 1, "shift": 0}}
+    },
+    "GRN_REC_LT": {
+      "kind": "selector",
+      "text": "Green Recognition Light",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "positions": ["Key", "Off", "Steady"], "native": {"address": 20480, "mask": 3072, "shift": 10}}
+    },
+    "GUN_HEAT": {
+      "kind": "selector",
+      "text": "Gun Heating",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20480, "mask": 4, "shift": 2}}
+    },
+    "PITOT": {
+      "kind": "selector",
+      "text": "Pitot Heating",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20480, "mask": 8, "shift": 3}}
+    },
+    "REC_LTS_KEY": {
+      "kind": "selector",
+      "text": "Recognition Lights Key",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20480, "mask": 16384, "shift": 14}}
+    },
+    "RED_REC_LT": {
+      "kind": "selector",
+      "text": "Red Recognition Light",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "positions": ["Key", "Off", "Steady"], "native": {"address": 20480, "mask": 768, "shift": 8}}
+    },
+    "RT_FLRES_LT": {
+      "kind": "dial",
+      "text": "Right Fluorescent Light",
+      "group": "Right Switch Panel",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20482, "mask": 65535, "shift": 0}}
+    },
+    "TAIL_LTS": {
+      "kind": "selector",
+      "text": "Tail Position Lights",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "positions": ["Bright", "Off", "Dim"], "native": {"address": 20480, "mask": 192, "shift": 6}}
+    },
+    "WING_LTS": {
+      "kind": "selector",
+      "text": "Wing Position Lights",
+      "group": "Right Switch Panel",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "positions": ["Bright", "Off", "Dim"], "native": {"address": 20480, "mask": 48, "shift": 4}}
+    },
+    "RADAR_WARNING_LIGHT": {"kind": "indicator", "text": "Radar Warning Light (yellow)", "group": "Tail Warning Radar", "read": {"max": 1, "native": {"address": 20576, "mask": 8192, "shift": 13}}},
+    "WARNING_RADAR_LIGHT": {
+      "kind": "dial",
+      "text": "Tail Warning Radar Light Control",
+      "group": "Tail Warning Radar",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20580, "mask": 65535, "shift": 0}}
+    },
+    "WARNING_RADAR_POWER": {
+      "kind": "selector",
+      "text": "Tail Warning Radar Power",
+      "group": "Tail Warning Radar",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20576, "mask": 2048, "shift": 11}}
+    },
+    "WARNING_RADAR_TEST": {
+      "kind": "selector",
+      "text": "Tail Warning Radar Test",
+      "group": "Tail Warning Radar",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20576, "mask": 4096, "shift": 12}}
+    },
+    "SLIPBALL": {"kind": "gauge", "text": "Slipball", "group": "Turn Indicator", "read": {"max": 65535, "native": {"address": 20622, "mask": 65535, "shift": 0}}},
+    "TURN_INDICATOR": {"kind": "gauge", "text": "Turn Indicator", "group": "Turn Indicator", "read": {"max": 65535, "native": {"address": 20560, "mask": 65535, "shift": 0}}},
+    "RADIO_LIGHTS_DIMMER": {
+      "kind": "selector",
+      "text": "Radio Lights Dimmer",
+      "group": "VHF Radio",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20576, "mask": 1, "shift": 0}}
+    },
+    "RADIO_MODE2": {"kind": "selector", "text": "Radio Mode2", "group": "VHF Radio", "write": {"step": true}, "read": {"max": 2, "native": {"address": 20576, "mask": 12, "shift": 2}}},
+    "RADIO_MODE3": {"kind": "selector", "text": "Radio Mode3", "group": "VHF Radio", "write": {"step": true}, "read": {"max": 2, "native": {"address": 20576, "mask": 48, "shift": 4}}},
+    "RADIO_VOLUME": {
+      "kind": "dial",
+      "text": "Radio Audio Volume ",
+      "group": "VHF Radio",
+      "write": {"setMax": 65535, "relativeStep": 3200},
+      "read": {"max": 65535, "native": {"address": 20578, "mask": 65535, "shift": 0}}
+    },
+    "VHF_LOCKING_LEVER": {
+      "kind": "selector",
+      "text": "Switch Locking Lever",
+      "group": "VHF Radio",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20576, "mask": 2, "shift": 1}}
+    },
+    "VHF_RADIO_A_LIGHT": {"kind": "indicator", "text": "VHF Radio A Light (green)", "group": "VHF Radio", "read": {"max": 1, "native": {"address": 20576, "mask": 64, "shift": 6}}},
+    "VHF_RADIO_B_LIGHT": {"kind": "indicator", "text": "VHF Radio B Light (green)", "group": "VHF Radio", "read": {"max": 1, "native": {"address": 20576, "mask": 128, "shift": 7}}},
+    "VHF_RADIO_CHAN_A": {
+      "kind": "selector",
+      "text": "VHF Radio Channel A",
+      "group": "VHF Radio",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 4096, "shift": 12}}
+    },
+    "VHF_RADIO_CHAN_B": {
+      "kind": "selector",
+      "text": "VHF Radio Channel B",
+      "group": "VHF Radio",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 8192, "shift": 13}}
+    },
+    "VHF_RADIO_CHAN_C": {
+      "kind": "selector",
+      "text": "VHF Radio Channel C",
+      "group": "VHF Radio",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 16384, "shift": 14}}
+    },
+    "VHF_RADIO_CHAN_D": {
+      "kind": "selector",
+      "text": "VHF Radio Channel D",
+      "group": "VHF Radio",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 32768, "shift": 15}}
+    },
+    "VHF_RADIO_C_LIGHT": {"kind": "indicator", "text": "VHF Radio C Light (green)", "group": "VHF Radio", "read": {"max": 1, "native": {"address": 20576, "mask": 256, "shift": 8}}},
+    "VHF_RADIO_D_LIGHT": {"kind": "indicator", "text": "VHF Radio D Light (green)", "group": "VHF Radio", "read": {"max": 1, "native": {"address": 20576, "mask": 512, "shift": 9}}},
+    "VHF_RADIO_ON_OFF": {
+      "kind": "selector",
+      "text": "VHF Radio On/Off",
+      "group": "VHF Radio",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20528, "mask": 2048, "shift": 11}}
+    },
+    "VHF_RADIO_TX_LIGHT": {"kind": "indicator", "text": "VHF Radio TX Light (white)", "group": "VHF Radio", "read": {"max": 1, "native": {"address": 20576, "mask": 1024, "shift": 10}}},
+    "VARIOMETER_VVI": {"kind": "gauge", "text": "Variometer-VVI", "group": "Variometer", "read": {"max": 65535, "native": {"address": 20542, "mask": 65535, "shift": 0}}},
+    "LFT_PYLOD_SLVO": {
+      "kind": "selector",
+      "text": "Left Payload Salvo",
+      "group": "Weapon Control",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20484, "mask": 256, "shift": 8}}
+    },
+    "RKT_COUNT_CON": {"kind": "selector", "text": "Rockets Counter Control", "group": "Weapon Control", "write": {"step": true}, "read": {"max": 10, "native": {"address": 20630, "mask": 3840, "shift": 8}}},
+    "RKT_DEL_SWITCH": {
+      "kind": "selector",
+      "text": "Rockets Delay Switch",
+      "group": "Weapon Control",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20484, "mask": 128, "shift": 7}}
+    },
+    "RKT_REL_MODE": {
+      "kind": "selector",
+      "text": "Rockets Release Mode",
+      "group": "Weapon Control",
+      "write": {"step": true, "setMax": 2},
+      "read": {"max": 2, "native": {"address": 20484, "mask": 96, "shift": 5}}
+    },
+    "RT_PYLOD_SLVO": {
+      "kind": "selector",
+      "text": "Right Payload Salvo",
+      "group": "Weapon Control",
+      "write": {"step": true, "setMax": 1, "actions": ["TOGGLE"]},
+      "read": {"max": 1, "native": {"address": 20484, "mask": 512, "shift": 9}}
+    },
+    "ROCKET_COUNTER": {"kind": "gauge", "text": "Rocket Counter", "group": "Weapon System", "read": {"max": 65535, "native": {"address": 20602, "mask": 65535, "shift": 0}}}
+  }
+}

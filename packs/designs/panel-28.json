@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/board-design.schema.json",
+  "format": "simpit-board-design",
+  "version": 1,
+  "id": "panel-28",
+  "order": 30,
+  "name": "Panel board, 28 inputs, 24 V, RS-485",
+  "about": "Laid out like the SimPanel28.",
+  "base": "pro-micro",
+  "link": "rs485",
+  "volts": "24 V",
+  "closedReads": 0,
+  "expanders": [{"address": "0x20", "a": "in", "b": "in"}, {"address": "0x21", "a": "in", "b": "in"}],
+  "pins": {"D5": "lamp", "D10": "lamp", "D14": "enc", "D15": "enc"}
+}

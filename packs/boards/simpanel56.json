@@ -1,0 +1,319 @@
+{
+  "$schema": "../../schemas/board-pack.schema.json",
+  "format": "simpit-board-pack",
+  "version": 1,
+  "id": "simpanel56",
+  "aliases": ["SimPanel56"],
+  "order": 2,
+  "menu": "SimPanel boards",
+  "label": "SimPanel56 · 5 V",
+  "short": "SimPanel56",
+  "desc": "SimPanel56, the 5 V switch board",
+  "volts": "5 V",
+  "link": "RS-485",
+  "note": "Plug pin 1 is GND; pins 2–8 are the switches, 1 kΩ pull-ups (about 5 mA wetting). Never 24 V on these plugs.",
+  "about": "**SimPanel56:** the same as the SimPanel28 but 56 inputs at 5 V and 8 LED outputs.",
+  "role": "main",
+  "template": "panel-56",
+  "targets": ["dcs-bios", "simpit-link"],
+  "mcu": {"chip": "ATmega32U4", "fqbn": "arduino:avr:leonardo", "flash": 28672, "ram": 2560},
+  "links": {"usbSerial": true, "rs485": {"txEnable": "D7"}},
+  "chips": [
+    {"id": "U2", "type": "mcp23017", "address": "0x20", "iodir": ["0x7F", "0x7F"], "closedReads": 0, "pullups": ["0x7F", "0x7F"]},
+    {"id": "U3", "type": "mcp23017", "address": "0x21", "iodir": ["0x7F", "0x7F"], "closedReads": 0, "pullups": ["0x7F", "0x7F"]},
+    {"id": "U7", "type": "mcp23017", "address": "0x22", "iodir": ["0x7F", "0x7F"], "closedReads": 0, "pullups": ["0x7F", "0x7F"]},
+    {"id": "U8", "type": "mcp23017", "address": "0x23", "iodir": ["0x7F", "0x7F"], "closedReads": 0, "pullups": ["0x7F", "0x7F"]}
+  ],
+  "runs": ["^[A-H]\\d$", "^J2\\d$"],
+  "groups": [
+    {"id": "plug", "name": "Switch inputs", "collapse": true},
+    {
+      "id": "xh",
+      "name": "5 V XH pins",
+      "hints": {"sw": "5 V XH input: new switch only, 1 kΩ pull-up at the switch.", "swp": "5 V XH input: new switch only, 1 kΩ pull-up at the switch."}
+    },
+    {"id": "enc", "name": "Encoder headers"},
+    {"id": "ind", "name": "LED outputs"},
+    {"id": "light", "name": "Light channels"}
+  ],
+  "pins": [
+    {"id": "A2", "group": "plug", "text": "SW1 · U2 GPA0", "short": "SW1", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPA0"}},
+    {"id": "A3", "group": "plug", "text": "SW2 · U2 GPA1", "short": "SW2", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPA1"}},
+    {"id": "A4", "group": "plug", "text": "SW3 · U2 GPA2", "short": "SW3", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPA2"}},
+    {"id": "A5", "group": "plug", "text": "SW4 · U2 GPA3", "short": "SW4", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPA3"}},
+    {"id": "A6", "group": "plug", "text": "SW5 · U2 GPA4", "short": "SW5", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPA4"}},
+    {"id": "A7", "group": "plug", "text": "SW6 · U2 GPA5", "short": "SW6", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPA5"}},
+    {"id": "A8", "group": "plug", "text": "SW7 · U2 GPA6", "short": "SW7", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPA6"}},
+    {"id": "B2", "group": "plug", "text": "SW8 · U2 GPB0", "short": "SW8", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPB0"}},
+    {"id": "B3", "group": "plug", "text": "SW9 · U2 GPB1", "short": "SW9", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPB1"}},
+    {"id": "B4", "group": "plug", "text": "SW10 · U2 GPB2", "short": "SW10", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPB2"}},
+    {"id": "B5", "group": "plug", "text": "SW11 · U2 GPB3", "short": "SW11", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPB3"}},
+    {"id": "B6", "group": "plug", "text": "SW12 · U2 GPB4", "short": "SW12", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPB4"}},
+    {"id": "B7", "group": "plug", "text": "SW13 · U2 GPB5", "short": "SW13", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPB5"}},
+    {"id": "B8", "group": "plug", "text": "SW14 · U2 GPB6", "short": "SW14", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U2", "bit": "GPB6"}},
+    {"id": "C2", "group": "plug", "text": "SW15 · U3 GPA0", "short": "SW15", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPA0"}},
+    {"id": "C3", "group": "plug", "text": "SW16 · U3 GPA1", "short": "SW16", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPA1"}},
+    {"id": "C4", "group": "plug", "text": "SW17 · U3 GPA2", "short": "SW17", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPA2"}},
+    {"id": "C5", "group": "plug", "text": "SW18 · U3 GPA3", "short": "SW18", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPA3"}},
+    {"id": "C6", "group": "plug", "text": "SW19 · U3 GPA4", "short": "SW19", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPA4"}},
+    {"id": "C7", "group": "plug", "text": "SW20 · U3 GPA5", "short": "SW20", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPA5"}},
+    {"id": "C8", "group": "plug", "text": "SW21 · U3 GPA6", "short": "SW21", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPA6"}},
+    {"id": "D2", "group": "plug", "text": "SW22 · U3 GPB0", "short": "SW22", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPB0"}},
+    {"id": "D3", "group": "plug", "text": "SW23 · U3 GPB1", "short": "SW23", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPB1"}},
+    {"id": "D4", "group": "plug", "text": "SW24 · U3 GPB2", "short": "SW24", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPB2"}},
+    {"id": "D5", "group": "plug", "text": "SW25 · U3 GPB3", "short": "SW25", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPB3"}},
+    {"id": "D6", "group": "plug", "text": "SW26 · U3 GPB4", "short": "SW26", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPB4"}},
+    {"id": "D7", "group": "plug", "text": "SW27 · U3 GPB5", "short": "SW27", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPB5"}},
+    {"id": "D8", "group": "plug", "text": "SW28 · U3 GPB6", "short": "SW28", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U3", "bit": "GPB6"}},
+    {"id": "E2", "group": "plug", "text": "SW29 · U7 GPA0", "short": "SW29", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPA0"}},
+    {"id": "E3", "group": "plug", "text": "SW30 · U7 GPA1", "short": "SW30", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPA1"}},
+    {"id": "E4", "group": "plug", "text": "SW31 · U7 GPA2", "short": "SW31", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPA2"}},
+    {"id": "E5", "group": "plug", "text": "SW32 · U7 GPA3", "short": "SW32", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPA3"}},
+    {"id": "E6", "group": "plug", "text": "SW33 · U7 GPA4", "short": "SW33", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPA4"}},
+    {"id": "E7", "group": "plug", "text": "SW34 · U7 GPA5", "short": "SW34", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPA5"}},
+    {"id": "E8", "group": "plug", "text": "SW35 · U7 GPA6", "short": "SW35", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPA6"}},
+    {"id": "F2", "group": "plug", "text": "SW36 · U7 GPB0", "short": "SW36", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPB0"}},
+    {"id": "F3", "group": "plug", "text": "SW37 · U7 GPB1", "short": "SW37", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPB1"}},
+    {"id": "F4", "group": "plug", "text": "SW38 · U7 GPB2", "short": "SW38", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPB2"}},
+    {"id": "F5", "group": "plug", "text": "SW39 · U7 GPB3", "short": "SW39", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPB3"}},
+    {"id": "F6", "group": "plug", "text": "SW40 · U7 GPB4", "short": "SW40", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPB4"}},
+    {"id": "F7", "group": "plug", "text": "SW41 · U7 GPB5", "short": "SW41", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPB5"}},
+    {"id": "F8", "group": "plug", "text": "SW42 · U7 GPB6", "short": "SW42", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U7", "bit": "GPB6"}},
+    {"id": "G2", "group": "plug", "text": "SW43 · U8 GPA0", "short": "SW43", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPA0"}},
+    {"id": "G3", "group": "plug", "text": "SW44 · U8 GPA1", "short": "SW44", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPA1"}},
+    {"id": "G4", "group": "plug", "text": "SW45 · U8 GPA2", "short": "SW45", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPA2"}},
+    {"id": "G5", "group": "plug", "text": "SW46 · U8 GPA3", "short": "SW46", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPA3"}},
+    {"id": "G6", "group": "plug", "text": "SW47 · U8 GPA4", "short": "SW47", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPA4"}},
+    {"id": "G7", "group": "plug", "text": "SW48 · U8 GPA5", "short": "SW48", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPA5"}},
+    {"id": "G8", "group": "plug", "text": "SW49 · U8 GPA6", "short": "SW49", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPA6"}},
+    {"id": "H2", "group": "plug", "text": "SW50 · U8 GPB0", "short": "SW50", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPB0"}},
+    {"id": "H3", "group": "plug", "text": "SW51 · U8 GPB1", "short": "SW51", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPB1"}},
+    {"id": "H4", "group": "plug", "text": "SW52 · U8 GPB2", "short": "SW52", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPB2"}},
+    {"id": "H5", "group": "plug", "text": "SW53 · U8 GPB3", "short": "SW53", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPB3"}},
+    {"id": "H6", "group": "plug", "text": "SW54 · U8 GPB4", "short": "SW54", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPB4"}},
+    {"id": "H7", "group": "plug", "text": "SW55 · U8 GPB5", "short": "SW55", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPB5"}},
+    {"id": "H8", "group": "plug", "text": "SW56 · U8 GPB6", "short": "SW56", "caps": ["sw", "swp"], "at": {"on": "chip", "chip": "U8", "bit": "GPB6"}},
+    {
+      "id": "J21",
+      "group": "xh",
+      "text": "A0 (analog)",
+      "short": "A0",
+      "caps": ["sw", "swp", "an"],
+      "wire": "5 V, signal, GND. A switch here needs a 1 kΩ pull-up at the switch. Never 24 V.",
+      "at": {"on": "mcu", "pin": "A0"}
+    },
+    {
+      "id": "J22",
+      "group": "xh",
+      "text": "A1 (analog)",
+      "short": "A1",
+      "caps": ["sw", "swp", "an"],
+      "wire": "5 V, signal, GND. A switch here needs a 1 kΩ pull-up at the switch. Never 24 V.",
+      "at": {"on": "mcu", "pin": "A1"}
+    },
+    {
+      "id": "J23",
+      "group": "xh",
+      "text": "A2 (analog)",
+      "short": "A2",
+      "caps": ["sw", "swp", "an"],
+      "wire": "5 V, signal, GND. A switch here needs a 1 kΩ pull-up at the switch. Never 24 V.",
+      "at": {"on": "mcu", "pin": "A2"}
+    },
+    {
+      "id": "J24",
+      "group": "xh",
+      "text": "A3 (analog)",
+      "short": "A3",
+      "caps": ["sw", "swp", "an"],
+      "wire": "5 V, signal, GND. A switch here needs a 1 kΩ pull-up at the switch. Never 24 V.",
+      "at": {"on": "mcu", "pin": "A3"}
+    },
+    {
+      "id": "J25",
+      "group": "xh",
+      "text": "D4 (analog A6)",
+      "short": "D4",
+      "caps": ["sw", "swp", "an"],
+      "wire": "5 V, signal, GND. A switch here needs a 1 kΩ pull-up at the switch. Never 24 V.",
+      "at": {"on": "mcu", "pin": "D4"}
+    },
+    {
+      "id": "J26",
+      "group": "xh",
+      "text": "D8 (analog A8)",
+      "short": "D8",
+      "caps": ["sw", "swp", "an"],
+      "wire": "5 V, signal, GND. A switch here needs a 1 kΩ pull-up at the switch. Never 24 V.",
+      "at": {"on": "mcu", "pin": "D8"}
+    },
+    {
+      "id": "J27",
+      "group": "xh",
+      "text": "D6 (analog A7, PWM)",
+      "short": "D6",
+      "caps": ["sw", "swp", "an", "pwm"],
+      "wire": "5 V, signal, GND. A switch here needs a 1 kΩ pull-up at the switch. Never 24 V.",
+      "at": {"on": "mcu", "pin": "D6"}
+    },
+    {"id": "J28", "group": "enc", "text": "ENC1 D14/D15", "short": "ENC1", "caps": ["enc"], "at": {"on": "mcu-pair", "a": "D14", "b": "D15"}},
+    {"id": "J29", "group": "enc", "text": "ENC2 D16/D9", "short": "ENC2", "caps": ["enc"], "at": {"on": "mcu-pair", "a": "D16", "b": "D9"}},
+    {
+      "id": "J30.1",
+      "group": "ind",
+      "text": "LED out 1 · U2 GPA7",
+      "short": "OUT1",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U2", "bit": "GPA7"}
+    },
+    {
+      "id": "J30.2",
+      "group": "ind",
+      "text": "LED out 2 · U2 GPB7",
+      "short": "OUT2",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U2", "bit": "GPB7"}
+    },
+    {
+      "id": "J30.3",
+      "group": "ind",
+      "text": "LED out 3 · U3 GPA7",
+      "short": "OUT3",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U3", "bit": "GPA7"}
+    },
+    {
+      "id": "J30.4",
+      "group": "ind",
+      "text": "LED out 4 · U3 GPB7",
+      "short": "OUT4",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U3", "bit": "GPB7"}
+    },
+    {
+      "id": "J32.1",
+      "group": "ind",
+      "text": "LED out 5 · U7 GPA7",
+      "short": "OUT5",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U7", "bit": "GPA7"}
+    },
+    {
+      "id": "J32.2",
+      "group": "ind",
+      "text": "LED out 6 · U7 GPB7",
+      "short": "OUT6",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U7", "bit": "GPB7"}
+    },
+    {
+      "id": "J32.3",
+      "group": "ind",
+      "text": "LED out 7 · U8 GPA7",
+      "short": "OUT7",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U8", "bit": "GPA7"}
+    },
+    {
+      "id": "J32.4",
+      "group": "ind",
+      "text": "LED out 8 · U8 GPB7",
+      "short": "OUT8",
+      "caps": ["led"],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": {"on": "chip", "chip": "U8", "bit": "GPB7"}
+    },
+    {
+      "id": "L1",
+      "group": "light",
+      "text": "PWM D5 via JP5 · plug J10",
+      "short": "PWM D5",
+      "caps": ["lamp"],
+      "wire": "12–24 V lights supply, up to 1 A",
+      "at": {"on": "mcu", "pin": "D5"}
+    },
+    {
+      "id": "L2",
+      "group": "light",
+      "text": "PWM D10 via JP6 · plug J11",
+      "short": "PWM D10",
+      "caps": ["lamp"],
+      "wire": "12–24 V lights supply, up to 1 A",
+      "at": {"on": "mcu", "pin": "D10"}
+    }
+  ],
+  "pairs": [["J28"], ["J29"], ["J21", "J22"], ["J22", "J23"], ["J23", "J24"], ["J24", "J25"], ["J25", "J26"], ["J26", "J27"]],
+  "diagram": {
+    "kind": "blocks",
+    "blocks": [
+      {
+        "title": "Plug A · switches 1–7",
+        "sub": "JST XH 8-way, 5 V",
+        "rows": [{"fixed": "1", "text": "GND common"}, {"pin": "A2"}, {"pin": "A3"}, {"pin": "A4"}, {"pin": "A5"}, {"pin": "A6"}, {"pin": "A7"}, {"pin": "A8"}]
+      },
+      {
+        "title": "Plug B · switches 8–14",
+        "sub": "JST XH 8-way, 5 V",
+        "rows": [{"fixed": "1", "text": "GND common"}, {"pin": "B2"}, {"pin": "B3"}, {"pin": "B4"}, {"pin": "B5"}, {"pin": "B6"}, {"pin": "B7"}, {"pin": "B8"}]
+      },
+      {
+        "title": "Plug C · switches 15–21",
+        "sub": "JST XH 8-way, 5 V",
+        "rows": [{"fixed": "1", "text": "GND common"}, {"pin": "C2"}, {"pin": "C3"}, {"pin": "C4"}, {"pin": "C5"}, {"pin": "C6"}, {"pin": "C7"}, {"pin": "C8"}]
+      },
+      {
+        "title": "Plug D · switches 22–28",
+        "sub": "JST XH 8-way, 5 V",
+        "rows": [{"fixed": "1", "text": "GND common"}, {"pin": "D2"}, {"pin": "D3"}, {"pin": "D4"}, {"pin": "D5"}, {"pin": "D6"}, {"pin": "D7"}, {"pin": "D8"}]
+      },
+      {
+        "title": "Plug E · switches 29–35",
+        "sub": "JST XH 8-way, 5 V",
+        "rows": [{"fixed": "1", "text": "GND common"}, {"pin": "E2"}, {"pin": "E3"}, {"pin": "E4"}, {"pin": "E5"}, {"pin": "E6"}, {"pin": "E7"}, {"pin": "E8"}]
+      },
+      {
+        "title": "Plug F · switches 36–42",
+        "sub": "JST XH 8-way, 5 V",
+        "rows": [{"fixed": "1", "text": "GND common"}, {"pin": "F2"}, {"pin": "F3"}, {"pin": "F4"}, {"pin": "F5"}, {"pin": "F6"}, {"pin": "F7"}, {"pin": "F8"}]
+      },
+      {
+        "title": "Plug G · switches 43–49",
+        "sub": "JST XH 8-way, 5 V",
+        "rows": [{"fixed": "1", "text": "GND common"}, {"pin": "G2"}, {"pin": "G3"}, {"pin": "G4"}, {"pin": "G5"}, {"pin": "G6"}, {"pin": "G7"}, {"pin": "G8"}]
+      },
+      {
+        "title": "Plug H · switches 50–56",
+        "sub": "JST XH 8-way, 5 V",
+        "rows": [{"fixed": "1", "text": "GND common"}, {"pin": "H2"}, {"pin": "H3"}, {"pin": "H4"}, {"pin": "H5"}, {"pin": "H6"}, {"pin": "H7"}, {"pin": "H8"}]
+      },
+      {
+        "title": "XH J21–J27 · 5 V",
+        "sub": "3-way: 5 V, signal, GND. Analog or digital",
+        "rows": [{"pin": "J21"}, {"pin": "J22"}, {"pin": "J23"}, {"pin": "J24"}, {"pin": "J25"}, {"pin": "J26"}, {"pin": "J27"}]
+      },
+      {"title": "Encoder headers", "sub": "5 V, A/B straight to the Pro Micro", "rows": [{"pin": "J28"}, {"pin": "J29"}]},
+      {
+        "title": "LED outputs J30 + J32",
+        "sub": "5 V on/off, 330 Ω on board",
+        "rows": [{"pin": "J30.1"}, {"pin": "J30.2"}, {"pin": "J30.3"}, {"pin": "J30.4"}, {"pin": "J32.1"}, {"pin": "J32.2"}, {"pin": "J32.3"}, {"pin": "J32.4"}]
+      },
+      {"title": "Light channels", "sub": "MOSFET PWM, 12–24 V lights supply, up to 1 A", "rows": [{"pin": "L1"}, {"pin": "L2"}]},
+      {
+        "title": "Power and bus",
+        "rows": [
+          {"fixed": "P2", "text": "lights 12–24 V (XT30)"},
+          {"fixed": "P3", "text": "5 V + RS-485 (JST VH)"},
+          {"fixed": "J31", "text": "I²C ribbon to more boards"},
+          {"fixed": "USB", "text": "Pro Micro, USB mode"}
+        ]
+      }
+    ]
+  }
+}

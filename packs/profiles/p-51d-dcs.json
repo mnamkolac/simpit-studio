@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/profile.schema.json",
+  "format": "simpit-profile",
+  "version": 1,
+  "id": "p-51d-dcs",
+  "order": 100,
+  "cockpit": "p-51d",
+  "name": "P-51D Mustang",
+  "sim": "dcs",
+  "simName": "DCS",
+  "match": ["P-51D", "P-51D-30-NA", "TF-51D"],
+  "same": true,
+  "about": "The cockpit's own aircraft: every switch goes to DCS under its own name.",
+  "map": [],
+  "out": []
+}

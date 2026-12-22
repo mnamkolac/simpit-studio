@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schemas/board-design.schema.json",
+  "format": "simpit-board-design",
+  "version": 1,
+  "id": "panel-56",
+  "order": 31,
+  "name": "Panel board, 56 inputs, 5 V, RS-485",
+  "about": "Laid out like the SimPanel56.",
+  "base": "pro-micro",
+  "link": "rs485",
+  "volts": "5 V",
+  "closedReads": 0,
+  "expanders": [
+    {"address": "0x20", "a": "in", "b": "in"},
+    {"address": "0x21", "a": "in", "b": "in"},
+    {"address": "0x22", "a": "in", "b": "in"},
+    {"address": "0x23", "a": "in", "b": "in"}
+  ],
+  "pins": {"D5": "lamp", "D10": "lamp", "D14": "enc", "D15": "enc"}
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SimPit IO Studio",
+  "version": "0.1.0",
+  "identifier": "app.simpit.studio",
+  "build": { "frontendDist": "../dist", "beforeBuildCommand": "npm run build" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{
+      "title": "SimPit I/O Studio", "width": 1360, "height": 900, "minWidth": 420, "minHeight": 500,
+      "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+    }],
+    "security": {
+      "csp": "default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' ipc: http://ipc.localhost data: blob:",
+      "dangerousDisableAssetCspModification": true
+    }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}

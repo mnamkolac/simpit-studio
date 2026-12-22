@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "simpit:own-board",
+  "title": "Own board",
+  "description": "A bought board the app doesn't know, described by what it can take. The app turns it into an ordinary board pack.",
+  "type": "object",
+  "required": [ "id", "name", "link", "volts", "inputs", "encoders", "analog", "leds", "pwm" ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^board-\\d+$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "link": { "enum": [ "joystick", "other" ], "description": "joystick = Windows sees it as a game controller; other = it needs its maker's own program" },
+    "volts": { "enum": [ "3.3 V", "5 V", "12 V", "24 V" ] },
+    "inputs": { "$ref": "#/$defs/pins", "description": "Switch inputs" },
+    "encoders": { "$ref": "#/$defs/pins", "description": "Encoder plugs, each with both lines" },
+    "encoderPairs": { "type": "boolean", "description": "Two neighbouring switch inputs can take an encoder" },
+    "analog": { "$ref": "#/$defs/pins", "description": "Pots and axes" },
+    "leds": { "$ref": "#/$defs/pins", "description": "On/off outputs" },
+    "pwm": { "$ref": "#/$defs/pins", "description": "Dimmed outputs" }
+  },
+  "$defs": {
+    "pins": { "type": "string", "maxLength": 400, "description": "How many (32), or their names as printed on the board (D2-D13, A0-A5)" }
+  }
+}

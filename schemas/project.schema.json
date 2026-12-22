@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "simpit:project",
+  "title": "Project (setup file), version 2",
+  "description": "One builder's choices. Version 1 is today's p51-setup.json (project-v1.schema.json); the app upgrades it on load.",
+  "type": "object",
+  "required": ["format", "version", "aircraft", "boards", "overrides"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "simpit-project" },
+    "version": { "const": 2 },
+    "saved": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "name": { "type": "string" },
+    "aircraft": { "type": "string", "description": "Aircraft pack id" },
+    "preset": { "type": ["string", "null"], "description": "Preset used while a slot keeps its preset board" },
+    "slots": { "type": "array", "items": { "type": "object", "required": [ "id", "name", "color", "ink" ], "additionalProperties": false, "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z]+$" }, "name": { "type": "string", "minLength": 1, "maxLength": 24 }, "where": { "type": "string" }, "color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }, "ink": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }
+      } }, "description": "Own slots, next to the pack's" },
+    "slotOf": { "type": "object", "additionalProperties": { "type": "string" }, "description": "controlId -> slot, for controls moved to another slot" },
+    "firmware": { "type": "string", "description": "Id of the target, where several can make firmware for the same boards. Left out = the first." },
+    "boards": {
+      "type": "object",
+      "description": "slot -> no board, one board, or a board and a second board",
+      "additionalProperties": {
+        "type": "array",
+        "maxItems": 2,
+        "items": {
+          "type": "object",
+          "required": ["board"],
+          "additionalProperties": false,
+          "properties": {
+            "board": { "type": "string", "description": "Board pack id" },
+            "link": { "enum": ["rs485", "usb", "main"], "description": "How this board talks to the PC. Left out = RS-485 where the board has it. main = USB, and it speaks for the others on the bus." },
+            "rs485": { "type": "integer", "minimum": 1, "maximum": 126, "description": "Bus address; unique in the project. Left out = by slot." },
+            "chipAddresses": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^0x2[0-7]$" }, "description": "Expander addresses set by jumpers on this very board" }
+          }
+        }
+      }
+    },
+    "designs": { "type": "array", "items": { "$ref": "simpit:board-design" }, "description": "Boards this builder designed; their ids start with own-" },
+    "profiles": { "type": "array", "items": { "$ref": "simpit:profile" }, "description": "Aircraft this builder added; their ids start with mine-" },
+    "ownBoards": { "type": "array", "items": { "$ref": "simpit:own-board" }, "description": "Bought boards the app doesn't know, described by the builder" },
+    "overrides": {
+      "type": "object",
+      "description": "contact key -> \"P:A2\" (second board: \"P2:A2\") or \"none\". Unchanged from version 1.",
+      "propertyNames": { "pattern": "^[A-Za-z0-9_-]+#\\d+$" },
+      "additionalProperties": { "type": "string", "pattern": "^(none|[A-Z][A-Z0-9]*:.+)$" }
+    },
+    "turned": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } }, "description": "profile id -> signals whose positions the builder found to be the other way round in the sim" },
+    "restValues": { "type": "object", "additionalProperties": { "type": "integer" }, "description": "signal -> value sent when no contact is closed, where the pack leaves it open" },
+    "calibration": {
+      "type": "object",
+      "description": "contact key -> what was measured or set for this cockpit",
+      "propertyNames": { "pattern": "^[A-Za-z0-9_-]+#\\d+$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": { "type": "integer", "description": "Replaces the pack's value, for example the six flap detents" },
+          "min": { "type": "integer", "minimum": 0, "maximum": 1023 },
+          "max": { "type": "integer", "minimum": 0, "maximum": 1023 },
+          "reverse": { "type": "boolean" },
+          "stepsPerDetent": { "enum": [1, 2, 4, 8] }
+        }
+      }
+    }
+  }
+}

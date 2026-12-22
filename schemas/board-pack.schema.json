@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "simpit:board-pack",
+  "title": "Board pack",
+  "description": "One board type: its pins, what each can do, how each is reached in hardware, and what firmware it can run.",
+  "type": "object",
+  "required": [ "format", "version", "id", "label", "short", "volts", "role", "targets", "groups", "pins", "diagram", "order" ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "simpit-board-pack" },
+    "version": { "const": 1 },
+    "id": { "$ref": "#/$defs/slug" },
+    "aliases": { "type": "array", "items": { "type": "string" }, "description": "Names used in older setup files, such as \"Pro Micro\"" },
+    "label": { "type": "string" },
+    "short": { "type": "string" },
+    "desc": { "type": "string" },
+    "volts": { "type": "string" },
+    "link": { "type": "string" },
+    "note": { "type": "string" },
+    "role": { "enum": [ "main", "expansion" ] },
+    "expands": { "type": "array", "items": { "$ref": "#/$defs/slug" }, "description": "For an expansion board: the main boards it can hang on" },
+    "targets": {
+      "type": "array",
+      "items": { "enum": [ "dcs-bios", "hid-joystick", "bindings-sheet", "simpit-link" ] },
+      "description": "Firmware targets this board supports. The wiring sheet works for every board."
+    },
+    "mcu": {
+      "type": "object",
+      "required": [ "chip", "fqbn" ],
+      "additionalProperties": false,
+      "properties": {
+        "chip": { "type": "string" },
+        "fqbn": { "type": "string", "description": "Board name for arduino-cli" },
+        "flash": { "type": "integer" },
+        "ram": { "type": "integer" }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "usbSerial": { "type": "boolean" },
+        "usbHid": { "type": "boolean" },
+        "rs485": { "type": "object", "required": [ "txEnable" ], "additionalProperties": false, "properties": { "txEnable": { "type": "string" } } }
+      }
+    },
+    "chips": {
+      "type": "array",
+      "description": "I/O expanders on the board. Any null blocks firmware generation until it is filled in: the app never guesses hardware.",
+      "items": {
+        "type": "object",
+        "required": [ "id", "type", "address", "closedReads" ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "enum": [ "mcp23017" ] },
+          "address": { "type": [ "string", "null" ], "pattern": "^0x2[0-7]$" },
+          "iodir": { "type": "array", "items": { "type": "string", "pattern": "^0x[0-9A-F]{2}$" }, "minItems": 2, "maxItems": 2 },
+          "pullups": { "type": "array", "items": { "type": "string", "pattern": "^0x[0-9A-F]{2}$" }, "minItems": 2, "maxItems": 2, "description": "Internal pull-ups to switch on, per port. Left out = none." },
+          "closedReads": { "enum": [ 0, 1, null ], "description": "Bit value while the switch is closed" }
+        }
+      }
+    },
+    "addressSets": {
+      "type": "array",
+      "description": "Jumper settings that give the chips their addresses. The builder picks the one that is on the board.",
+      "items": {
+        "type": "object",
+        "required": [ "name", "addresses" ],
+        "additionalProperties": false,
+        "properties": { "name": { "type": "string" }, "addresses": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^0x2[0-7]$" } } }
+      }
+    },
+    "template": { "$ref": "#/$defs/slug", "description": "Ready-made design closest to this board, to start an own version from" },
+    "design": {
+      "type": "object",
+      "description": "Only for controllers that own boards can be designed around: the pins its buses take, and which links it offers with the firmware targets for each.",
+      "required": [ "i2c", "links" ],
+      "additionalProperties": false,
+      "properties": {
+        "i2c": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2, "description": "SDA, SCL" },
+        "rs485": { "type": "array", "items": { "type": "string" }, "minItems": 3, "maxItems": 3, "description": "TX, RX, driver enable" },
+        "usbFree": { "type": "boolean", "description": "The bus has a serial port of its own, so USB works at the same time" },
+        "rank": { "type": "integer", "description": "Order in which the app tries this controller when it sizes a board. Left out = only when chosen by hand" },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rs485": { "type": "array", "items": { "type": "string" } },
+            "usb": { "type": "array", "items": { "type": "string" } },
+            "joystick": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "usbNote": { "type": "string", "description": "What to do on the board before its USB cable goes in" },
+    "mainNote": { "type": "string", "description": "The same for a board that has the USB cable and the bus at once" },
+    "groups": {
+      "type": "array",
+      "description": "Pin groups in the order of the usage bars",
+      "items": {
+        "type": "object",
+        "required": [ "id", "name" ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string" },
+          "collapse": { "type": "boolean", "description": "Show runs of spare pins as one table row" },
+          "switchText": { "type": "string", "description": "Replaces \"switch\" on free pins, such as \"24 V switch\"" },
+          "hints": {
+            "type": "object",
+            "propertyNames": { "enum": [ "sw", "swp", "an", "ax", "enc", "led", "pwm", "lamp" ] },
+            "additionalProperties": { "type": "string" },
+            "description": "How to wire each contact type here"
+          }
+        }
+      }
+    },
+    "pins": { "type": "array", "items": { "$ref": "#/$defs/pin" }, "minItems": 1 },
+    "pairs": { "type": "array", "items": { "$ref": "#/$defs/pair" }, "description": "Encoder choices in order of preference: one header, or two pins A, B" },
+    "diagram": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [ "kind", "blocks" ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "blocks" },
+            "blocks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [ "title", "rows" ],
+                "additionalProperties": false,
+                "properties": { "title": { "type": "string" }, "sub": { "type": "string" }, "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } } }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [ "kind", "name", "left", "right" ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "two-sided" },
+            "name": { "type": "string" },
+            "left": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+            "right": { "type": "array", "items": { "$ref": "#/$defs/row" } }
+          }
+        }
+      ]
+    },
+    "order": { "type": "integer", "description": "Place in the board menus" },
+    "menu": { "type": "string", "description": "Heading in the board menus" },
+    "about": { "type": "string", "description": "One line for the rules section. **bold** is allowed." },
+    "runs": { "type": "array", "items": { "type": "string" }, "description": "Patterns of pin ids that may be shortened to a range on tags: A2–A5" }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "pin": {
+      "type": "object",
+      "required": [ "id", "group", "text", "short", "caps", "at" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "As printed on the connector: A2, J21, J30.1, IN5" },
+        "group": { "$ref": "#/$defs/slug" },
+        "text": { "type": "string", "description": "Chip bit, as in the tables" },
+        "short": { "type": "string", "description": "Switch-number view: SW1, OUT1, BTN5" },
+        "caps": { "type": "array", "items": { "enum": [ "sw", "swp", "an", "enc", "led", "pwm", "lamp" ] }, "minItems": 1 },
+        "wire": { "type": "string", "description": "Wire note for the wiring sheet, such as a pull-up" },
+        "at": { "$ref": "#/$defs/at" }
+      }
+    },
+    "at": {
+      "description": "How firmware reaches the pin",
+      "oneOf": [
+        { "type": "object", "required": [ "on", "pin" ], "additionalProperties": false, "properties": { "on": { "const": "mcu" }, "pin": { "type": "string" } } },
+        {
+          "type": "object",
+          "required": [ "on", "a", "b" ],
+          "additionalProperties": false,
+          "properties": { "on": { "const": "mcu-pair" }, "a": { "type": "string" }, "b": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "required": [ "on", "chip", "bit" ],
+          "additionalProperties": false,
+          "properties": { "on": { "const": "chip" }, "chip": { "type": "string" }, "bit": { "type": "string", "pattern": "^GP[AB][0-7]$" } }
+        },
+        {
+          "type": "object",
+          "required": [ "on" ],
+          "additionalProperties": false,
+          "properties": { "on": { "const": "hid" }, "button": { "type": "integer", "minimum": 1 }, "axis": { "type": "string" } }
+        },
+        { "type": "object", "required": [ "on", "name" ], "additionalProperties": false, "properties": { "on": { "const": "other", "description": "Only the board's own firmware knows" }, "name": { "type": "string" } } }
+      ]
+    },
+    "row": {
+      "oneOf": [
+        { "type": "object", "required": [ "pin" ], "additionalProperties": false, "properties": { "pin": { "type": "string" } } },
+        {
+          "type": "object",
+          "required": [ "fixed", "text" ],
+          "additionalProperties": false,
+          "properties": { "fixed": { "type": "string" }, "text": { "type": "string" } }
+        }
+      ]
+    },
+    "pair": { "title": "Pair", "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 2 }
+  }
+}

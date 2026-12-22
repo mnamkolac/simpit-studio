@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "simpit:aircraft-pack",
+  "title": "Aircraft pack",
+  "description": "Everything the app knows about one aircraft in one sim. No board or pin rules here, except optional presets.",
+  "type": "object",
+  "required": [ "format", "version", "id", "name", "title", "sim", "signals", "panels", "slots", "controls" ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "simpit-aircraft-pack" },
+    "version": { "const": 1 },
+    "id": { "$ref": "#/$defs/slug" },
+    "order": { "type": "number", "description": "Place in the aircraft menu" },
+    "name": { "type": "string" },
+    "sim": {
+      "type": "object",
+      "required": [ "id", "name", "link" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "description": "DCS" },
+        "link": { "type": "string", "description": "How boards talk to it, as shown in tables: DCS-BIOS" },
+        "inputNames": {
+          "type": "object",
+          "description": "What the sim calls the inputs of a game controller",
+          "required": [ "button", "axes" ],
+          "additionalProperties": false,
+          "properties": {
+            "button": { "type": "string", "description": "{n} is the button number: JOY_BTN{n}" },
+            "axes": { "type": "object", "additionalProperties": { "type": "string" }, "description": "X, Y, Z, Rx, Ry, Rz, Slider, Dial" }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "description": "Where the signals came from, so an import can be repeated after a sim update.",
+      "required": [ "kind" ],
+      "additionalProperties": false,
+      "properties": { "kind": { "enum": [ "dcs-bios-json", "hand-made", "cockpit" ], "description": "cockpit = made for several aircraft: its signals are its own, and packs/profiles translate them" }, "module": { "type": "string" }, "from": { "type": "string", "description": "The cockpit this one is a changed copy of; its profiles work here too" }, "imported": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" } }
+    },
+    "signals": {
+      "type": "object",
+      "description": "Every input and output the sim offers, keyed by the sim's own id. Written by the importer, never by hand.",
+      "propertyNames": { "pattern": "^[A-Za-z0-9_.:/-]+$" },
+      "additionalProperties": { "$ref": "#/$defs/signal" }
+    },
+    "zones": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/zone" },
+      "description": "Drawing sheets. Leave out for an aircraft without drawings: the app then shows a list per panel."
+    },
+    "panels": { "type": "array", "items": { "$ref": "#/$defs/panel" } },
+    "slots": { "type": "array", "items": { "$ref": "#/$defs/slot" }, "description": "Suggested board slots. A project may replace them." },
+    "controls": { "type": "array", "items": { "$ref": "#/$defs/control" } },
+    "lights": { "type": "array", "items": { "$ref": "#/$defs/contact" }, "description": "Outputs that belong to no single control, such as cockpit lamps." },
+    "share": { "type": "object", "additionalProperties": { "type": "string" }, "description": "slot -> slot whose board can take it over, when boards are sized to fit: fewer boards" },
+    "presets": { "type": "array", "items": { "$ref": "#/$defs/preset" } },
+    "shortName": { "type": "string", "description": "P-51D" },
+    "title": { "type": "string", "description": "Page title" },
+    "texts": {
+      "type": "object",
+      "description": "Page texts about this aircraft. **bold** is allowed.",
+      "additionalProperties": false,
+      "properties": {
+        "intro": { "type": "string" },
+        "unwired": { "type": "string" },
+        "rules": { "type": "array", "items": { "type": "string" } },
+        "sources": { "type": "string" },
+        "drawingNote": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "contactKey": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+#\\d+$",
+      "description": "controlId#index. Same keys as the overrides in today's p51-setup.json, so old files keep working."
+    },
+    "signal": {
+      "type": "object",
+      "required": [ "kind", "text" ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": [ "selector", "dial", "endless-dial", "indicator", "gauge", "text", "action", "other" ] },
+        "text": { "type": "string" },
+        "group": { "type": "string" },
+        "write": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "setMax": { "type": "integer", "minimum": 1, "description": "Accepts an absolute value 0…setMax" },
+            "step": { "type": "boolean", "description": "Accepts one step up or down" },
+            "relativeStep": { "type": "integer", "minimum": 1, "description": "Accepts +n / −n; this is the suggested n" },
+            "actions": { "type": "array", "items": { "type": "string" } },
+            "text": { "type": "boolean" }
+          }
+        },
+        "read": {
+          "type": "object",
+          "required": [ "max" ],
+          "additionalProperties": false,
+          "properties": {
+            "max": { "type": "integer", "minimum": 1 },
+            "positions": { "type": "array", "items": { "type": "string" }, "description": "Position names from value 0 up, where the sim lists them" },
+            "native": { "type": "object", "description": "Sim-specific, read only by that sim's target. DCS-BIOS: address, mask, shift." }
+          }
+        }
+      }
+    },
+    "zone": {
+      "type": "object",
+      "required": [ "id", "name", "w", "h" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "w": { "type": "number" },
+        "h": { "type": "number" },
+        "forward": {
+          "type": "object",
+          "required": [ "text", "x", "anchor" ],
+          "additionalProperties": false,
+          "properties": { "text": { "type": "string" }, "x": { "type": "number" }, "anchor": { "enum": [ "start", "end" ] } }
+        },
+        "slots": { "type": "array", "items": { "type": "string" }, "description": "Slots shown in this sheet's legend" },
+        "extras": {
+          "type": "array",
+          "description": "Captions and frames drawn over the panels",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [ "text", "x", "y", "size" ],
+                "additionalProperties": false,
+                "properties": { "text": { "type": "string" }, "x": { "type": "number" }, "y": { "type": "number" }, "size": { "type": "number" }, "dim": { "type": "boolean" } },
+                "title": "Caption"
+              },
+              {
+                "type": "object",
+                "required": [ "frame" ],
+                "additionalProperties": false,
+                "properties": { "frame": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 } },
+                "title": "Frame"
+              }
+            ]
+          }
+        },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/notes" } }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "required": [ "id", "name" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "description": "For lists" },
+        "title": { "type": "string", "description": "Printed on the drawing" },
+        "zone": { "$ref": "#/$defs/slug" },
+        "style": { "enum": [ "panel", "floor", "dummy", "instrument" ] },
+        "rect": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+        "plaque": {
+          "type": "object",
+          "required": [ "title", "text" ],
+          "additionalProperties": false,
+          "properties": { "title": { "type": "string" }, "text": { "type": "string" } },
+          "description": "Instrument panel only"
+        },
+        "gauges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [ "x", "y", "r", "label" ],
+            "additionalProperties": false,
+            "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "r": { "type": "number" }, "label": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "required": [ "id", "name", "color", "ink" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*$" },
+        "name": { "type": "string" },
+        "where": { "type": "string" },
+        "color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+        "ink": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+        "link": { "type": "string", "description": "Shown while the slot keeps its preset board" }
+      }
+    },
+    "control": {
+      "type": "object",
+      "required": [ "id", "label", "panel", "status" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+        "label": { "type": "string" },
+        "panel": { "$ref": "#/$defs/slug" },
+        "status": { "enum": [ "wired", "mechanical", "not-simulated", "implied", "no-pin" ] },
+        "signals": { "type": "array", "items": { "type": "string" }, "description": "All related sim ids, also those that need no pin" },
+        "positions": { "type": "string" },
+        "note": { "type": "string" },
+        "noteOtherBoard": { "type": "string", "description": "Shown instead of note once the slot leaves its preset board" },
+        "contacts": { "type": "array", "items": { "$ref": "#/$defs/contact" } },
+        "logic": { "type": "array", "items": { "$ref": "#/$defs/logic" } },
+        "draw": {
+          "type": "object",
+          "required": [ "symbol", "x", "y" ],
+          "properties": {
+            "symbol": { "enum": [ "tog", "rot", "knob", "enc", "push", "lamp", "lever", "pull", "wheel", "crank", "plate", "meter", "txt", "none" ] },
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "tag": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+          },
+          "description": "Other keys are symbol options (radius, guard, angles, labels …)."
+        }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "description": "One thing that needs a pin (or an encoder pair).",
+      "required": [ "key", "type", "text" ],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/$defs/contactKey" },
+        "type": {
+          "enum": [ "sw", "swp", "an", "ax", "enc", "led", "pwm", "lamp" ],
+          "description": "switch · encoder push (5 V only) · analog · flight axis · encoder · LED · PWM meter · lamp channel"
+        },
+        "text": { "type": "string", "description": "Position or sensor, as printed in the tables" },
+        "label": { "type": "string", "description": "Only for lights without a control" },
+        "slot": { "type": "string", "description": "Default slot" },
+        "signal": { "type": "string" },
+        "value": {
+          "type": [ "integer", "null" ],
+          "description": "Value the sim gets while this contact is closed. null = must be calibrated in the project before firmware can be generated."
+        },
+        "valueSource": {
+          "enum": [ "dcs-bios", "dcs-input", "tested", "assumed" ],
+          "description": "dcs-bios = position list in its JSON · dcs-input = named in the sim's own files (key bindings, cockpit, autostart) · tested = seen in the cockpit · assumed = check it in the Hub"
+        },
+        "valueNote": { "type": "string" },
+        "hid": { "enum": [ "prefer", "only" ], "description": "prefer = game controller where the board can, else the sim's own link. only = the sim has no other way in." },
+        "hidText": { "type": "string", "description": "Shown in the sim column when it runs as a game controller input" },
+        "binding": { "type": "string", "description": "What to bind in the sim's controls menu, group › name. For an encoder: one step down." },
+        "bindingMore": { "type": "string", "description": "Encoder: one step up" },
+        "bindingFlips": { "type": "boolean", "description": "The binding flips the switch at every press; the sim has no separate on and off" },
+        "optional": { "type": "boolean", "description": "Nice to have: placed after all others of its type" }
+      }
+    },
+    "logic": {
+      "description": "How contacts drive a signal. The target plug-ins turn this into code; the pack holds no code.",
+      "oneOf": [
+        {
+          "type": "object",
+          "title": "Switch, selector or detented lever",
+          "required": [ "mode", "signal", "contacts", "noContact" ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "const": "position" },
+            "signal": { "type": "string" },
+            "contacts": { "type": "array", "items": { "$ref": "#/$defs/contactKey" }, "minItems": 1 },
+            "noContactBinding": { "type": "string", "description": "What to bind for the rest position" },
+            "send": { "enum": [ "set", "step-until" ], "description": "step-until = the sim takes only steps, so step until its read value matches" },
+            "alternate": { "type": "string", "description": "step-until: another signal for the same switch, tried when steps on the first don't move it" },
+            "noContact": {
+              "oneOf": [
+                { "const": "hold" },
+                {
+                  "type": "object",
+                  "required": [ "value" ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": { "type": [ "integer", "null" ], "description": "null = calibrate it in the project (restValues). With one contact on a 0/1 signal it is simply the other number." },
+                    "afterMs": { "type": "integer", "minimum": 50, "description": "Default 50" },
+                    "onlyFrom": {
+                      "type": "array",
+                      "items": { "$ref": "#/$defs/contactKey" },
+                      "description": "Detented levers: accept the rest position only when the last closed contact is its neighbour; otherwise hold"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "title": "Pot or sensor sent as a value",
+          "required": [ "mode", "signal", "contact" ],
+          "additionalProperties": false,
+          "properties": { "mode": { "const": "analog" }, "signal": { "type": "string" }, "contact": { "$ref": "#/$defs/contactKey" } }
+        },
+        {
+          "type": "object",
+          "title": "Trim: step the sim until its gauge matches the pointer sensor",
+          "required": [ "mode", "signal", "readback", "contact" ],
+          "additionalProperties": false,
+          "properties": { "mode": { "const": "follow" }, "signal": { "type": "string" }, "readback": { "type": "string" }, "contact": { "$ref": "#/$defs/contactKey" } }
+        },
+        {
+          "type": "object",
+          "title": "Encoder",
+          "required": [ "mode", "signal", "contact", "dec", "inc" ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "const": "encoder" },
+            "signal": { "type": "string" },
+            "contact": { "$ref": "#/$defs/contactKey" },
+            "dec": { "type": "string" },
+            "inc": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "title": "Press a button when none of these contacts is closed (BC-602 OFF)",
+          "required": [ "mode", "signal", "contacts" ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "const": "press-when-none" },
+            "signal": { "type": "string" },
+            "contacts": { "type": "array", "items": { "$ref": "#/$defs/contactKey" }, "minItems": 1 },
+            "afterMs": { "type": "integer", "minimum": 50, "description": "Default 50. Longer where changing over opens all contacts for a moment." }
+          }
+        },
+        {
+          "type": "object",
+          "title": "Lamp, LED or meter",
+          "required": [ "mode", "signal", "contact" ],
+          "additionalProperties": false,
+          "properties": { "mode": { "const": "output" }, "signal": { "type": "string" }, "contact": { "$ref": "#/$defs/contactKey" } }
+        }
+      ]
+    },
+    "preset": {
+      "type": "object",
+      "description": "A known-good allocation. Used for a slot while it keeps the preset's board (today: draft 2).",
+      "required": [ "id", "name", "boards", "pins" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string" },
+        "boards": { "type": "object", "additionalProperties": { "$ref": "#/$defs/slug" } },
+        "pins": { "type": "object", "propertyNames": { "$ref": "#/$defs/contactKey" }, "additionalProperties": { "type": "string" } },
+        "boardsText": { "type": "string", "description": "Sentence end for the page intro" }
+      }
+    },
+    "notes": {
+      "type": "object",
+      "description": "Notes box. A board or spare line shows its text while the slot is as in the preset, and a computed text otherwise.",
+      "required": [ "x", "y", "w", "lines" ],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "type": "number" },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [ "text" ],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "type": "string" },
+              "contact": { "$ref": "#/$defs/contactKey", "description": "Chip with this contact's pin" },
+              "board": { "type": "string", "description": "Slot whose board this line describes" },
+              "spare": { "type": "string", "description": "Slot whose free pins this line lists" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

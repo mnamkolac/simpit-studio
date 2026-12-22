@@ -1,0 +1,78 @@
+{
+  "$schema": "../board-pack.schema.json",
+  "format": "simpit-board-pack",
+  "version": 1,
+  "id": "simpanel28",
+  "aliases": [ "SimPanel28" ],
+  "label": "SimPanel28 · 24 V",
+  "short": "SimPanel28",
+  "desc": "SimPanel28, the 24 V switch board (sample: one pin of each sort)",
+  "volts": "24 V",
+  "link": "RS-485",
+  "note": "Plug pin 1 is the +24 V common; pins 2–8 are the switches and take any switch, old or new. XH pins are 5 V: never 24 V there.",
+  "role": "main",
+  "targets": [ "dcs-bios" ],
+  "mcu": { "chip": "ATmega32U4", "fqbn": "arduino:avr:leonardo", "flash": 28672, "ram": 2560 },
+  "links": { "usbSerial": true, "usbHid": false, "rs485": { "txEnable": "D7" } },
+  "chips": [
+    { "id": "U2", "type": "mcp23017", "address": "0x20", "iodir": [ "0x7F", "0x7F" ], "closedReads": null },
+    { "id": "U3", "type": "mcp23017", "address": "0x21", "iodir": [ "0x7F", "0x7F" ], "closedReads": null }
+  ],
+  "groups": [
+    { "id": "plug", "name": "Switch inputs", "switchText": "24 V switch" },
+    { "id": "xh", "name": "5 V XH pins" },
+    { "id": "enc", "name": "Encoder headers" },
+    { "id": "ind", "name": "LED outputs" },
+    { "id": "light", "name": "Light channels" }
+  ],
+  "pins": [
+    { "id": "A2", "group": "plug", "text": "SW1 · U2 GPA0", "short": "SW1", "caps": [ "sw" ], "at": { "on": "chip", "chip": "U2", "bit": "GPA0" } },
+    {
+      "id": "J21",
+      "group": "xh",
+      "text": "A0 (analog)",
+      "short": "A0",
+      "caps": [ "sw", "swp", "an" ],
+      "wire": "5 V, signal, GND. A switch here needs a 1 kΩ pull-up at the switch. Never 24 V.",
+      "at": { "on": "mcu", "pin": "A0" }
+    },
+    {
+      "id": "J22",
+      "group": "xh",
+      "text": "A1 (analog)",
+      "short": "A1",
+      "caps": [ "sw", "swp", "an" ],
+      "wire": "5 V, signal, GND. A switch here needs a 1 kΩ pull-up at the switch. Never 24 V.",
+      "at": { "on": "mcu", "pin": "A1" }
+    },
+    { "id": "J28", "group": "enc", "text": "ENC1 D14/D15", "short": "ENC1", "caps": [ "enc" ], "at": { "on": "mcu-pair", "a": "D14", "b": "D15" } },
+    {
+      "id": "J30.1",
+      "group": "ind",
+      "text": "LED out 1 · U2 GPA7",
+      "short": "OUT1",
+      "caps": [ "led" ],
+      "wire": "5 V on/off, 330 Ω on the board",
+      "at": { "on": "chip", "chip": "U2", "bit": "GPA7" }
+    },
+    {
+      "id": "L1",
+      "group": "light",
+      "text": "PWM D5 via JP5 · plug J10",
+      "short": "PWM D5",
+      "caps": [ "lamp" ],
+      "wire": "12–24 V lights supply, up to 1 A",
+      "at": { "on": "mcu", "pin": "D5" }
+    }
+  ],
+  "pairs": [ [ "J28" ], [ "J21", "J22" ] ],
+  "diagram": {
+    "kind": "blocks",
+    "blocks": [
+      { "title": "Plug A · switches 1–7", "sub": "Degson 3.81 mm, 24 V", "rows": [ { "fixed": "1", "text": "+24 V common" }, { "pin": "A2" } ] },
+      { "title": "XH J21–J27 · 5 V", "sub": "3-way: 5 V, signal, GND. Analog or digital", "rows": [ { "pin": "J21" }, { "pin": "J22" } ] }
+    ]
+  },
+  "order": 1,
+  "runs": [ "^[A-H]\\d$", "^J2\\d$" ]
+}

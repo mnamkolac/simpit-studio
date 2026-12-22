@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "simpit:board-design",
+  "title": "Board design",
+  "description": "A board somebody plans to build: a controller, how it talks to the PC, and any number of I/O expanders. The app works out the pins, plugs, addresses and drawing from it. Ready-made ones are in packs/designs; a builder's own ones are in the project file.",
+  "type": "object",
+  "required": ["format", "version", "id", "name", "base", "link", "volts", "closedReads", "expanders"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "simpit-board-design" },
+    "version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "order": { "type": "integer" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "about": { "type": "string" },
+    "base": { "type": "string", "description": "Board pack of the controller; that pack must have a design section" },
+    "link": { "enum": ["rs485", "usb", "joystick"], "description": "rs485 = on the bus, with a transceiver · usb = its own cable, and a game controller too where the chip can · joystick = game controller only" },
+    "volts": { "enum": ["5 V", "24 V"], "description": "What the expander inputs switch. 24 V takes an optocoupler per input." },
+    "closedReads": { "enum": [0, 1], "description": "What the expander sees while a switch is closed. 0 = the switch pulls to ground, and the chip's own pull-ups do." },
+    "expanders": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "MCP23017 chips. Port in = 7 switch inputs and 1 LED output (bit 7 must not be an input on this chip), out = 8 LED outputs.",
+      "items": {
+        "type": "object",
+        "required": ["address", "a", "b"],
+        "additionalProperties": false,
+        "properties": { "address": { "type": "string", "pattern": "^0x2[0-7]$" }, "a": { "enum": ["in", "out"] }, "b": { "enum": ["in", "out"] } }
+      }
+    },
+    "pins": {
+      "type": "object",
+      "description": "Controller pins with one fixed job. A pin that isn't listed can do whatever the controller allows; off = not brought out.",
+      "additionalProperties": { "enum": ["off", "sw", "an", "enc", "led", "lamp"] }
+    }
+  }
+}

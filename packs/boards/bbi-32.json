@@ -1,0 +1,132 @@
+{
+  "$schema": "../../schemas/board-pack.schema.json",
+  "format": "simpit-board-pack",
+  "version": 1,
+  "id": "bbi-32",
+  "order": 20,
+  "menu": "Leo Bodnar boards",
+  "label": "Leo Bodnar BBI-32 · HID",
+  "short": "BBI-32",
+  "desc": "a Leo Bodnar BBI-32, HID only",
+  "volts": "5 V",
+  "link": "USB: HID only, no DCS-BIOS, no outputs",
+  "note": "Buttons and encoders only, no pots: 32 inputs, each with its own GND terminal. Encoders take an odd input and the next one, set in Leo Bodnar's encoder utility.",
+  "about": "**Leo Bodnar BBI-32:** 32 inputs or 16 encoders, no analog inputs. HID only.",
+  "role": "main",
+  "targets": ["bindings-sheet"],
+  "links": {"usbHid": true},
+  "runs": ["^AX\\d+$", "^IN\\d+$", "^S\\d+$"],
+  "groups": [
+    {
+      "id": "btn",
+      "name": "Button inputs",
+      "collapse": true,
+      "hints": {
+        "sw": "Joystick button: bind it in DCS controls.",
+        "swp": "Joystick button: bind it in DCS controls.",
+        "enc": "Set this input pair as an encoder in Leo Bodnar's utility."
+      }
+    }
+  ],
+  "pins": [
+    {"id": "IN1", "group": "btn", "text": "input 1 · HID button 1", "short": "BTN1", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 1}},
+    {"id": "IN2", "group": "btn", "text": "input 2 · HID button 2", "short": "BTN2", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 2}},
+    {"id": "IN3", "group": "btn", "text": "input 3 · HID button 3", "short": "BTN3", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 3}},
+    {"id": "IN4", "group": "btn", "text": "input 4 · HID button 4", "short": "BTN4", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 4}},
+    {"id": "IN5", "group": "btn", "text": "input 5 · HID button 5", "short": "BTN5", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 5}},
+    {"id": "IN6", "group": "btn", "text": "input 6 · HID button 6", "short": "BTN6", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 6}},
+    {"id": "IN7", "group": "btn", "text": "input 7 · HID button 7", "short": "BTN7", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 7}},
+    {"id": "IN8", "group": "btn", "text": "input 8 · HID button 8", "short": "BTN8", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 8}},
+    {"id": "IN9", "group": "btn", "text": "input 9 · HID button 9", "short": "BTN9", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 9}},
+    {"id": "IN10", "group": "btn", "text": "input 10 · HID button 10", "short": "BTN10", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 10}},
+    {"id": "IN11", "group": "btn", "text": "input 11 · HID button 11", "short": "BTN11", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 11}},
+    {"id": "IN12", "group": "btn", "text": "input 12 · HID button 12", "short": "BTN12", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 12}},
+    {"id": "IN13", "group": "btn", "text": "input 13 · HID button 13", "short": "BTN13", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 13}},
+    {"id": "IN14", "group": "btn", "text": "input 14 · HID button 14", "short": "BTN14", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 14}},
+    {"id": "IN15", "group": "btn", "text": "input 15 · HID button 15", "short": "BTN15", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 15}},
+    {"id": "IN16", "group": "btn", "text": "input 16 · HID button 16", "short": "BTN16", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 16}},
+    {"id": "IN17", "group": "btn", "text": "input 17 · HID button 17", "short": "BTN17", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 17}},
+    {"id": "IN18", "group": "btn", "text": "input 18 · HID button 18", "short": "BTN18", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 18}},
+    {"id": "IN19", "group": "btn", "text": "input 19 · HID button 19", "short": "BTN19", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 19}},
+    {"id": "IN20", "group": "btn", "text": "input 20 · HID button 20", "short": "BTN20", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 20}},
+    {"id": "IN21", "group": "btn", "text": "input 21 · HID button 21", "short": "BTN21", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 21}},
+    {"id": "IN22", "group": "btn", "text": "input 22 · HID button 22", "short": "BTN22", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 22}},
+    {"id": "IN23", "group": "btn", "text": "input 23 · HID button 23", "short": "BTN23", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 23}},
+    {"id": "IN24", "group": "btn", "text": "input 24 · HID button 24", "short": "BTN24", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 24}},
+    {"id": "IN25", "group": "btn", "text": "input 25 · HID button 25", "short": "BTN25", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 25}},
+    {"id": "IN26", "group": "btn", "text": "input 26 · HID button 26", "short": "BTN26", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 26}},
+    {"id": "IN27", "group": "btn", "text": "input 27 · HID button 27", "short": "BTN27", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 27}},
+    {"id": "IN28", "group": "btn", "text": "input 28 · HID button 28", "short": "BTN28", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 28}},
+    {"id": "IN29", "group": "btn", "text": "input 29 · HID button 29", "short": "BTN29", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 29}},
+    {"id": "IN30", "group": "btn", "text": "input 30 · HID button 30", "short": "BTN30", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 30}},
+    {"id": "IN31", "group": "btn", "text": "input 31 · HID button 31", "short": "BTN31", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 31}},
+    {"id": "IN32", "group": "btn", "text": "input 32 · HID button 32", "short": "BTN32", "caps": ["sw", "swp"], "at": {"on": "hid", "button": 32}}
+  ],
+  "pairs": [
+    ["IN1", "IN2"],
+    ["IN3", "IN4"],
+    ["IN5", "IN6"],
+    ["IN7", "IN8"],
+    ["IN9", "IN10"],
+    ["IN11", "IN12"],
+    ["IN13", "IN14"],
+    ["IN15", "IN16"],
+    ["IN17", "IN18"],
+    ["IN19", "IN20"],
+    ["IN21", "IN22"],
+    ["IN23", "IN24"],
+    ["IN25", "IN26"],
+    ["IN27", "IN28"],
+    ["IN29", "IN30"],
+    ["IN31", "IN32"]
+  ],
+  "diagram": {
+    "kind": "blocks",
+    "blocks": [
+      {
+        "title": "Inputs 1–16",
+        "sub": "each switch to GND",
+        "rows": [
+          {"pin": "IN1"},
+          {"pin": "IN2"},
+          {"pin": "IN3"},
+          {"pin": "IN4"},
+          {"pin": "IN5"},
+          {"pin": "IN6"},
+          {"pin": "IN7"},
+          {"pin": "IN8"},
+          {"pin": "IN9"},
+          {"pin": "IN10"},
+          {"pin": "IN11"},
+          {"pin": "IN12"},
+          {"pin": "IN13"},
+          {"pin": "IN14"},
+          {"pin": "IN15"},
+          {"pin": "IN16"}
+        ]
+      },
+      {
+        "title": "Inputs 17–32",
+        "sub": "each switch to GND",
+        "rows": [
+          {"pin": "IN17"},
+          {"pin": "IN18"},
+          {"pin": "IN19"},
+          {"pin": "IN20"},
+          {"pin": "IN21"},
+          {"pin": "IN22"},
+          {"pin": "IN23"},
+          {"pin": "IN24"},
+          {"pin": "IN25"},
+          {"pin": "IN26"},
+          {"pin": "IN27"},
+          {"pin": "IN28"},
+          {"pin": "IN29"},
+          {"pin": "IN30"},
+          {"pin": "IN31"},
+          {"pin": "IN32"}
+        ]
+      }
+    ]
+  }
+}

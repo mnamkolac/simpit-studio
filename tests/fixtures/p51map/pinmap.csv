@@ -1,0 +1,127 @@
+board,pin,bit,function,position,dcs_bios,notes
+PORT,A2,SW1 · U2 GPA0,Coolant radiator air,AUTOMATIC,COOLANT_CONTROL,"OFF is the spring-return rest position, so it has no contact. The guard holds the switch in AUTOMATIC."
+PORT,A3,SW2 · U2 GPA1,Coolant radiator air,OPEN (spring),COOLANT_CONTROL,"OFF is the spring-return rest position, so it has no contact. The guard holds the switch in AUTOMATIC."
+PORT,A4,SW3 · U2 GPA2,Coolant radiator air,CLOSE (spring),COOLANT_CONTROL,"OFF is the spring-return rest position, so it has no contact. The guard holds the switch in AUTOMATIC."
+PORT,A5,SW4 · U2 GPA3,Coolant radiator air,guard open (reed),COOLANT_CONTROL_COVER,"OFF is the spring-return rest position, so it has no contact. The guard holds the switch in AUTOMATIC."
+PORT,A6,SW5 · U2 GPA4,Oil radiator air,AUTOMATIC,OIL_CONTROL,Same as the coolant switch.
+PORT,A7,SW6 · U2 GPA5,Oil radiator air,OPEN (spring),OIL_CONTROL,Same as the coolant switch.
+PORT,A8,SW7 · U2 GPA6,Oil radiator air,CLOSE (spring),OIL_CONTROL,Same as the coolant switch.
+PORT,B2,SW8 · U2 GPB0,Oil radiator air,guard open (reed),OIL_CONTROL_COVER,Same as the coolant switch.
+PORT,B3,SW9 · U2 GPB1,Landing light,ON,LANDING_LIGHT,
+PORT,B4,SW10 · U2 GPB2,Landing gear handle,UP,LANDING_GEAR_CONTR0L_HANDLE,One microswitch at UP; DOWN is no contact.
+PORT,B5,SW11 · U2 GPB3,"Bomb salvo, left",pulled,LFT_PYLOD_SLVO,
+PORT,B6,SW12 · U2 GPB4,"Bomb salvo, right",pulled,RT_PYLOD_SLVO,
+PORT,B7,SW13 · U2 GPB5,Flap handle,10°,FLAPS_CONTROL_HANDLE,"One microswitch per detent; UP is no contact. DCS-BIOS takes the handle as a pot, so firmware sends one value per detent: read the six values off the handle in the DCS-BIOS Hub. Between detents it keeps the last one."
+PORT,B8,SW14 · U2 GPB6,Flap handle,20°,FLAPS_CONTROL_HANDLE,"One microswitch per detent; UP is no contact. DCS-BIOS takes the handle as a pot, so firmware sends one value per detent: read the six values off the handle in the DCS-BIOS Hub. Between detents it keeps the last one."
+PORT,C2,SW15 · U3 GPA0,Flap handle,30°,FLAPS_CONTROL_HANDLE,"One microswitch per detent; UP is no contact. DCS-BIOS takes the handle as a pot, so firmware sends one value per detent: read the six values off the handle in the DCS-BIOS Hub. Between detents it keeps the last one."
+PORT,C3,SW16 · U3 GPA1,Flap handle,40°,FLAPS_CONTROL_HANDLE,"One microswitch per detent; UP is no contact. DCS-BIOS takes the handle as a pot, so firmware sends one value per detent: read the six values off the handle in the DCS-BIOS Hub. Between detents it keeps the last one."
+PORT,C4,SW17 · U3 GPA2,Flap handle,50°,FLAPS_CONTROL_HANDLE,"One microswitch per detent; UP is no contact. DCS-BIOS takes the handle as a pot, so firmware sends one value per detent: read the six values off the handle in the DCS-BIOS Hub. Between detents it keeps the last one."
+PORT,J21,A0 (analog),Elevator trim wheel,pointer angle,ELEVATOR_TRIM,"AS5600 on the pointer shaft behind a gear reduction, like the real indicator: absolute, fixed range, no homing. Firmware compares the pointer with the trim position DCS exports (ELEVATOR_TRIM_G) and sends ELEVATOR_TRIM steps until they match."
+PORT,J22,A1 (analog),Rudder trim knob,pointer angle,RUDDER_TRIM,"AS5600 on the pointer shaft behind a gear reduction, like the real indicator: absolute, fixed range, no homing. Firmware compares the pointer with the trim position DCS exports (RUDDER_TRIM_G) and sends RUDDER_TRIM steps until they match."
+PORT,J23,A2 (analog),Aileron trim knob,pointer angle,AILERON_TRIM,"AS5600 on the pointer shaft behind a gear reduction, like the real indicator: absolute, fixed range, no homing. Firmware compares the pointer with the trim position DCS exports (AILERON_TRIM_G) and sends AILERON_TRIM steps until they match."
+PORT,J24,A3 (analog),Carburetor ram air lever,lever angle,CARB_COLD_AIR,"Analog (pot or AS5600), so in-between positions work as in DCS."
+PORT,J25,D4 (analog A6),Carburetor hot air lever,lever angle,CARB_WARM_AIR,"Analog, like the ram air lever."
+PORT,J26,D8 (analog A8),Left UV (fluorescent) light rheostat,rheostat,LEFT_FLUORESCENT_LIGHT,10 k pot. Sets the left UV lamp at the instrument panel (FRONT L1).
+PORT,J27,"D6 (analog A7, PWM)",Windshield defroster knob,pot,DEFROSTER,
+PORT,L1,PWM D5 via JP5 · plug J10,"Left cockpit lamp (A-7, above the trim pedestal)",PWM,COCKPIT_LIGHTS,
+QUAD,A0,Pro Micro A0 (analog),Throttle,HID axis,HID axis (THROTTLE unused),"AS5600 on a USB game-controller axis, bound in DCS controls. DCS-BIOS THROTTLE is not used."
+QUAD,A1,Pro Micro A1 (analog),Propeller RPM lever,HID axis,HID axis (PROPELLER_RPM unused),"AS5600 on a USB game-controller axis, bound in DCS controls. Gets DCS axis tuning and works in other sims; DCS-BIOS PROPELLER_RPM is not used."
+QUAD,A2,Pro Micro A2 (analog),Throttle twist grip (K-14 range),HID axis,HID axis (not in DCS-BIOS),Not in DCS-BIOS; bind it as the gunsight range axis in DCS. Optional: you mostly fly procedures.
+QUAD,D2,Pro Micro D2 (digital),Microphone button (throttle grip),HID button,HID button (MICROPHONE_ON unused),HID button: bind it to the mic in DCS and as push-to-talk in SRS.
+QUAD,D3,Pro Micro D3 (digital),Mixture lever,RUN,MIXTURE_CONTROL,"Two microswitches; IDLE CUT-OFF is no contact. Sent through DCS-BIOS over the quadrant board's own USB serial, next to its HID axes."
+QUAD,D4,"Pro Micro D4 (digital, analog A6)",Mixture lever,EMERGENCY FULL RICH,MIXTURE_CONTROL,"Two microswitches; IDLE CUT-OFF is no contact. Sent through DCS-BIOS over the quadrant board's own USB serial, next to its HID axes."
+FRONT,A2,SW1 · U2 GPA0,Supercharger,AUTO,SUPERCHARGER_AUTO_LOW_HIGH,"LOW is the middle, no contact. HIGH springs back to LOW."
+FRONT,A3,SW2 · U2 GPA1,Supercharger,HIGH (spring),SUPERCHARGER_AUTO_LOW_HIGH,"LOW is the middle, no contact. HIGH springs back to LOW."
+FRONT,A4,SW3 · U2 GPA2,Supercharger,guard open (reed),SUPERCHARGER_SWITCH_COVER,"LOW is the middle, no contact. HIGH springs back to LOW."
+FRONT,A5,SW4 · U2 GPA3,High blower lamp (press to test),pressed (test),HIGH_BLOWER_TEST_LAMP,
+FRONT,A6,SW5 · U2 GPA4,Fuel booster pump,ON,FUEL_BOOSTER,
+FRONT,A7,SW6 · U2 GPA5,Oil dilute,ON,OIL_DILUTE,DCS-BIOS treats it as a push button (held ON).
+FRONT,A8,SW7 · U2 GPA6,Starter,ON (spring),STARTER,
+FRONT,B2,SW8 · U2 GPB0,Starter,guard open (reed),STARTER_COVER,
+FRONT,B3,SW9 · U2 GPB1,Primer,ON (spring),PRIMER,
+FRONT,B4,SW10 · U2 GPB2,"Gear lamp, green (safe)",pressed (test),SAFE_LND_GEAR_LT_TEST,
+FRONT,B5,SW11 · U2 GPB3,"Gear lamp, red (unsafe)",pressed (test),UNSAFE_LND_GEAR_LT_TEST,
+FRONT,B6,SW12 · U2 GPB4,Parking brake handle,pulled,PARK_BRAKE_HANDLE,Handle only. The pedal microswitch and pawl servo of your brake state machine sit on the pedal module.
+FRONT,B7,SW13 · U2 GPB5,Gear warning horn silence,pressed,SILENCE_GEAR_HORN,
+FRONT,B8,SW14 · U2 GPB6,Rocket delay,DELAY,RKT_DEL_SWITCH,INST. is no contact. Sits on plug B because C and D are full.
+FRONT,C2,SW15 · U3 GPA0,Ignition,R,IGNITION,OFF is no contact. Debounce selectors at 50 ms or more so the gap between detents never reads as OFF.
+FRONT,C3,SW16 · U3 GPA1,Ignition,L,IGNITION,OFF is no contact. Debounce selectors at 50 ms or more so the gap between detents never reads as OFF.
+FRONT,C4,SW17 · U3 GPA2,Ignition,BOTH,IGNITION,OFF is no contact. Debounce selectors at 50 ms or more so the gap between detents never reads as OFF.
+FRONT,C5,SW18 · U3 GPA3,Bomb-rocket selector,ROCKETS,ROCKETS_BOMBS_MODES,SAFE is no contact.
+FRONT,C6,SW19 · U3 GPA4,Bomb-rocket selector,BOMBS BOTH,ROCKETS_BOMBS_MODES,SAFE is no contact.
+FRONT,C7,SW20 · U3 GPA5,Bomb-rocket selector,BOMBS TRAIN,ROCKETS_BOMBS_MODES,SAFE is no contact.
+FRONT,C8,SW21 · U3 GPA6,Gun safety switch,"GUNS, CAMERA & SIGHT",GUN_CONTROL,
+FRONT,D2,SW22 · U3 GPB0,Gun safety switch,CAMERA & SIGHT,GUN_CONTROL,
+FRONT,D3,SW23 · U3 GPB1,Left bomb arming,ARM,LEFT_BOMB_ARM_CHEM,
+FRONT,D4,SW24 · U3 GPB2,Left bomb arming,CHEM RELEASE,LEFT_BOMB_ARM_CHEM,
+FRONT,D5,SW25 · U3 GPB3,Right bomb arming,ARM,RIGHT_BOMB_ARM_CHEM,
+FRONT,D6,SW26 · U3 GPB4,Right bomb arming,CHEM RELEASE,RIGHT_BOMB_ARM_CHEM,
+FRONT,D7,SW27 · U3 GPB5,Rocket release control,SINGLE,RKT_REL_MODE,OFF is no contact.
+FRONT,D8,SW28 · U3 GPB6,Rocket release control,AUTO,RKT_REL_MODE,OFF is no contact.
+FRONT,J21,A0 (analog),Cockpit lights rheostat,rheostat,COCKPIT_LIGHTS,"Sets both rear cockpit lamps: left above the trim pedestal (PORT L1), right by the BC-602 (STBD L1)."
+FRONT,J22,A1 (analog),Fuel shut-off valve,valve ON (open),FUEL_SHUT_OFF_VALVE,"Microswitch on the handle, 5 V XH input."
+FRONT,J23,A2 (analog),Gear fairing door emergency release,pulled,HYD_REL,"DCS-BIOS calls it ""Hydraulic Release Knob"". Microswitch, 5 V XH input."
+FRONT,J24,A3 (analog),Fuel selector valve,FUS. TANK,FUEL_SELECTOR_VALVE,Your 4-switch selector; MAIN TANK L.H. is no contact. 5 V XH inputs: put a 1 kΩ pull-up at each switch for about 5 mA of wetting current.
+FRONT,J25,D4 (analog A6),Fuel selector valve,MAIN TANK R.H.,FUEL_SELECTOR_VALVE,Your 4-switch selector; MAIN TANK L.H. is no contact. 5 V XH inputs: put a 1 kΩ pull-up at each switch for about 5 mA of wetting current.
+FRONT,J26,D8 (analog A8),Fuel selector valve,R.H. COMBAT DROP TANK,FUEL_SELECTOR_VALVE,Your 4-switch selector; MAIN TANK L.H. is no contact. 5 V XH inputs: put a 1 kΩ pull-up at each switch for about 5 mA of wetting current.
+FRONT,J27,"D6 (analog A7, PWM)",Fuel selector valve,L.H. COMBAT DROP TANK,FUEL_SELECTOR_VALVE,Your 4-switch selector; MAIN TANK L.H. is no contact. 5 V XH inputs: put a 1 kΩ pull-up at each switch for about 5 mA of wetting current.
+FRONT,J28,ENC1 D14/D15,Rocket counter knob,encoder,RKT_COUNT_CON,
+FRONT,J30.1,LED out 1 · U2 GPA7,"Gear lamp, green (safe)",lamp,LANDING_GEAR_GREEN,
+FRONT,J30.2,LED out 2 · U2 GPB7,"Gear lamp, red (unsafe)",lamp,LANDING_GEAR_RED,
+FRONT,J30.3,LED out 3 · U3 GPA7,High blower lamp (press to test),lamp,HIGH_BLOWER_LAMP,
+FRONT,L1,PWM D5 via JP5 · plug J10,"Left UV lamp (C-5, at the instrument panel), set by the L.H. rheostat",PWM,LEFT_FLUORESCENT_LIGHT,
+FRONT,L2,PWM D10 via JP6 · plug J11,"Right UV lamp (C-5, at the instrument panel), set by the U.V. rheostat",PWM,RT_FLRES_LT,
+STBD,A2,SW1 · U2 GPA0,Generator,ON,GEN,
+STBD,A3,SW2 · U2 GPA1,Battery,ON,BAT,
+STBD,A4,SW3 · U2 GPA2,Gun heat,ON,GUN_HEAT,
+STBD,A5,SW4 · U2 GPA3,Pitot heat,ON,PITOT,
+STBD,A6,SW5 · U2 GPA4,Wing position lights,BRIGHT,WING_LTS,
+STBD,A7,SW6 · U2 GPA5,Wing position lights,DIM,WING_LTS,
+STBD,A8,SW7 · U2 GPA6,Tail position lights,BRIGHT,TAIL_LTS,
+STBD,B2,SW8 · U2 GPB0,Tail position lights,DIM,TAIL_LTS,
+STBD,B3,SW9 · U2 GPB1,Red recognition light,KEY,RED_REC_LT,
+STBD,B4,SW10 · U2 GPB2,Red recognition light,STEADY,RED_REC_LT,
+STBD,B5,SW11 · U2 GPB3,Green recognition light,KEY,GRN_REC_LT,
+STBD,B6,SW12 · U2 GPB4,Green recognition light,STEADY,GRN_REC_LT,
+STBD,B7,SW13 · U2 GPB5,Amber recognition light,KEY,AMBR_REC_LT,
+STBD,B8,SW14 · U2 GPB6,Amber recognition light,STEADY,AMBR_REC_LT,
+STBD,C2,SW15 · U3 GPA0,Circuit protectors bump plate,pressed,CIRC_PRO_RST,One microswitch behind the hinged plate.
+STBD,C3,SW16 · U3 GPA1,Recognition lights keying switch,pressed,REC_LTS_KEY,
+STBD,C4,SW17 · U3 GPA2,Tail warning radar power,ON,WARNING_RADAR_POWER,
+STBD,C5,SW18 · U3 GPA3,Tail warning radar test,TEST,WARNING_RADAR_TEST,
+STBD,C6,SW19 · U3 GPA4,Oxygen diluter lever,100% OXYGEN,OXYGEN_AUTO_MIX,NORMAL (auto-mix on) is no contact.
+STBD,C7,SW20 · U3 GPA5,Oxygen emergency valve,valve open,OXYGEN_BYPASS,
+STBD,C8,SW21 · U3 GPA6,Emergency canopy release,pulled,CANOPY_EMERGENCY_RELEASE_HANDLE,
+STBD,D2,SW22 · U3 GPB0,BC602 channel A,pressed,VHF_RADIO_CHAN_A,"Lamp lit by the isostat itself (LED in series with the switch, or a second isostat section): no board output."
+STBD,D3,SW23 · U3 GPB1,BC602 channel B,pressed,VHF_RADIO_CHAN_B,"Lamp lit by the isostat itself (LED in series with the switch, or a second isostat section): no board output."
+STBD,D4,SW24 · U3 GPB2,BC602 channel C,pressed,VHF_RADIO_CHAN_C,"Lamp lit by the isostat itself (LED in series with the switch, or a second isostat section): no board output."
+STBD,D5,SW25 · U3 GPB3,BC602 channel D,pressed,VHF_RADIO_CHAN_D,"Lamp lit by the isostat itself (LED in series with the switch, or a second isostat section): no board output."
+STBD,D6,SW26 · U3 GPB4,BC602 mode switch,T (transmit),RADIO_MODE3,R is no contact. DCS-BIOS lists this switch twice (RADIO_MODE2 and RADIO_MODE3); check in the Hub which one moves it.
+STBD,D7,SW27 · U3 GPB5,BC602 mode switch,REM,RADIO_MODE3,R is no contact. DCS-BIOS lists this switch twice (RADIO_MODE2 and RADIO_MODE3); check in the Hub which one moves it.
+STBD,J21,A0 (analog),Right UV (fluorescent) light rheostat,rheostat,RT_FLRES_LT,
+STBD,J22,A1 (analog),Radar signal light rheostat,rheostat,WARNING_RADAR_LIGHT,
+STBD,J23,A2 (analog),VHF audio volume,pot,RADIO_VOLUME,
+STBD,J24,A3 (analog),Canopy hand crank,sensor,CANOPY_HAND_CRANK,"Your traveling-nut crank with contactless sensing. DCS-BIOS calls it a potentiometer with range −6…6, so try in DCS whether it wants absolute position or crank speed before choosing the sensor."
+STBD,J25,D4 (analog A6),Cockpit cold air handle,ON,COLD_AIR,"Two-position handle, microswitch on a 5 V XH input."
+STBD,J26,D8 (analog A8),Cockpit hot air knob,pot,HOT_AIR,
+STBD,J27,"D6 (analog A7, PWM)",Ammeter (output),PWM out,AMMETER,"5 V moving-coil meter on PWM (D6), as in your June test. Add the RC filter at the meter."
+STBD,J30.1,LED out 1 · U2 GPA7,BC602 transmit lamp,lamp,VHF_RADIO_TX_LIGHT,"Driven by DCS, so it lights only while you transmit."
+STBD,L1,PWM D5 via JP5 · plug J10,"Right cockpit lamp (A-7, by the BC-602)",PWM,COCKPIT_LIGHTS,
+INSTR,A2,SW1 · U2 GPA0,Flight indicator cage knob,pulled (caged),CAGE_BUTTON,CAGE_ROTARY is left out: the pull alone cages it.
+INSTR,A3,SW2 · U2 GPA1,Directional gyro cage/set knob,pushed (cage),HDG_CAGE_BUTTON,"Push-to-cage encoder (EC11 with switch). 5 V only, hence the 5 V board."
+INSTR,A4,SW3 · U2 GPA2,Clock knob,knob pulled,CLOCK_ADJUST_BUTTON,Pull-and-turn: an encoder plus a microswitch for the pull.
+INSTR,A5,SW4 · U2 GPA3,Accelerometer reset knob,turned to reset,ACCELEROMETER_RST,
+INSTR,A6,SW5 · U2 GPA4,K-14 gyro selector,FIXED,GUNSIGHT_FIXED_GYRO,FIXED & GYRO (middle) is no contact.
+INSTR,A7,SW6 · U2 GPA5,K-14 gyro selector,GYRO,GUNSIGHT_FIXED_GYRO,FIXED & GYRO (middle) is no contact.
+INSTR,A8,SW7 · U2 GPA6,K-14 gyro motor,ON,GUNSIGHT_ON_OFF,
+INSTR,B2,SW8 · U2 GPB0,K-14 fixed reticle mask lever,mask down,RET_MASK_LVR,
+INSTR,J21,A0 (analog),Remote compass course knob,encoder (A),REMOTE_COMPASS_SET,
+INSTR,J22,A1 (analog),Remote compass course knob,encoder (B),REMOTE_COMPASS_SET,
+INSTR,J23,A2 (analog),Clock knob,encoder (A),CLOCK_ADJUST,Pull-and-turn: an encoder plus a microswitch for the pull.
+INSTR,J24,A3 (analog),Clock knob,encoder (B),CLOCK_ADJUST,Pull-and-turn: an encoder plus a microswitch for the pull.
+INSTR,J25,D4 (analog A6),Flight indicator pitch adjust,encoder (A),PITCH_ADJUST,
+INSTR,J26,D8 (analog A8),Flight indicator pitch adjust,encoder (B),PITCH_ADJUST,
+INSTR,J27,"D6 (analog A7, PWM)",K-14 dimmer rheostat,rheostat,GUNSIGHT_BRT,
+INSTR,J28,ENC1 D14/D15,Altimeter setting knob,encoder,SET_PRESSURE,"Used every flight, so ENC1."
+INSTR,J29,ENC2 D16/D9,Directional gyro cage/set knob,encoder,HDG_CAGE_ROTARY,"Push-to-cage encoder (EC11 with switch). 5 V only, hence the 5 V board."
+INSTR,J30.1,LED out 1 · U2 GPA7,Tail warning radar lamp,lamp,RADAR_WARNING_LIGHT,

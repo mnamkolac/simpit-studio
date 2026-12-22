@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/board-design.schema.json",
+  "format": "simpit-board-design",
+  "version": 1,
+  "id": "mega-56",
+  "order": 34,
+  "name": "Mega console, 56 inputs + 65 pins, USB",
+  "about": "One board for a whole console.",
+  "base": "mega-2560",
+  "link": "usb",
+  "volts": "5 V",
+  "closedReads": 0,
+  "expanders": [
+    {"address": "0x20", "a": "in", "b": "in"},
+    {"address": "0x21", "a": "in", "b": "in"},
+    {"address": "0x22", "a": "in", "b": "in"},
+    {"address": "0x23", "a": "in", "b": "in"}
+  ]
+}

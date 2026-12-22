@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+# written by tools/generate.mjs from schemas/
+src/generated/
+# arduino-cli's own cores and libraries, and compiled sketches
+.arduino/
+build/
+# Tauri
+src-tauri/target/
+src-tauri/gen/

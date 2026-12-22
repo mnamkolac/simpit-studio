@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/board-design.schema.json",
+  "format": "simpit-board-design",
+  "version": 1,
+  "id": "joystick",
+  "order": 35,
+  "name": "Pro Micro as joystick only",
+  "about": "Every input is a joystick button or axis, for sims without DCS-BIOS too.",
+  "base": "pro-micro",
+  "link": "joystick",
+  "volts": "5 V",
+  "closedReads": 0,
+  "expanders": []
+}

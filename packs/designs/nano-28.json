@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/board-design.schema.json",
+  "format": "simpit-board-design",
+  "version": 1,
+  "id": "nano-28",
+  "order": 33,
+  "name": "Nano panel, 28 inputs, RS-485",
+  "about": "The usual DCS-BIOS bus board, with two expanders.",
+  "base": "nano",
+  "link": "rs485",
+  "volts": "5 V",
+  "closedReads": 0,
+  "expanders": [{"address": "0x20", "a": "in", "b": "in"}, {"address": "0x21", "a": "in", "b": "in"}]
+}

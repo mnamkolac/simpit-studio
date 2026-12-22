@@ -1,0 +1,6 @@
+{
+  "arduinoCli": { "version": "1.6.1", "sha256": "af2575009a30a0e7963985322857c8ec2439f8ed026c06f293219ee314f99d87" },
+  "core": "1.8.8",
+  "libraries": { "DCS-BIOS": "0.3.13" },
+  "fromGitHub": { "Joystick": { "version": "2.1.1", "repo": "MHeironimus/ArduinoJoystickLibrary", "tag": "v2.1.1", "sha256": "b27daf06425190e14daa7d344219119d0e5b07e853a8a4a495cec62d950f61bf" } }
+}

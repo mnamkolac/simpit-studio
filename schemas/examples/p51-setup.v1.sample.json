@@ -1,0 +1,7 @@
+{
+  "format": "p51map-setup",
+  "version": 1,
+  "saved": "2026-12-22",
+  "boards": { "P": ["SimPanel28"], "Q": ["Pro Micro"], "F": ["SimPanel28", "SimPanel28x"], "S": ["SimPanel28"], "I": [] },
+  "overrides": { "coolant#3": "P:C5", "twist#0": "none" }
+}

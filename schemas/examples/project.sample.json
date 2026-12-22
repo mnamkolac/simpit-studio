@@ -1,0 +1,21 @@
+{
+  "$schema": "../project.schema.json",
+  "format": "simpit-project",
+  "version": 2,
+  "saved": "2026-12-22",
+  "name": "P-51D reference cockpit",
+  "aircraft": "p-51d",
+  "preset": "draft-2",
+  "boards": {
+    "P": [{ "board": "simpanel28", "rs485": 1 }],
+    "Q": [{ "board": "pro-micro" }],
+    "F": [{ "board": "simpanel28", "rs485": 2 }],
+    "S": [{ "board": "simpanel28", "rs485": 3 }],
+    "I": [{ "board": "simpanel56", "rs485": 4 }]
+  },
+  "overrides": { "coolant#3": "P:C5" },
+  "calibration": {
+    "ruddertrim#0": { "min": 80, "max": 940, "reverse": false },
+    "altknob#0": { "stepsPerDetent": 4 }
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "$schema": "../aircraft-pack.schema.json",
+  "format": "simpit-aircraft-pack",
+  "version": 1,
+  "id": "p-51d",
+  "name": "P-51D Mustang (sample: 7 of 103 controls)",
+  "sim": { "id": "dcs", "name": "DCS", "link": "DCS-BIOS" },
+  "source": { "kind": "dcs-bios-json", "module": "P-51D", "imported": "2026-12-22" },
+  "signals": {
+    "COOLANT_CONTROL": {
+      "kind": "selector",
+      "text": "Coolant Control",
+      "group": "Engine System",
+      "write": { "setMax": 3, "step": true },
+      "read": { "max": 3, "native": { "address": 20484, "mask": 6144, "shift": 11 } }
+    },
+    "COOLANT_CONTROL_COVER": {
+      "kind": "selector",
+      "text": "Coolant Control Cover",
+      "group": "Engine System",
+      "write": { "setMax": 1, "step": true, "actions": [ "TOGGLE" ] },
+      "read": { "max": 1, "native": { "address": 20484, "mask": 1024, "shift": 10 } }
+    },
+    "FLAPS_CONTROL_HANDLE": {
+      "kind": "dial",
+      "text": "Flaps Control Handle",
+      "group": "Control System",
+      "write": { "setMax": 65535, "relativeStep": 3200 },
+      "read": { "max": 65535, "native": { "address": 20524, "mask": 65535, "shift": 0 } }
+    },
+    "RUDDER_TRIM": {
+      "kind": "endless-dial",
+      "text": "Rudder Trim",
+      "group": "Control System",
+      "write": { "relativeStep": 3200 },
+      "read": { "max": 65535, "native": { "address": 20522, "mask": 65535, "shift": 0 } }
+    },
+    "RUDDER_TRIM_G": { "kind": "gauge", "text": "Rudder Trim Gauge", "group": "Control System", "read": { "max": 65535, "native": { "address": 20676, "mask": 65535, "shift": 0 } } },
+    "SET_PRESSURE": {
+      "kind": "endless-dial",
+      "text": "Set Pressure",
+      "write": { "relativeStep": 3200 },
+      "read": { "max": 65535, "native": { "address": 20532, "mask": 65535, "shift": 0 } }
+    },
+    "RADIO_MODE3": {
+      "kind": "selector",
+      "text": "Radio Mode3",
+      "group": "VHF Radio",
+      "write": { "step": true },
+      "read": { "max": 2, "native": { "address": 20576, "mask": 48, "shift": 4 } }
+    },
+    "SAFE_LND_GEAR_LT_TEST": {
+      "kind": "selector",
+      "text": "Safe Landing Gear Light Test",
+      "write": { "setMax": 1, "step": true, "actions": [ "TOGGLE" ] },
+      "read": { "max": 1, "native": { "address": 20494, "mask": 16384, "shift": 14 } }
+    },
+    "LANDING_GEAR_GREEN": { "kind": "indicator", "text": "Landing Gear Green", "read": { "max": 1, "native": { "address": 20494, "mask": 4096, "shift": 12 } } },
+    "COCKPIT_LIGHTS": {
+      "kind": "dial",
+      "text": "Cockpit Lights",
+      "write": { "setMax": 65535, "relativeStep": 3200 },
+      "read": { "max": 65535, "native": { "address": 20526, "mask": 65535, "shift": 0 } }
+    }
+  },
+  "zones": [
+    { "id": "left", "name": "Left console", "title": "LEFT CONSOLE  ·  seen from the seat", "w": 1200, "h": 700 },
+    { "id": "front", "name": "Front", "title": "FRONT  ·  instrument panel, switch box, floor", "w": 1200, "h": 1150 },
+    { "id": "right", "name": "Right console", "title": "RIGHT CONSOLE  ·  seen from the seat", "w": 1200, "h": 760 }
+  ],
+  "panels": [
+    { "id": "rad", "name": "RADIATOR AIR CONTROLS", "title": "RADIATOR AIR CONTROLS", "zone": "left", "style": "panel", "rect": [ 40, 70, 400, 220 ] },
+    { "id": "thr", "name": "THROTTLE QUADRANT", "title": "THROTTLE QUADRANT", "zone": "left", "style": "panel", "rect": [ 480, 50, 320, 330 ] },
+    { "id": "flap", "name": "FLAPS", "title": "FLAPS", "zone": "left", "style": "panel", "rect": [ 40, 320, 180, 210 ] },
+    { "id": "trim", "name": "TRIM TABS", "title": "TRIM TABS", "zone": "left", "style": "panel", "rect": [ 480, 410, 340, 250 ] },
+    { "id": "ip", "name": "Instrument panel", "zone": "front", "style": "instrument", "rect": [ 170, 140, 860, 380 ] },
+    { "id": "gearlt", "name": "Gear lights", "zone": "front", "style": "panel", "rect": [ 590, 530, 200, 88 ] },
+    { "id": "vhf", "name": "VHF  BC-602", "title": "VHF  BC-602", "zone": "right", "style": "panel", "rect": [ 825, 60, 160, 480 ] }
+  ],
+  "slots": [
+    { "id": "P", "name": "PORT", "where": "Left console", "color": "#d8392d", "ink": "#ffffff" },
+    { "id": "Q", "name": "QUAD", "where": "Throttle quadrant", "color": "#7c55d4", "ink": "#ffffff" },
+    { "id": "F", "name": "FRONT", "where": "Switch box, engine panel, gear lights, floor valves", "color": "#2c6fdb", "ink": "#ffffff" },
+    { "id": "S", "name": "STBD", "where": "Right console", "color": "#16a34a", "ink": "#ffffff" },
+    { "id": "I", "name": "INSTR", "where": "Instrument panel and K-14 (later)", "color": "#e9a21a", "ink": "#16130c" }
+  ],
+  "controls": [
+    {
+      "id": "coolant",
+      "label": "Coolant radiator air",
+      "panel": "rad",
+      "status": "wired",
+      "signals": [ "COOLANT_CONTROL", "COOLANT_CONTROL_COVER" ],
+      "positions": "AUTOMATIC / OPEN / CLOSE / OFF",
+      "note": "OFF is the spring-return rest position, so it has no contact. The guard holds the switch in AUTOMATIC.",
+      "contacts": [
+        { "key": "coolant#0", "type": "sw", "text": "AUTOMATIC", "slot": "P", "signal": "COOLANT_CONTROL", "value": 2, "valueSource": "dcs-input" },
+        { "key": "coolant#1", "type": "sw", "text": "OPEN (spring)", "slot": "P", "signal": "COOLANT_CONTROL", "value": 3, "valueSource": "dcs-input" },
+        { "key": "coolant#2", "type": "sw", "text": "CLOSE (spring)", "slot": "P", "signal": "COOLANT_CONTROL", "value": 1, "valueSource": "dcs-input" },
+        { "key": "coolant#3", "type": "sw", "text": "guard open (reed)", "slot": "P", "signal": "COOLANT_CONTROL_COVER", "value": 1, "valueSource": "assumed" }
+      ],
+      "logic": [
+        { "mode": "position", "signal": "COOLANT_CONTROL", "contacts": [ "coolant#0", "coolant#1", "coolant#2" ], "noContact": { "value": 0, "afterMs": 50 } },
+        { "mode": "position", "signal": "COOLANT_CONTROL_COVER", "contacts": [ "coolant#3" ], "noContact": { "value": 0, "afterMs": 50 } }
+      ],
+      "draw": {
+        "symbol": "tog",
+        "x": 105,
+        "y": 180,
+        "tag": [ 105, 252 ],
+        "guard": true,
+        "three": true,
+        "labels": [ [ 0, -58, "COOLANT", 11 ], [ 0, -42, "AUTOMATIC", 8.5 ], [ 0, 36, "CLOSE · OFF · OPEN", 8.5 ] ]
+      }
+    },
+    {
+      "id": "flaps",
+      "label": "Flap handle",
+      "panel": "flap",
+      "status": "wired",
+      "signals": [ "FLAPS_CONTROL_HANDLE" ],
+      "positions": "UP / 10° / 20° / 30° / 40° / 50°, one detent each",
+      "contacts": [
+        { "key": "flaps#0", "type": "sw", "text": "10°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": null },
+        { "key": "flaps#1", "type": "sw", "text": "20°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": null },
+        { "key": "flaps#2", "type": "sw", "text": "30°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": null },
+        { "key": "flaps#3", "type": "sw", "text": "40°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": null },
+        { "key": "flaps#4", "type": "sw", "text": "50°", "slot": "P", "signal": "FLAPS_CONTROL_HANDLE", "value": null }
+      ],
+      "logic": [
+        {
+          "mode": "position",
+          "signal": "FLAPS_CONTROL_HANDLE",
+          "contacts": [ "flaps#0", "flaps#1", "flaps#2", "flaps#3", "flaps#4" ],
+          "noContact": { "value": null, "afterMs": 700, "onlyFrom": [ "flaps#0" ] }
+        }
+      ],
+      "draw": { "symbol": "lever", "x": 130, "y": 400, "tag": [ 130, 508 ], "knob": "#1b1b1b", "top": 365, "bot": 490, "detents": true }
+    },
+    {
+      "id": "ruddertrim",
+      "label": "Rudder trim knob",
+      "panel": "trim",
+      "status": "wired",
+      "signals": [ "RUDDER_TRIM", "RUDDER_TRIM_G" ],
+      "contacts": [ { "key": "ruddertrim#0", "type": "an", "text": "pointer angle", "slot": "P", "signal": "RUDDER_TRIM" } ],
+      "logic": [ { "mode": "follow", "signal": "RUDDER_TRIM", "readback": "RUDDER_TRIM_G", "contact": "ruddertrim#0" } ],
+      "draw": { "symbol": "knob", "x": 570, "y": 525, "tag": [ 570, 600 ], "r": 34, "dial": true }
+    },
+    {
+      "id": "twist",
+      "label": "Throttle twist grip (K-14 range)",
+      "panel": "thr",
+      "status": "wired",
+      "note": "Not in DCS-BIOS. In DCS controls it is the axis \"K-14 Range to target\".",
+      "contacts": [ { "key": "twist#0", "type": "ax", "text": "HID axis", "slot": "Q", "hid": "only" } ],
+      "draw": { "symbol": "txt", "x": 760, "y": 245, "tag": [ 770, 278 ] }
+    },
+    {
+      "id": "altknob",
+      "label": "Altimeter setting knob",
+      "panel": "ip",
+      "status": "wired",
+      "signals": [ "SET_PRESSURE" ],
+      "contacts": [ { "key": "altknob#0", "type": "enc", "text": "encoder", "slot": "I", "signal": "SET_PRESSURE" } ],
+      "logic": [ { "mode": "encoder", "signal": "SET_PRESSURE", "contact": "altknob#0", "dec": "-3200", "inc": "+3200" } ],
+      "draw": { "symbol": "enc", "x": 262, "y": 468, "tag": [ 262, 492 ], "r": 10 }
+    },
+    {
+      "id": "vhfmode",
+      "label": "BC602 mode switch",
+      "panel": "vhf",
+      "status": "wired",
+      "signals": [ "RADIO_MODE3" ],
+      "positions": "T / R / REM",
+      "contacts": [
+        { "key": "vhfmode#0", "type": "sw", "text": "T (transmit)", "slot": "S", "signal": "RADIO_MODE3", "value": 0, "valueSource": "dcs-input" },
+        { "key": "vhfmode#1", "type": "sw", "text": "REM", "slot": "S", "signal": "RADIO_MODE3", "value": 2, "valueSource": "dcs-input" }
+      ],
+      "logic": [ { "mode": "position", "signal": "RADIO_MODE3", "contacts": [ "vhfmode#0", "vhfmode#1" ], "send": "step-until", "noContact": { "value": 1 } } ],
+      "draw": { "symbol": "tog", "x": 900, "y": 470, "tag": [ 930, 512 ], "three": true }
+    },
+    {
+      "id": "geargreen",
+      "label": "Gear lamp, green (safe)",
+      "panel": "gearlt",
+      "status": "wired",
+      "signals": [ "SAFE_LND_GEAR_LT_TEST", "LANDING_GEAR_GREEN" ],
+      "contacts": [
+        { "key": "geargreen#0", "type": "sw", "text": "pressed (test)", "slot": "F", "signal": "SAFE_LND_GEAR_LT_TEST", "value": 1, "valueSource": "dcs-input" },
+        { "key": "geargreen#1", "type": "led", "text": "lamp", "slot": "F", "signal": "LANDING_GEAR_GREEN" }
+      ],
+      "logic": [
+        { "mode": "position", "signal": "SAFE_LND_GEAR_LT_TEST", "contacts": [ "geargreen#0" ], "noContact": { "value": 0 } },
+        { "mode": "output", "signal": "LANDING_GEAR_GREEN", "contact": "geargreen#1" }
+      ],
+      "draw": { "symbol": "lamp", "x": 640, "y": 576, "tag": [ 640, 603 ], "color": "#3fe060", "push": true }
+    }
+  ],
+  "lights": [ { "key": "light#2", "type": "lamp", "text": "PWM", "label": "Left cockpit lamp (A-7, above the trim pedestal)", "slot": "P", "signal": "COCKPIT_LIGHTS" } ],
+  "presets": [
+    {
+      "id": "draft-2",
+      "name": "Draft 2",
+      "boards": { "P": "simpanel28", "Q": "pro-micro", "F": "simpanel28", "S": "simpanel28", "I": "simpanel56" },
+      "pins": {
+        "coolant#0": "A2",
+        "coolant#1": "A3",
+        "coolant#2": "A4",
+        "coolant#3": "A5",
+        "flaps#0": "B7",
+        "flaps#1": "B8",
+        "flaps#2": "C2",
+        "flaps#3": "C3",
+        "flaps#4": "C4",
+        "ruddertrim#0": "J22",
+        "twist#0": "A2",
+        "altknob#0": "J28",
+        "vhfmode#0": "D6",
+        "vhfmode#1": "D7",
+        "geargreen#0": "B4",
+        "geargreen#1": "J30.1",
+        "light#2": "L1"
+      }
+    }
+  ],
+  "title": "P-51D panel I/O map",
+  "shortName": "P-51D"
+}
