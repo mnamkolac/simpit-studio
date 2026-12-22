@@ -3,7 +3,7 @@
 **Try it in the browser: https://mnamkolac.github.io/simpit-studio/** Nothing to install; your setup stays in your own browser.
 
 Pick boards, place every cockpit control on a pin, get ready-to-flash firmware and wiring sheets.
-Three cockpits so far: the P-51D, a general warbird and a general jet. They fly DCS, X-Plane 12 and MSFS 2024. Other aircraft, boards and sims plug in as data packs or target plug-ins.
+Six cockpits so far: the P-51D, Spitfire LF Mk IX, P-47D-40 and F4U-1D, each with its own drawings, a general warbird and a general jet. They fly DCS, X-Plane 12 and MSFS 2024. Other aircraft, boards and sims plug in as data packs or target plug-ins.
 
 Status: **Nothing has run on real hardware or with a running sim yet**; the firmware runs on simulated boards and the PC link against stand-in sims.
 
@@ -19,11 +19,17 @@ The start page offers a ready cockpit, your own, or an example to play with. The
 
 ## Aircraft
 
-The menu at the top switches between aircraft; each keeps its own setup. "Import an aircraft" reads a DCS-BIOS control list (`Saved Games\DCS\Scripts\DCS-BIOS\doc\json`) and gives a panel-by-panel list, wiring and firmware for it, without drawings. To build one in for good: `node tools/import-aircraft.mjs "<list>.json" "<name>"`. Under Boards, panels can be moved to other boards.
+The menu at the top switches between aircraft; each keeps its own setup. "Import an aircraft" reads a DCS-BIOS control list (`Saved Games\DCS\Scripts\DCS-BIOS\doc\json`) and gives a panel-by-panel list, wiring and firmware for it, without drawings. To build one in for good: `node tools/import-aircraft.mjs "<list>.json" "<name>"`.
+
+The Spitfire, P-47D and F4U-1D are drawn from the descriptions in `tools/aircraft`; after a change there run `npm run aircraft`. The circuit breakers of the P-47D and F4U-1D are a group of their own. One button resets them all, so their board can be left out.
+
+## Trying an aircraft in DCS without any hardware
+
+`npm run test:dcs`, then sit in the P-51D, Spitfire, P-47D or F4U-1D on the ground with the engine off. It moves every switch over DCS-BIOS, reads back whether it moved, and puts it back. It asks about the few numbers only eyes can check. Jettison, triggers, starter and landing gear are never moved. The result is in `build/dcs-test`.
 
 ## Cockpits, profiles and the PC link
 
-A cockpit has at most three boards, one per module, plus a small one for the throttle. Its switches have neutral names. A profile (`packs/profiles`) says what each one is called in one sim or aircraft. The universal firmware only reports what every contact does; the PC link (`src/link`) translates, so changing the sim never means flashing again. The P-51D also keeps its direct DCS-BIOS sketches.
+The general cockpits have three modules and a throttle. Its switches have neutral names. A profile (`packs/profiles`) says what each one is called in one sim or aircraft. The universal firmware only reports what every contact does; the PC link (`src/link`) translates, so changing the sim never means flashing again. The P-51D also keeps its direct DCS-BIOS sketches.
 
 The Aircraft section lists the profiles and what each one covers, and holds the editor for your own. The Fly section shows the boards on screen, so a profile can be tried without hardware. Reaching real boards and sims needs the Windows app.
 
@@ -37,7 +43,7 @@ It talks only to this PC, never to another computer, apart from that one downloa
 
 ## Boards
 
-Pick a ready-made board per slot (SimPanels, Pro Micro, Leonardo, Nano, Uno, Mega, Leo Bodnar), a ready-made design, or your own. The Designer section changes a design before you order it: controller, number of I/O expanders and their addresses, inputs or LEDs per expander, voltage, link. It shows what fits each slot, how few expanders are enough, a parts list and the chip connections.
+Every part of a cockpit can have as many boards as you like: a further board takes what the others have no room for, or one panel gets a board of its own. Pick a ready-made board (SimPanels, Pro Micro, Leonardo, Nano, Uno, Mega, Leo Bodnar), a ready-made design, or your own. The Designer section changes a design before you order it: controller, number of I/O expanders and their addresses, inputs or LEDs per expander, voltage, link. It shows what fits each slot, how few expanders are enough, a parts list and the chip connections.
 
 ## Firmware and sheets
 
@@ -58,6 +64,8 @@ Then open `dist/index.html` with a double-click. It is one file and needs no int
 | `npm run setup:arduino` | Once, before the tests: arduino-cli, AVR core, DCS-BIOS and joystick library in `.arduino/`, pinned in `firmware/versions.json` |
 | `npm run test:all` | All tests, nine files at a time, about a minute: the side-by-side comparison with the original page, a build of every sketch, and the boards run on a simulated Pro Micro or Nano |
 | `npm run check` | Types only |
+| `npm run aircraft` | Makes the packs of the Spitfire, P-47D and F4U-1D again from `tools/aircraft` |
+| `npm run test:dcs` | Tries every switch of an aircraft in the running DCS |
 | `npm run app` | The Windows .exe, a few minutes |
 
 - [docs/facts.md](docs/facts.md): what was checked in the library and DCS sources, and what was not
@@ -68,6 +76,6 @@ Then open `dist/index.html` with a double-click. It is one file and needs no int
 ## License
 
 © 2026 mnamkolac. [GNU General Public License, version 3](LICENSE): use, change and share it; whoever passes on a changed version shares it under the same license, with its source. No warranty.
-The P-51D and Spitfire control lists come from [DCS-BIOS](https://github.com/DCS-Skunkworks/dcs-bios) (GPL 3). Other parts made by others are in THIRD-PARTY-LICENSES.txt.
+The control lists of the P-51D, Spitfire, P-47D and F4U-1D come from [DCS-BIOS](https://github.com/DCS-Skunkworks/dcs-bios) (GPL 3). Other parts made by others are in THIRD-PARTY-LICENSES.txt.
 
 Not connected with Eagle Dynamics, Laminar Research, Microsoft or the makers of the aircraft and boards named here.

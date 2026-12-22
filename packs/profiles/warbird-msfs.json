@@ -3,7 +3,7 @@
   "format": "simpit-profile",
   "version": 1,
   "id": "warbird-msfs",
-  "order": 401,
+  "order": 801,
   "cockpit": "warbird",
   "name": "Any propeller aircraft",
   "sim": "msfs",

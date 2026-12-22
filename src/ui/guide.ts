@@ -5,8 +5,9 @@ import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import type { AircraftPack, Control, Slot, Zone } from '../generated/aircraft-pack';
 import { countControls, needsOf, noteOf, resultOf, s, unplaced, valueOf, whyNot } from '../core/describe';
 import { presetOf } from '../core/model';
-import { boardsIn, isPlaced } from '../core/place';
+import { boardsIn, isPlaced, splitIn } from '../core/place';
 import { boardIds } from '../core/project';
+import { ownSlots, slotsOf, wiredPanels } from '../core/layout';
 import { countsOf } from '../core/size';
 import { shopBoards } from '../core/suggest';
 import { isCockpit } from '../maker/edit';
@@ -14,7 +15,7 @@ import { panelList } from './aircraft';
 import { zoneSVG } from './draw/zone';
 import { cards, noFirmware, sheetOf, sheetPaper } from './firmware';
 import { inEach } from './flies';
-import { type T, type View, badge, grouped, license, option, page, pinsOf, secondMenu, statusText, whereOf } from './page';
+import { type T, type View, badge, grouped, license, nextMenu, option, page, pinsOf, statusText, whereOf } from './page';
 import { contactText } from './sizing';
 
 export type Stage = 'start' | 'cockpit' | 'boards' | 'try' | 'build' | 'all';
@@ -24,7 +25,11 @@ const STEPS: { id: Stage; name: string; next: string }[] = [
   { id: 'try', name: 'Try it', next: 'build it' }, { id: 'build', name: 'Build it', next: '' }];
 export const isStage = (x: unknown): x is Stage => ['start', 'all', ...STEPS.map(p => p.id)].includes(x as Stage);
 /** The drawing to show first */
-export const mainZone = (p: AircraftPack): Zone | undefined => p.zones?.find(z => z.id === 'front') ?? p.zones?.[0];
+/** The part to show first: the front, unless only other parts have something on them */
+export const mainZone = (p: AircraftPack): Zone | undefined => {
+  const zones = p.zones ?? [], full = zones.filter(z => p.controls.some(c => p.panels.find(x => x.id === c.panel)?.zone === z.id)), from = full.length ? full : zones;
+  return from.find(z => z.id === 'front') ?? from[0];
+};
 export const listed = (names: string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0] ?? '');
 
 // ------------------------------------------------------------------ frame
@@ -90,14 +95,20 @@ function boardMenu(v: View, slot: Slot): T {
 }
 function boardCard(v: View, slot: Slot): T {
   const needs = v.cat.aircraft.needsOf.get(slot.id)!, bs = boardsIn(v.placed, slot.id), left = unplaced(v, slot.id), n = countControls(left);
-  const free = bs.reduce((x, b) => x + b.board.pins.length - b.used.size, 0);
-  return html`<article class="card bcard" id="card-${slot.id.toLowerCase()}"><h3>${badge(slot, `${slot.id} · ${slot.name}`)}</h3><p>${slot.where ?? ''}</p><p class="muted">${contactText(countsOf(needs))}</p>
-    <label>Board ${boardMenu(v, slot)}</label>
+  const free = bs.reduce((x, b) => x + b.board.pins.length - b.used.size, 0), idle = bs.length > 1 ? bs.filter(b => !b.used.size).map(b => b.id) : [], split = splitIn(v.cat, v.project, v.placed, slot.id).map(c => c.label), easy = shopBoards(v.cat);
+  const panels = wiredPanels(v.cat).filter(p => slotsOf(v.cat, p.id).includes(slot.id)), own = ownSlots(v.project).some(x => x.id === slot.id);
+  return html`<article class="card bcard" id="card-${slot.id.toLowerCase()}"><h3>${badge(slot, `${slot.id} · ${slot.name}`)}</h3><p>${own ? listed(panels.map(p => p.name)) : slot.where ?? ''}</p><p class="muted">${contactText(countsOf(needs))}</p>
+    <label>${bs.length > 1 ? 'Board 1' : 'Board'} ${boardMenu(v, slot)}</label>
+    ${bs.slice(1).map(b => html`<label>Board ${b.nth + 1} ${nextMenu(v, slot, b.nth, x => x.pack.label, easy)}</label>`)}
     ${!bs.length ? html`<p class="warn">No board yet.</p><button class="lnk" data-suggest=${slot.id}>Suggest one</button>`
+    : !n && split.length ? html`<p class="warn">Everything has a pin, but wires that belong together are on two boards: ${listed(split)}. Not every firmware can read that.</p><button class="lnk" data-fill=${slot.id}>Add another board like this</button>`
     : !n ? html`<p class="fits">Everything fits. ${free ? `${free} pin${s(free)} left.` : ''}</p>`
-    : html`<p class="warn">${n} control${s(n)} do${n === 1 ? 'es' : ''}n't fit.</p><button class="lnk" data-suggest=${slot.id}>Suggest a board that fits</button>
-      <label>Or add a second one ${secondMenu(v, slot, b => b.pack.label)}</label>
-      <details><summary>What doesn't fit?</summary><ul class="miss">${left.map(x => html`<li data-id=${x.control?.id ?? nothing}><b>${x.label}</b> · ${x.text}<br><span>${whyNot(v, x)}</span></li>`)}</ul></details>`}</article>`;
+    : html`<p class="warn">${n} control${s(n)} do${n === 1 ? 'es' : ''}n't fit.</p><p class="cfgbar"><button class="lnk" data-suggest=${slot.id}>Suggest a board that fits</button><button class="lnk" data-fill=${slot.id}>Add more boards like this</button></p>
+      <details><summary>What doesn't fit?</summary><ul class="miss">${left.map(x => html`<li data-id=${x.control?.id ?? nothing}><b>${x.label}</b> · ${x.text}<br><span>${whyNot(v, x)}</span></li>`)}</ul></details>`}
+    ${idle.length ? html`<p class="muted">${listed(idle)} ${idle.length === 1 ? 'has' : 'have'} nothing to do here, so you can leave ${idle.length === 1 ? 'it' : 'them'} out.</p>` : nothing}
+    ${own ? html`<p><button class="lnk" data-back=${slot.id}>Put it back on its old board</button></p>` : nothing}
+    ${bs.length ? html`<details><summary>Use more boards</summary><label>Add a board: it takes what the others have no room for ${nextMenu(v, slot, bs.length, x => x.pack.label, easy)}</label>
+      ${panels.length > 1 ? html`<label>Or give one panel a board of its own <select data-ownboard=${slot.id} data-v="" aria-label="Panel of ${slot.name} that gets a board of its own">${option('', 'Choose a panel')}${panels.map(p => option(p.id, p.name))}</select></label>` : nothing}</details>` : nothing}</article>`;
 }
 function cables(v: View): string {
   const jobs = v.jobs.jobs, bus = jobs.filter(j => j.link !== 'usb');
@@ -107,7 +118,7 @@ function cables(v: View): string {
 }
 function boards(v: View): T {
   const slots = v.cat.aircraft.slots.filter(x => v.cat.aircraft.needsOf.get(x.id)!.length), preset = presetOf(v.cat, v.project.preset);
-  return html`<div class="wrap">${head('Which boards will you use?', 'A board is the small computer that the switches are wired to. It tells the PC which switch you moved. Not sure what to get? Keep the suggested boards.')}
+  return html`<div class="wrap">${head('Which boards will you use?', 'A board is the small computer that the switches are wired to. It tells the PC which switch you moved. Not sure what to get? Keep the suggested boards. You can use as many per part of the cockpit as you like.')}
     <p class="cfgbar"><button class="lnk" id="suggest">Suggest boards for me</button> ${said(v)}</p>
     ${slots.length ? html`<div class="cards">${slots.map(x => boardCard(v, x))}</div><p class="muted">${cables(v)}</p>` : html`<p class="note">This cockpit has no switches yet. <button class="lnk" data-stage="cockpit">Add some first</button></p>`}
     <details class="moves"><summary>I have other boards, old aircraft switches, or make my own circuit boards</summary>

@@ -6,13 +6,13 @@ import { customise, fewestExpanders } from '../core/fit';
 import type { AircraftPack } from '../generated/aircraft-pack';
 import { validAircraftPack } from '../generated/validators';
 import type { Importer } from '../importer/types';
-import { followPack, movePanel, withProject } from '../core/layout';
+import { followPack, movePanel, putBack, slotsOf, withProject } from '../core/layout';
 import { type Catalog, withAircraft } from '../core/model';
 import { place } from '../core/place';
 import { newOwnBoard } from '../core/own-board';
 import { setOwnField } from './own-board';
-import { type Project, addDesign, addOwnBoard, dropOverrides, emptyProject, loadProject, ownBoards, ownDesigns, presetProject, removeDesign, resetSlot, saveProject, turnSignal, setBoardOption, setCalibration, setFirstBoard, setOverride, setSecondBoard, updateDesign, updateOwnBoard } from '../core/project';
-import { countControls, s, toCSV } from '../core/describe';
+import { type Project, addDesign, addOwnBoard, dropOverrides, emptyProject, loadProject, ownBoards, ownDesigns, presetProject, removeDesign, resetSlot, saveProject, turnSignal, setBoardOption, setCalibration, setBoard, setFirstBoard, setOverride, updateDesign, updateOwnBoard } from '../core/project';
+import { countControls, s, toCSV, unplaced } from '../core/describe';
 import { legendSVG, notesSVG, stateSVG, tagSVG, zoneSVG } from './draw/zone';
 import { buildJobs } from '../core/jobs';
 import { type Target, build } from '../targets/types';
@@ -21,7 +21,7 @@ import { setField } from './designer';
 import { countText, filesOf, sheetOf, zipName } from './firmware';
 import type { AircraftEntry, View } from './page';
 import { APP, type Stage, guide, isStage, listed, mainZone } from './guide';
-import { suggestAll, suggestOne } from '../core/suggest';
+import { addBoards, suggestAll, suggestOne } from '../core/suggest';
 import { type Profile, profilesFor } from '../core/profile';
 import { sizeAll } from '../core/size';
 import { voltsOf } from './sizing';
@@ -57,7 +57,20 @@ export function startApp(root: HTMLElement, first: Catalog, store: Store | null,
   const parse = (t: string | null): unknown => { try { return t === null ? null : JSON.parse(t); } catch { return null; } };
   const imported = new Map<string, AircraftPack>();
   if (library.packs.length) for (const id of (parse(read(AIRCRAFT)) as string[] | null) ?? []) { const p = parse(read(`${AIRCRAFT}:${id}`)); if (validAircraftPack(p)) imported.set(id, p as unknown as AircraftPack); }
-  const packOf = (id: string) => library.packs.find(p => p.id === id) ?? imported.get(id);
+  const besides = (p: AircraftPack): AircraftPack => (library.packs.some(x => x.id === p.id) ? { ...p, id: `${p.id}-imported`, name: `${p.name} (imported)` } : p);
+  // Imported before the app had this aircraft itself: it steps aside, and takes its setup along.
+  for (const [id, old] of [...imported]) {
+    const pack = besides(old), setup = parse(read(keyOf(id)));
+    if (pack === old) continue;
+    imported.delete(id);
+    if (!imported.has(pack.id)) {
+      imported.set(pack.id, pack); write(`${AIRCRAFT}:${pack.id}`, JSON.stringify(pack));
+      if (setup && typeof setup === 'object') { write(keyOf(pack.id), JSON.stringify({ ...setup, aircraft: pack.id })); forget(keyOf(id)); }
+      if (read(CURRENT) === id) write(CURRENT, pack.id);
+    }
+    forget(`${AIRCRAFT}:${id}`); write(AIRCRAFT, JSON.stringify([...imported.keys()]));
+  }
+  const packOf =(id: string) => library.packs.find(p => p.id === id) ?? imported.get(id);
   /** Takes the setup of this aircraft from the browser, or starts a new one. */
   function openAircraft(pack: AircraftPack): void {
     packs = cat = pack === first.aircraft.pack ? first : withAircraft(first, pack); v.volts = {}; v.packVersion++;
@@ -87,7 +100,7 @@ export function startApp(root: HTMLElement, first: Catalog, store: Store | null,
       const got = validAircraftPack(json) ? { pack: json as unknown as AircraftPack, notes: [] } : library.importers.map(i => i.read(json, f.name, day)).find(x => x);
       if (!got) return say(`${f.name} is not a list of controls this app knows.`);
       if (!validAircraftPack(got.pack)) return say(`${f.name} is damaged: ${validAircraftPack.errors![0]!.instancePath} ${validAircraftPack.errors![0]!.message}.`);
-      const pack = library.packs.some(p => p.id === got.pack.id) ? { ...got.pack, id: `${got.pack.id}-imported`, name: `${got.pack.name} (imported)` } : got.pack;
+      const pack = besides(got.pack);
       imported.set(pack.id, pack);
       write(AIRCRAFT, JSON.stringify([...imported.keys()])); write(`${AIRCRAFT}:${pack.id}`, JSON.stringify(pack));
       chooseAircraft(pack.id, [`Added ${pack.name} with ${pack.controls.length} controls.`, ...got.notes, ...(store && read(`${AIRCRAFT}:${pack.id}`) === null ? ['This browser has no room to keep it, so it is gone when the page closes.'] : [])].join(' '));
@@ -151,6 +164,19 @@ export function startApp(root: HTMLElement, first: Catalog, store: Store | null,
     const names = v.placed.boards.filter(b => !slot || b.slot === slot).map(b => b.board.pack.short), count = [...new Set(names)].map(x => { const n = names.filter(y => y === x).length; return n > 1 ? `${n} × ${x}` : x; });
     v.message = `Suggested: ${listed(count) || 'nothing, because there are no switches yet'}.`; draw();
   }
+  /** More boards for a module that has too few pins */
+  function more(slot: string): void {
+    const before = v.placed.boards.filter(b => b.slot === slot).length;
+    change(addBoards(packs, v.project, slot), '', true);
+    const added = v.placed.boards.filter(b => b.slot === slot).slice(before).map(b => b.board.pack.short);
+    v.message = added.length ? `Added ${listed([...new Set(added)].map(x => `${added.filter(y => y === x).length} × ${x}`))} to ${cat.aircraft.slot.get(slot)!.name}.` : unplaced(v, slot).length ? 'More boards would not help here: see what doesn\'t fit.' : 'More boards would not help here: a pin set by hand keeps these wires apart.'; draw();
+  }
+  /** A panel leaves its module and gets a board of its own */
+  function ownBoardFor(panel: string): void {
+    if (!panel) return;
+    const moved = movePanel(packs, v.project, panel, ''), slot = slotsOf(withProject(packs, moved), panel)[0]!;
+    change(suggestOne(packs, moved, slot), `${cat.aircraft.panel.get(panel)!.name} has a board of its own now.`, true);
+  }
   /** A small picture of a cockpit, made from its own drawing */
   const pictures = new WeakMap<AircraftPack, Pick<AircraftEntry, 'picture' | 'second'>>();
   function pictureOf(p: AircraftPack): Pick<AircraftEntry, 'picture' | 'second'> {
@@ -178,10 +204,10 @@ export function startApp(root: HTMLElement, first: Catalog, store: Store | null,
     v.cat = cat = withProject(packs, v.project); v.packs = packs;
     v.profiles = [...profilesFor(library.profiles ?? [], cat.aircraft.pack.id, cat.aircraft.pack.source?.from), ...ownProfiles(v.project)];
     v.library = [...library.packs.map(p => entry(p, false)), ...[...imported.values()].map(p => entry(p, true))];
-    v.placed = place(cat, v.project);
+    v.placed = place(cat, v.project, !!library.guide);
     if (v.placed.stale.length) { // the pin is no longer on the chosen boards
       v.project = dropOverrides(v.project, v.placed.stale);
-      v.placed = place(cat, v.project);
+      v.placed = place(cat, v.project, !!library.guide);
     }
     write(keyOf(cat.aircraft.pack.id), JSON.stringify(v.project));
     v.jobs = buildJobs(cat, v.project, v.placed);
@@ -312,7 +338,8 @@ export function startApp(root: HTMLElement, first: Catalog, store: Store | null,
   root.addEventListener('change', e => {
     const t = e.target as HTMLSelectElement & HTMLInputElement;
     if (t.matches('select.kind')) change(setFirstBoard(cat, v.project, t.dataset.slot!, t.value));
-    else if (t.matches('select.kind2')) change(setSecondBoard(v.project, t.dataset.slot!, t.value));
+    else if (t.matches('select.kind2')) change(setBoard(cat, v.project, t.dataset.slot!, Number(t.dataset.nth ?? 1), t.value));
+    else if (t.dataset.ownboard) ownBoardFor(t.value);
     else if (t.matches('select.ovs')) change(setOverride(v.project, t.dataset.k!, t.value || null));
     else if (t.id === 'cfgfile') void load(t);
     else if (t.id === 'aircraft') chooseAircraft(t.value);
@@ -336,6 +363,8 @@ export function startApp(root: HTMLElement, first: Catalog, store: Store | null,
     if (b?.dataset.cockpit) return chooseAircraft(b.dataset.cockpit);
     if (b?.dataset.zonetab) { v.zone = b.dataset.zonetab; v.open = false; return draw(); }
     if (b?.dataset.suggest) return suggest(b.dataset.suggest);
+    if (b?.dataset.fill) return more(b.dataset.fill);
+    if (b?.dataset.back) return change(putBack(packs, v.project, b.dataset.back), 'The panel is back on its old board.', true);
     if (b?.dataset.way) return change({ ...v.project, firmware: b.dataset.way });
     if (b?.dataset.sheet !== undefined) { v.sheet = b.dataset.sheet; v.outputMessage = ''; return draw(); }
     if (b?.dataset.reset) return change(resetSlot(cat, v.project, b.dataset.reset));

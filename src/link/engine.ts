@@ -36,14 +36,14 @@ export class Engine {
     if (closed === st.held) return false;
     let wait = 50;
     if (closed === NONE) { // the rest position, or a gap between two detents
-      if (rest.hold || (st.held !== undefined && st.held >= 0 && rest.from && !rest.from.includes(keys[st.held]!))) return false;
+      if ((rest.hold && keys.length > 1) || (st.held !== undefined && st.held >= 0 && rest.from && !rest.from.includes(keys[st.held]!))) return false;
       wait = rest.afterMs;
     }
     if (now - st.since < wait) return false;
     st.held = closed;
     return true;
   }
-  /** What a switch says now. null: its number isn't known, or nothing was heard of it yet. */
+  /** What a switch says now. A selector with `hold` keeps its last position, a button with it says its value at every press. null: its number isn't known, or nothing was heard of it yet. */
   valueOf(s: LinkSelector): number | null { const st = this.selectors.find(x => x.is === s); return st?.held === undefined ? null : st.held === NONE ? s.rest : s.contacts[st.held]!.value; }
   tick(now: number): void {
     for (const st of this.selectors) {

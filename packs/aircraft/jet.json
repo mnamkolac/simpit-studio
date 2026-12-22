@@ -3,7 +3,7 @@
   "format": "simpit-aircraft-pack",
   "version": 1,
   "id": "jet",
-  "order": 3,
+  "order": 6,
   "name": "Jet cockpit",
   "shortName": "Jet",
   "title": "Jet cockpit I/O map",
@@ -399,7 +399,7 @@
   "texts": {
     "intro": "One cockpit for the F/A-18C, F-16C, A-10C, F-4E and MiG-21bis; the Mi-24P uses part of it. Three modules with one board each, and a small one for the throttle. The program on the PC knows what every switch means in the aircraft you fly.",
     "unwired": "Every control of the cockpit has a pin above. What an aircraft has on top of that is listed under Aircraft it can fly.",
-    "rules": ["**One board per module, plus a Pro Micro for the throttle.** Each has its own USB cable, or one board has the cable and the others hang on it.","**The rest position of every switch has no contact**, as in the P-51D.","**MFD frames are not in here.** Ready-made ones with 20 buttons each work next to this cockpit; the free space on the front module is for them.","**A switch an aircraft doesn't have does nothing there.** The list of aircraft says which ones.","**The module lights follow the CONSOLES dial** on the right console, also without a sim running."],
+    "rules": ["**One board per module is enough, plus a Pro Micro for the throttle.** Use more if you like: see Boards. Each has its own USB cable, or one board has the cable and the others hang on it.","**The rest position of every switch has no contact**, as in the P-51D.","**MFD frames are not in here.** Ready-made ones with 20 buttons each work next to this cockpit; the free space on the front module is for them.","**A switch an aircraft doesn't have does nothing there.** The list of aircraft says which ones.","**The module lights follow the CONSOLES dial** on the right console, also without a sim running."],
     "sources": "Which control stands for what: the DCS-BIOS control list of each aircraft. Places on the drawings are ours, not those of a real aircraft.",
     "drawingNote": "Not to scale: a proposal for the modules. Move panels between boards below if you build it differently."
   }

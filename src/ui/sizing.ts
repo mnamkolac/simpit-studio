@@ -1,4 +1,4 @@
-// "How do the boards have to look?" One board per module, sized to its controls, 5 V or 24 V each.
+// "How do the boards have to look?" One board per slot, sized to its controls, 5 V or 24 V each.
 import { html, nothing } from 'lit-html';
 import { countControls, s } from '../core/describe';
 import { PER_PLUG } from '../core/design';
@@ -24,7 +24,7 @@ export function sizing(v: View): T {
   const { sized, cat } = sizes(v), rows = [...sized], opto = rows.filter(([x]) => voltsOf(v, x) === '24 V').reduce((n, [, x]) => n + x.design.expanders.length * 2 * PER_PLUG, 0);
   const base = (id: string) => cat.bases.find(b => b.id === id)!;
   return html`<div class="bslot fw" id="sizing"><h3>How the boards need to look <span class="muted">${rows.length} board${s(rows.length)} for this cockpit</span></h3>
-    <p class="fine">Worked out from the controls: the smallest controller that has enough pins, and as many I/O expanders as its switches need, with at least 6 inputs to spare.</p>
+    <p class="fine">Worked out from the controls: the smallest controller that has enough pins, and as many I/O expanders as its switches need, with at least 6 inputs to spare. One board per module is only the start: move a panel to a new slot (above, "Move a panel to another board") and it gets a board of its own here.</p>
     <div class="scroll"><table class="size stack"><thead><tr><th>Module</th><th>What it carries</th><th>Controller</th><th>Expanders</th><th>Switches on</th><th>Free inputs</th></tr></thead><tbody>${rows.map(([id, x]) => {
       const slot = cat.aircraft.slot.get(id)!, n = x.design.expanders.length;
       return html`<tr><td data-l="Module"><span class="bd" style="background:${slot.color};color:${slot.ink}">${slot.name}</span></td><td data-l="Carries">${contactText(x.counts)}${x.missing.length ? html`<span class="v bad">${countControls(x.missing)} without a pin</span>` : nothing}</td>

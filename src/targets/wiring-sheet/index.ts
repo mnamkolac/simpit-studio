@@ -1,7 +1,7 @@
 // Wiring sheets: what goes on every pin of every connector, board by board, with the settings the board itself needs.
 import type { Row } from '../../generated/board-pack';
 import { chipNets, partsOf, strapping } from '../../core/design';
-import { pairPart, resultOf, valueOf } from '../../core/describe';
+import { ordinal, pairPart, resultOf, valueOf } from '../../core/describe';
 import { type BoardJob, type ProjectJob, chipAddress } from '../../core/jobs';
 import type { Need, Pin } from '../../core/model';
 import { type Placed, type PlacedBoard, keysOn } from '../../core/place';
@@ -43,7 +43,7 @@ function board(j: BoardJob, project: ProjectJob, b: PlacedBoard): string {
   const chips = (pack.chips ?? []).map(c => { const a = chipAddress(project.cat, project.project, b, c.id); return [c.id, a ?? 'not known yet', ...(a ? strapping(a).map(x => (x ? '5 V' : 'GND')) : ['', '', ''])]; });
   const base = design ? project.cat.bases.find(x => x.id === design.base)! : null;
   return [
-    heading(j, b.id, `${pack.label}${b.nth ? ', second board' : ''}`), settings(j, project, b),
+    heading(j, b.id, `${pack.label}${b.nth ? `, ${ordinal(b.nth)} board` : ''}`), settings(j, project, b),
     ...(d.kind === 'blocks' ? d.blocks.map(x => connector(project, b, x.title, x.rows)) : [connector(project, b, `${d.name}, left side`, d.left), connector(project, b, `${d.name}, right side`, d.right)]),
     ...(chips.length ? [`<h3>Expander addresses</h3>${rows(['Chip', 'Address', 'A0', 'A1', 'A2'], chips)}`] : []),
     ...(design && base ? [`<h3>Parts for this board</h3><p class="sub">A start for the schematic, not a finished one.</p>${rows(['Count', 'Part', 'For'], partsOf(design, base).map(p => [p.count, p.part, p.note]))}`,

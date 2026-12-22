@@ -15,6 +15,7 @@ function section(j: BoardJob, project: ProjectJob): string {
   for (const h of j.asHid) {
     const c = h.need.contact, name = `${h.need.label}: ${h.need.text}`;
     if (h.axis) body.push({ at: AXIS_ORDER.indexOf(h.axis) - 100, row: [axis(h.axis), pinOf(h), name, bind(h), h.cal.reverse && !own ? 'tick Invert' : ''] });
+    else if (!h.buttons.length) body.push({ at: -50, row: ['no axis left', pinOf(h), name, bind(h), 'move it to another board'] });
     else if (h.need.type === 'enc') {
       const [less, more] = h.cal.reverse && !own ? [h.buttons[1]!, h.buttons[0]!] : [h.buttons[0]!, h.buttons[1]!];
       body.push({ at: less, row: [button(less), pinOf(h), `${h.need.label}: one step down`, c.binding ?? 'nothing to bind in this module', ''] }, { at: more, row: [button(more), pinOf(h), `${h.need.label}: one step up`, c.bindingMore ?? 'nothing to bind in this module', ''] });

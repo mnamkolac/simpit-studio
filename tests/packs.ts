@@ -3,9 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import type { AircraftPack } from '../src/generated/aircraft-pack';
 import type { BoardDesign } from '../src/generated/board-design';
 import type { BoardPack } from '../src/generated/board-pack';
-import { buildCatalog, canBeSecond } from '../src/core/model';
+import { buildCatalog, canJoin, moreBoards } from '../src/core/model';
 import { choicesFor, place } from '../src/core/place';
-import { type Project, emptyProject, presetProject, setFirstBoard, setOverride, setSecondBoard } from '../src/core/project';
+import { type Project, addBoard, boardIds, emptyProject, presetProject, setFirstBoard, setOverride } from '../src/core/project';
 
 export const ROOT = process.cwd().replace(/\\/g, '/') + '/';
 export const text = (path: string): string => readFileSync(ROOT + path, 'utf8');
@@ -28,15 +28,16 @@ export function random(seed: number): { int(n: number): number; pick<T>(a: reado
   return { int, pick: x => x[int(x.length)]! };
 }
 
-/** A setup somebody might make: any boards, some pins set by hand. */
-export function randomProject(seed: number, cat = catalog()): Project {
+/** A setup somebody might make: any boards, some pins set by hand. `more`: also third boards and up. */
+export function randomProject(seed: number, cat = catalog(), more = false): Project {
   const r = random(seed);
   let p = emptyProject(cat);
   for (const s of cat.aircraft.slots) {
-    const main = r.pick(['', ...cat.boards.filter(b => b.pack.role === 'main').map(b => b.id), presetProject(cat).boards[s.id]![0]!.board]);
+    const main = r.pick(['', ...cat.boards.filter(b => b.pack.role === 'main').map(b => b.id), presetProject(cat).boards[s.id]?.[0]?.board ?? '']);
     p = setFirstBoard(cat, p, s.id, main);
-    const seconds = main ? cat.boards.filter(b => canBeSecond(cat, main, b.id)) : [];
-    if (seconds.length && r.int(3) === 0) p = setSecondBoard(p, s.id, r.pick(seconds).id);
+    const seconds = main ? cat.boards.filter(b => canJoin(cat, [main, b.id])) : [];
+    if (seconds.length && r.int(3) === 0) p = addBoard(cat, p, s.id, r.pick(seconds).id);
+    while (more && main && r.int(3) === 0) p = addBoard(cat, p, s.id, r.pick(moreBoards(cat, boardIds(p, s.id))).id);
   }
   for (let i = r.int(12); i > 0; i--) {
     const n = r.pick(cat.aircraft.needs), boards = place(cat, p).boards.filter(b => b.slot === n.slot);

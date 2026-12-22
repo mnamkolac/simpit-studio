@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/profile.schema.json",
+  "format": "simpit-profile",
+  "version": 1,
+  "id": "f4u-1d-dcs",
+  "order": 400,
+  "cockpit": "f4u-1d",
+  "name": "F4U-1D Corsair",
+  "sim": "dcs",
+  "simName": "DCS",
+  "match": [
+    "F4U-1D",
+    "F4U-1D_CW"
+  ],
+  "same": true,
+  "about": "The cockpit's own aircraft: every switch goes to DCS under its own name.",
+  "map": [
+
+  ],
+  "out": [
+
+  ]
+}

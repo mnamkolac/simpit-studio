@@ -2,7 +2,8 @@
 // Meant to differ: the license line above the footer, the plug-pin sentence above the pin tables (now each board's own note), one rules bullet per board and only for boards in use,
 // "Clear all boards" (was a separate blank page), Undo, and the file name and version of a saved setup. Also the pin order of
 // the 5 V plugs J21-J27 on the 28-switch board: its schematic says signal, 5 V, GND (docs/facts.md).
-// "Move a panel to another board" above the board slots is new.
+// "Move a panel to another board" above the board slots is new, and so are third and further boards (class "extra").
+// Without the steps (no `guide` in the library) a switch may be spread over two boards, as in the original; the app itself keeps it on one.
 // Board menus have headings now, and the boards added later are left out here: the original page doesn't know them.
 import { JSDOM } from 'jsdom';
 import { expect } from 'vitest';
@@ -19,7 +20,7 @@ export const app: App = startApp(root, cat, null);
 const oldApp = () => (old.window as any).P51app;
 
 // ------------------------------------------------------------------ comparing
-const SKIP = new Set(['data-v', 'data-i', 'selected', 'data-box']);
+const SKIP = new Set(['data-v', 'data-i', 'data-nth', 'selected', 'data-box']);
 const PLUG = /5 V, signal, GND|signal, 5 V, GND|Pin 1 signal, 2 \+5 V, 3 GND/g;
 const num = (s: string) => s.replace(/-?\d*\.?\d+/g, x => String(+(+x).toFixed(3)));
 /** One line per element and text, without template markers, attribute order or number formatting. */
@@ -35,6 +36,7 @@ function lines(e: Element, out: string[] = [], depth = 0): string[] {
   const flush = () => { const x = t.replace(/\s+/g, ' ').replace(PLUG, '(5 V plug)').trim(); if (x) out.push(`${pad} "${x}"`); t = ''; };
   for (const c of e.childNodes) {
     if (c.nodeType === 3) t += c.nodeValue;
+    else if (c.nodeType === 1 && (c as Element).classList.contains('extra')) continue;
     else if (c.nodeType === 1) { flush(); if ((c as Element).tagName === 'OPTGROUP' && e.matches('.kind, .kind2')) for (const o of (c as Element).children) lines(o, out, depth + 1); else lines(c as Element, out, depth + 1); }
   }
   flush();

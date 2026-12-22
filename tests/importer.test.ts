@@ -18,7 +18,7 @@ import { startApp } from '../src/ui/app';
 import { catalog, json, p51 } from './packs';
 
 const DAY = '2026-12-22', cat = catalog();
-const spitfire: AircraftPack = json('packs/aircraft/spitfirelfmkix.json');
+const spitfire: AircraftPack = json('tests/fixtures/spitfire-list.json'); // straight from the importer, without drawings
 const out = (max: number, address = 1024) => ({ type: 'integer', max_value: max, address, mask: max > 1 ? 65535 : 1, shift_by: 0 });
 const item = (identifier: string, control_type: string, inputs: object[], outputs: object[], more = {}) => ({ [identifier]: { identifier, category: 'Panel', control_type, description: identifier.toLowerCase().replace(/_/g, ' '), inputs, outputs, ...more } });
 const step = { interface: 'fixed_step' }, set = (max_value: number) => ({ interface: 'set_state', max_value }), toggle = { interface: 'action', argument: 'TOGGLE' };

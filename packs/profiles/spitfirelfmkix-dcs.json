@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/profile.schema.json",
+  "format": "simpit-profile",
+  "version": 1,
+  "id": "spitfirelfmkix-dcs",
+  "order": 200,
+  "cockpit": "spitfirelfmkix",
+  "name": "Spitfire LF Mk IX",
+  "sim": "dcs",
+  "simName": "DCS",
+  "match": [
+    "SpitfireLFMkIX",
+    "SpitfireLFMkIXCW"
+  ],
+  "same": true,
+  "about": "The cockpit's own aircraft: every switch goes to DCS under its own name.",
+  "map": [
+
+  ],
+  "out": [
+
+  ]
+}

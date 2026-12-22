@@ -3,7 +3,7 @@
   "format": "simpit-profile",
   "version": 1,
   "id": "jet-fa-18c",
-  "order": 300,
+  "order": 600,
   "cockpit": "jet",
   "name": "F/A-18C Hornet",
   "sim": "dcs",

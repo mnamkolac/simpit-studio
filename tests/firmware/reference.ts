@@ -2,15 +2,17 @@
 // PLACEHOLDERS, not facts: what is still unknown gets a stand-in here so that every switch is in the sketch and can be run.
 // They live in the tests only; the app keeps asking for the real numbers.
 import { buildJobs } from '../../src/core/jobs';
-import { type Catalog, withAircraft } from '../../src/core/model';
+import { type Catalog, buildCatalog, withAircraft } from '../../src/core/model';
 import { withProject } from '../../src/core/layout';
 import { place } from '../../src/core/place';
-import { type Project, emptyProject, presetProject, setBoardOption, setCalibration, setFirstBoard, setSecondBoard } from '../../src/core/project';
+import { type Project, addBoard, emptyProject, presetProject, setBoardOption, setCalibration, setFirstBoard } from '../../src/core/project';
+import { sizeAll } from '../../src/core/size';
+import { suggestAll } from '../../src/core/suggest';
 import { target as dcsBios } from '../../src/targets/dcs-bios';
 import { target as hidJoystick } from '../../src/targets/hid-joystick';
 import { target as simpitLink } from '../../src/targets/simpit-link';
 import { build } from '../../src/targets/types';
-import { catalog, json } from '../packs';
+import { boardPacks, catalog, designs, json } from '../packs';
 
 const PLACEHOLDER_VALUES: Record<string, number> = { 'gear#0': 1, 'mask#0': 1, 'diluter#0': 1 };
 export const complete = (p: Project): Project => Object.entries(PLACEHOLDER_VALUES).reduce((q, [k, value]) => setCalibration(q, k, { value }), p);
@@ -27,7 +29,7 @@ export function single(board: string, slot: string, change: (p: Project) => Proj
 
 /** An aircraft straight from the importer: one board on the bus, one on USB */
 export function imported() {
-  const cat = withAircraft(catalog(), json('packs/aircraft/spitfirelfmkix.json'));
+  const cat = withAircraft(catalog(), json('tests/fixtures/spitfire-list.json'));
   let p = emptyProject(cat);
   cat.aircraft.slots.forEach((s, i) => { p = setFirstBoard(cat, p, s.id, i % 2 ? 'usb-panel-28' : 'panel-56'); });
   return buildAll(cat, p);
@@ -39,7 +41,7 @@ export const asShipped = () => { const cat = catalog(); return buildAll(cat, pre
 export function variants() {
   const cat = catalog();
   let p = complete(presetProject(cat));
-  p = setBoardOption(setSecondBoard(p, 'P', 'simpanel28-ribbon'), 'P', 1, { chipAddresses: { U2: '0x22', U3: '0x23' } });
+  p = setBoardOption(addBoard(cat, p, 'P', 'simpanel28-ribbon'), 'P', 1, { chipAddresses: { U2: '0x22', U3: '0x23' } });
   // spread a selector over the main board and the ribbon board, which share one controller
   p = { ...p, overrides: { 'flaps#4': 'P2:A2', 'salvoL#0': 'P2:D8' }, boards: { ...p.boards, Q: [{ board: 'simpanel28' }] } };
   p = setBoardOption(p, 'Q', 0, { link: 'usb' });
@@ -53,4 +55,11 @@ export function universal(boards: Record<string, { board: string; link?: 'usb' |
   for (const [slot, { board, link }] of Object.entries(boards)) { p = setFirstBoard(cat, p, slot, board); if (link) p = setBoardOption(p, slot, 0, { link }); }
   p = change(p);
   return buildAll(withProject(cat, p), p, simpitLink);
+}
+
+/** One of the drawn aircraft: on the boards the app suggests to newcomers, or on made-to-fit boards on one bus */
+export function warbird(id: string, how: 'shop' | 'bus' = 'bus', target = dcsBios) {
+  const cat = buildCatalog(json(`packs/aircraft/${id}.json`), boardPacks, designs), empty = emptyProject(cat, null);
+  const p = how === 'shop' ? suggestAll(cat, empty) : sizeAll(cat, empty, () => ({ volts: '5 V', bus: true, spare: 4 })).project;
+  return buildAll(withProject(cat, p), p, target);
 }

@@ -4,9 +4,9 @@ import { type TemplateResult, html, nothing } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import type { AircraftPack, Control, Slot } from '../generated/aircraft-pack';
 import {
-  type Job, countControls, hintOf, linkOf, needsOf, noteOf, pairPart, pinShort, resultOf, s, slotOfControl, statsOf, unplaced, valueOf, whyNot,
+  type Job, countControls, hintOf, linkOf, needsOf, noteOf, ordinal, ordinalShort, pairPart, pinShort, resultOf, s, slotOfControl, statsOf, unplaced, valueOf, whyNot,
 } from '../core/describe';
-import { type Board, type Catalog, type Need, mainBoards, presetOf, secondBoards } from '../core/model';
+import { type Board, type Catalog, type Need, mainBoards, moreBoards, presetOf } from '../core/model';
 import { type PlacedBoard, boardsIn, choicesFor, isPlaced, keysOn } from '../core/place';
 import { asPreset, boardIds } from '../core/project';
 import { aircraftBar, moves, panelList } from './aircraft';
@@ -50,11 +50,15 @@ export const grouped = (list: Board[], name: (b: Board) => string) => [...new Se
   html`<optgroup label=${m}>${list.filter(b => (b.pack.menu ?? 'Other boards') === m).map(b => option(b.id, name(b)))}</optgroup>`);
 const firstMenu = (v: Job, slot: Slot) => html`<select class="kind" data-slot=${slot.id} data-v=${boardIds(v.project, slot.id)[0] ?? ''} aria-label="Board for ${slot.name}">
   ${option('', 'No board')}${grouped(mainBoards(v.cat), b => b.pack.label)}</select>`;
-export const secondMenu = (v: Job, slot: Slot, name: (b: Board) => string) => {
-  const [first, second] = boardIds(v.project, slot.id);
-  return html`<select class="kind2" data-slot=${slot.id} data-v=${second ?? ''} aria-label="Second board for ${slot.name}">
-    ${option('', 'none')}${grouped(secondBoards(v.cat, v.cat.board.get(first!)!), name)}</select>`;
+/** Every board after the first has a menu of its own, and there is always one more to add another */
+export const nextMenu = (v: Job, slot: Slot, nth: number, name: (b: Board) => string, easy: Board[] = []) => {
+  const ids = boardIds(v.project, slot.id), list = moreBoards(v.cat, ids.slice(0, nth));
+  return html`<select class="kind2" data-slot=${slot.id} data-nth=${nth > 1 || easy.length ? nth : nothing} data-v=${ids[nth] ?? ''} aria-label="${ordinal(nth)[0]!.toUpperCase() + ordinal(nth).slice(1)} board for ${slot.name}">
+    ${option('', 'none')}${easy.length ? html`<optgroup label="Easy to get">${easy.map(b => option(b.id, name(b)))}</optgroup>` : nothing}${grouped(list.filter(b => !easy.includes(b)), name)}</select>`;
 };
+/** Menus from the second board on. `extra`: what the first map didn't have */
+const nextMenus = (v: Job, slot: Slot, label: (nth: number) => string, name: (b: Board) => string) =>
+  boardIds(v.project, slot.id).map((_, i) => html`<label class=${i ? 'extra' : nothing}>${label(i + 1)} ${nextMenu(v, slot, i + 1, name)}</label>`);
 
 // ------------------------------------------------------------------ cards
 function bars(v: Job, b: PlacedBoard): T {
@@ -68,15 +72,15 @@ function bars(v: Job, b: PlacedBoard): T {
 const given = (v: Job, slot: Slot) => [...new Set(v.cat.aircraft.needs.filter(n => n.contact.slot === slot.id).map(n => v.cat.aircraft.slot.get(n.slot)!.name))].join(' and ');
 function card(v: Job, slot: Slot): T {
   const empty = !v.cat.aircraft.needsOf.get(slot.id)!.length && !boardIds(v.project, slot.id).length && !!given(v, slot);
-  const [first, second] = boardsIn(v.placed, slot.id), missing = countControls(unplaced(v, slot.id));
+  const [first, ...others] = boardsIn(v.placed, slot.id), missing = countControls(unplaced(v, slot.id));
   const link = !first ? 'No board chosen yet' : first.board.id === presetOf(v.cat, v.project.preset)?.boards[slot.id] ? slot.link : first.board.pack.link;
   return html`<article class="card"><header>${badge(slot, `${slot.id} · ${slot.name}`)}${firstMenu(v, slot)}</header>
     ${empty ? html`<p class="muted">Needs no board: its controls are on ${given(v, slot)}.</p>` : html`<p>${slot.where}<br><span class="muted">${link}</span></p>
     ${first ? bars(v, first) : html`<p class="muted">${countControls(v.cat.aircraft.needsOf.get(slot.id)!)} controls wait for a board.</p>`}
-    ${second ? html`<div class="sub">+ ${second.id} · ${second.board.pack.short}</div>${bars(v, second)}` : nothing}
-    ${first && (missing || second) && !asPreset(v.cat, v.project, slot.id) ? html`<div class="more">
+    ${others.map(b => html`<div class="sub">+ ${b.id} · ${b.board.pack.short}</div>${bars(v, b)}`)}
+    ${first && (missing || others.length) && !asPreset(v.cat, v.project, slot.id) ? html`<div class="more">
       ${missing ? html`<a class="warn" href="#boards-${slot.id.toLowerCase()}">${missing} control${s(missing)} without a pin</a>` : nothing}
-      <label>2nd board ${secondMenu(v, slot, b => b.pack.short)}</label></div>` : nothing}`}
+      ${nextMenus(v, slot, i => `${ordinalShort(i)} board`, b => b.pack.short)}</div>` : nothing}`}
   </article>`;
 }
 function intro(v: Job): T {
@@ -115,7 +119,7 @@ function boardSlot(v: Job, slot: Slot): T {
   const bs = boardsIn(v.placed, slot.id), preset = presetName(v), same = asPreset(v.cat, v.project, slot.id);
   return html`<article class="bslot" id="boards-${slot.id.toLowerCase()}"><h3>${badge(slot, `${slot.id} · ${slot.name}`)} <span class="muted">${slot.where}</span></h3>
     <div class="ctrls"><label>Board ${firstMenu(v, slot)}</label>
-      ${bs.length ? html`<label>Second board ${secondMenu(v, slot, b => b.pack.label)}</label>` : nothing}
+      ${nextMenus(v, slot, i => `${ordinal(i)[0]!.toUpperCase()}${ordinal(i).slice(1)} board`, b => b.pack.label)}
       ${same ? html`<span class="muted">as in ${preset}</span>` : html`<button class="lnk" data-reset=${slot.id}>Reset ${slot.name}${preset ? ` to ${preset}` : ''}</button>`}${ownVersion(v, slot, bs[0])}</div>
     ${bs.length ? html`<div class="bgrid"><div>
         ${bs.map(b => html`<figure class="bdiag"><div class="scroll">${unsafeHTML(boardSVG(v, b))}</div><figcaption>${b.board.pack.note}</figcaption></figure>`)}</div>
@@ -147,7 +151,7 @@ function pinRows(v: Job, b: PlacedBoard, link: string): T[] {
 }
 function pinTable(v: Job, b: PlacedBoard): T {
   const slot = v.cat.aircraft.slot.get(b.slot)!, link = b.board.hidOnly ? 'HID' : v.cat.aircraft.pack.sim.link;
-  return html`<section class="tbl" id="pins-${slot.name.toLowerCase()}${b.nth ? '-2' : ''}"><h3>${badge(slot, `${b.id} · ${slot.name}`)} ${b.board.pack.short}, ${b.board.pack.volts}</h3>
+  return html`<section class="tbl" id="pins-${slot.name.toLowerCase()}${b.nth ? `-${b.nth + 1}` : ''}"><h3>${badge(slot, `${b.id} · ${slot.name}`)} ${b.board.pack.short}, ${b.board.pack.volts}</h3>
     <div class="scroll"><table class="stack"><thead><tr>${[...HEAD, link].map(x => html`<th>${x}</th>`)}</tr></thead><tbody>${pinRows(v, b, link)}</tbody></table></div></section>`;
 }
 function notWired(v: Job): T {
@@ -216,7 +220,7 @@ ${flies(v)}
 ${v.fly ? html`<section class="sec" id="fly"><div class="wrap" id="flyhost"></div></section>` : nothing}
 <aside id="insp" class=${v.open ? 'on' : ''} aria-live="polite"><button id="x" aria-label="Close">×</button><div id="ib">${inspector(v)}</div></aside>
 <section class="sec" id="boards"><div class="wrap"><h2>Boards</h2>
-  <p>Pick the board for each slot. Its controls are then placed again by type, under the rules below${keeps}. If a board runs out, add a second one to the slot. Tap a control to move any single pin. Your choices stay in this browser; Save setup writes them to a JSON file, and Load setup reads one back.</p>
+  <p>Pick the board for each slot. Its controls are then placed again by type, under the rules below${keeps}. If a board runs out, add as many more to the slot as you like. Tap a control to move any single pin. Your choices stay in this browser; Save setup writes them to a JSON file, and Load setup reads one back.</p>
   <p class="cfgbar"><button class="copy" id="savecfg">Save setup</button> <button class="copy" id="loadcfg">Load setup</button><input type="file" id="cfgfile" accept=".json,application/json" hidden>
     ${preset ? html`<button class="lnk" id="resetall">Reset all to ${preset}</button>` : nothing} <button class="lnk" id="clearall">Clear all boards</button>
     <span id="ovcount" class="muted">${overrides ? `${overrides} pin override${s(overrides)} set.` : ''}</span>

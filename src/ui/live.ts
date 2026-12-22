@@ -29,6 +29,8 @@ export interface Live {
   refresh(): void; stop(why?: string): void; service(): Service | null;
 }
 const SPRING = /\(spring\)|^pressed/; // how the packs call contacts that open again by themselves
+/** Always in one of its positions. With a single contact it is a button instead. */
+const stays = (x: LinkSelector): boolean => !!x.hold && x.contacts.length > 1;
 
 const STATE = { ok: 'connected', waiting: 'not found yet', lost: 'gone', old: 'has other firmware: upload it again' };
 
@@ -69,7 +71,7 @@ export function createLive(deps: Deps): Live {
     picked = ''; lastAt.clear(); since.clear();
     start(quick || 'none');
     // A switch that always stands somewhere needs a place to start from
-    for (const x of map?.selectors ?? []) if (x.hold) screen?.move(x, x.contacts.reduce((a, b) => ((b.value ?? 0) < (a.value ?? 0) ? b : a)).key);
+    for (const x of map?.selectors ?? []) if (stays(x)) screen?.move(x, x.contacts.reduce((a, b) => ((b.value ?? 0) < (a.value ?? 0) ? b : a)).key);
   }
   /** The project changed: other boards mean other numbers */
   function refresh(): void {
@@ -100,8 +102,8 @@ export function createLive(deps: Deps): Live {
   /** Every position, its rest included, in the order of the switch as far as its numbers tell */
   function positions(v: View, s: Service, x: LinkSelector): Position[] {
     const keys = x.contacts.map(c => s.boards.contacts.get(c.key)), known = keys.every(k => k !== undefined), closed = keys.indexOf(true);
-    const rest = v.cat.aircraft.pack.signals[x.signal]?.read?.positions?.[x.rest ?? -1] ?? (x.contacts.length > 1 ? 'between' : 'off');
-    const all: Position[] = [...(x.hold ? [] : [{ text: rest, key: '', value: x.rest ?? null, on: known && closed < 0 }]), ...x.contacts.map((c, i) => ({ text: c.text, key: c.key, value: c.value ?? null, on: closed === i }))];
+    const rest = v.cat.aircraft.pack.signals[x.signal]?.read?.positions?.[x.rest ?? -1] ?? (x.contacts.length > 1 ? 'between' : x.hold ? 'released' : 'off');
+    const all: Position[] = [...(stays(x) ? [] : [{ text: rest, key: '', value: x.rest ?? null, on: known && closed < 0 }]), ...x.contacts.map((c, i) => ({ text: c.text, key: c.key, value: c.value ?? null, on: closed === i }))];
     if (all.every(p => p.value !== null)) all.sort((a, b) => a.value! - b.value!);
     return all;
   }
@@ -111,7 +113,9 @@ export function createLive(deps: Deps): Live {
 
   function partsOf(v: View, m: LinkMap, c: Control) {
     const keys = new Set(needsOf(v, c).map(n => n.key)), has = <X>(l: X[], f: (x: X) => string[]) => l.filter(x => f(x).some(k => keys.has(k)));
-    const sel = has(m.selectors, x => x.contacts.map(y => y.key)), dials = has(m.dials, x => [x.key]), turns = has(m.turns, x => [x.key]), outs = has(m.outs, x => [x.key]);
+    const same = (a: LinkSelector, b: LinkSelector) => a.contacts.length === b.contacts.length && a.contacts.every((y, i) => y.key === b.contacts[i]!.key);
+    // One button for many switches of the sim is still one button
+    const sel = has(m.selectors, x => x.contacts.map(y => y.key)).filter((x, i, l) => l.findIndex(y => same(x, y)) === i), dials = has(m.dials, x => [x.key]), turns = has(m.turns, x => [x.key]), outs = has(m.outs, x => [x.key]);
     return { sel, dials, turns, outs, none: !sel.length && !dials.length && !turns.length && !outs.length };
   }
   function row(v: View, s: Service, m: LinkMap, c: Control, unsure: Set<string>): T {
@@ -151,11 +155,11 @@ export function createLive(deps: Deps): Live {
     lastAt.set(x.signal, key);
     touched(x, x.contacts.map(y => y.key));
     mine.move(x, key || null);
-    if (c && !x.hold && SPRING.test(c.text)) setTimeout(() => { if (screen === mine) mine.move(x, null); }, 700);
+    if (c && !stays(x) && SPRING.test(c.text)) setTimeout(() => { if (screen === mine) mine.move(x, null); }, 700);
   }
   /** From now on the list shows this one. What the levers send by themselves at the start would only confuse. */
   function touched(x: { signal: string; alternate?: string }, keys: string[] = []): void {
-    for (const name of [x.signal, x.alternate, ...(map?.nones.filter(n => n.contacts.some(k => keys.includes(k))).map(n => n.signal) ?? [])]) if (name && !since.has(name)) since.set(name, performance.now());
+    for (const name of [x.signal, x.alternate, ...(map?.nones.filter(n => n.contacts.some(k => keys.includes(k))).map(n => n.signal) ?? []), ...(map?.selectors.filter(y => y.contacts.some(k => keys.includes(k.key))).map(y => y.signal) ?? [])]) if (name && !since.has(name)) since.set(name, performance.now());
   }
   function press(id: string): void {
     const v = deps.view(), c = v.cat.aircraft.control.get(id);
@@ -189,7 +193,8 @@ export function createLive(deps: Deps): Live {
     const inputs = moves ? [...moves.sel.flatMap(x => [x.signal, x.alternate]), ...moves.dials.map(x => x.signal), ...moves.turns.map(x => x.signal)] : [], 
       // With `same`, the sim knows the switches by these very names, so nothing needs to be in the list
       unused = !!s.profile && !s.profile.same && inputs.length > 0 && !s.profile.map.some(w => inputs.includes(w.from)), open = moves?.sel.flatMap(x => x.contacts).find(x => x.value === null);
-    const why = unused ? `${s.profile!.name}: has nothing like this, so nothing is sent.` : open ? `Nothing is sent yet: the number for "${open.text}" still has to be read in the sim.` : '';
+    const used = (x: LinkSelector) => s.profile!.map.some(w => w.from === x.signal || w.from === x.alternate), idle = s.profile && !s.profile.same && !unused ? moves?.sel.find(x => !used(x)) : undefined;
+    const why = idle ? `${s.profile!.name}: has nothing like "${idle.contacts.map(x => x.text).join(' / ')}", so that part sends nothing.` : unused ? `${s.profile!.name}: has nothing like this, so nothing is sent.` : open ? `Nothing is sent yet: the number for "${open.text}" still has to be read in the sim.` : '';
     return html`${v.profiles.length > 1 ? html`<label class="asif">As if you fly <select data-live="quick">${v.profiles.map(p => html`<option value=${p.id} ?selected=${p.id === quick}>${p.name} · ${p.simName ?? p.sim}</option>`)}</select></label>` : nothing}
       ${drawn ? html`<div class="lpanels one"><section><h4>${c ? v.cat.aircraft.panel.get(c.panel)?.name : 'Click a switch in the drawing'}</h4>
         ${c ? only === nothing ? html`<p class="muted"><b>${c.label}</b> ${needsOf(v, c).length ? 'reaches the sim as a joystick button or axis, so there is nothing to see here.' : `isn't wired to a board. ${noteOf(v, c)}`}</p>` : html`<ul>${only}</ul>${why ? html`<p class="muted">${why}</p>` : nothing}` : html`<p class="muted">Yellow means: not in its rest position.</p>`}</section></div>` : nothing}

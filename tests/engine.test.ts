@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { AircraftPack } from '../src/generated/aircraft-pack';
 import { type Job, toCSV, whyNot } from '../src/core/describe';
-import { buildCatalog, canBeSecond } from '../src/core/model';
+import { buildCatalog, canJoin } from '../src/core/model';
 import { choicesFor, isPlaced, place } from '../src/core/place';
-import { type Project, asPreset, emptyProject, loadProject, presetProject, resetSlot, saveProject, setFirstBoard, setOverride, setSecondBoard } from '../src/core/project';
+import { type Project, addBoard, asPreset, boardIds, emptyProject, loadProject, presetProject, resetSlot, saveProject, setBoard, setBoardOption, setFirstBoard, setOverride } from '../src/core/project';
+import { buildJobs } from '../src/core/jobs';
+import { addBoards } from '../src/core/suggest';
 import { boardPacks, catalog, json, p51, randomProject, text } from './packs';
 
 const cat = catalog();
@@ -73,27 +75,65 @@ describe('other boards', () => {
 
 describe('second board', () => {
   it('takes only what the first board has no room for', () => {
-    const p = setSecondBoard(first('P', 'pro-micro'), 'P', 'simpanel56'), { result, board } = place(cat, p);
+    const p = addBoard(cat, first('P', 'pro-micro'), 'P', 'simpanel56'), { result, board } = place(cat, p);
     expect(board.get('P')!.used.size).toBe(16);
     expect(cat.aircraft.needsOf.get('P')!.every(n => isPlaced(result.get(n.key)))).toBe(true);
   });
   it('a ribbon board joins only the boards it fits', () => {
-    expect(canBeSecond(cat, 'simpanel28', 'simpanel56-ribbon')).toBe(true);
-    expect(canBeSecond(cat, 'pro-micro', 'simpanel56-ribbon')).toBe(false);
-    const p = setSecondBoard(draft, 'P', 'simpanel56-ribbon');
+    expect(canJoin(cat, ['simpanel28', 'simpanel56-ribbon'])).toBe(true);
+    expect(canJoin(cat, ['pro-micro', 'simpanel56-ribbon'])).toBe(false);
+    const p = addBoard(cat, draft, 'P', 'simpanel56-ribbon');
     expect(setFirstBoard(cat, p, 'P', 'simpanel56').boards.P).toHaveLength(2);
     expect(setFirstBoard(cat, p, 'P', 'pro-micro').boards.P).toHaveLength(1);
   });
   it('keeps the first board\'s own settings when a second one is added', () => {
     const p = { ...draft, boards: { ...draft.boards, P: [{ board: 'simpanel28', rs485: 3 }] } } as Project;
-    expect(setSecondBoard(p, 'P', 'pro-micro').boards.P).toEqual([{ board: 'simpanel28', rs485: 3 }, { board: 'pro-micro' }]);
+    expect(addBoard(cat, p, 'P', 'pro-micro').boards.P).toEqual([{ board: 'simpanel28', rs485: 3 }, { board: 'pro-micro' }]);
+  });
+});
+
+describe('as many boards as the builder wants', () => {
+  const many = (n: number, id = 'pro-micro') => { let p = first('F', id); for (let i = 1; i < n; i++) p = addBoard(cat, p, 'F', id); return p; };
+  it('fills one after the other, and keeps every switch on one board', () => {
+    const p = many(6), pl = place(cat, p), mine = pl.boards.filter(b => b.slot === 'F');
+    expect(mine.map(b => b.id)).toEqual(['F', 'F2', 'F3', 'F4', 'F5', 'F6']);
+    expect(cat.aircraft.needsOf.get('F')!.filter(n => ['full', 'unsupported'].includes(pl.result.get(n.key)!.status))).toEqual([]);
+    const { jobs } = buildJobs(cat, p, pl);
+    expect(jobs.flatMap(j => j.tasks.filter(t => t.elsewhere.length && t.logic.mode !== 'output').map(t => t.label))).toEqual([]);
+    expect(new Set(jobs.map(j => j.address)).size).toBe(jobs.length);
+    expect(new Set(jobs.map(j => j.name)).size).toBe(jobs.length);
+  });
+  it('taking one out moves the others up, with their pins and settings', () => {
+    const wired = place(cat, many(3)), key = [...wired.result].find(([, r]) => r.board?.id === 'F3')![0], pin = wired.result.get(key)!.choice!.id;
+    const p = setBoardOption(setOverride(many(3), key, `F3:${pin}`), 'F', 2, { rs485: 77 }), q = setBoard(cat, p, 'F', 1, '');
+    expect(boardIds(q, 'F')).toHaveLength(2);
+    expect(q.overrides[key]).toBe(`F2:${pin}`);
+    expect(q.boards.F![1]).toMatchObject({ rs485: 77 });
+    expect(setBoard(cat, setOverride(many(2), key, `F2:${pin}`), 'F', 1, '').overrides).toEqual({});
+  });
+  it('an expansion stays with the board it is plugged onto', () => {
+    const p = addBoard(cat, addBoard(cat, addBoard(cat, first('P', 'simpanel28'), 'P', 'pro-micro'), 'P', 'simpanel56'), 'P', 'simpanel56-ribbon');
+    expect(buildJobs(cat, p, place(cat, p)).jobs.filter(j => j.slot.id === 'P').map(j => j.boards.map(b => b.id))).toEqual([['P'], ['P2'], ['P3', 'P4']]);
+    expect(boardIds(setBoard(cat, p, 'P', 2, ''), 'P')).toEqual(['simpanel28', 'pro-micro', 'simpanel56-ribbon']); // the other one takes it
+    expect(boardIds(setBoard(cat, setBoard(cat, p, 'P', 2, ''), 'P', 0, 'pro-micro'), 'P')).toEqual(['pro-micro', 'pro-micro']);
+    expect(canJoin(cat, ['simpanel56', 'simpanel56-ribbon', 'simpanel56-ribbon'])).toBe(false);
+  });
+  it('is saved and loaded', () => {
+    const p = many(5);
+    expect(loadProject(JSON.parse(saveProject(p, '2026-12-22')), cat)).toEqual({ project: { ...p, saved: '2026-12-22' }, warnings: [] });
+  });
+  it('adds boards of the same kind until everything fits, and stops where that does not help', () => {
+    const p = addBoards(cat, first('F', 'pro-micro'), 'F'), pl = place(cat, p);
+    expect(new Set(boardIds(p, 'F'))).toEqual(new Set(['pro-micro']));
+    expect(cat.aircraft.needsOf.get('F')!.filter(n => pl.result.get(n.key)!.status !== 'placed')).toEqual([]);
+    expect(addBoards(cat, p, 'F')).toBe(p);
   });
 });
 
 describe('rules that hold for any setup', () => {
   it('300 random setups', () => {
     for (let seed = 1; seed <= 300; seed++) {
-      const p = randomProject(seed), before = JSON.stringify(p), pl = place(cat, p);
+      const p = randomProject(seed, cat, seed % 2 === 0), before = JSON.stringify(p), pl = place(cat, p);
       expect(pl.stale, `seed ${seed}`).toEqual([]);
       expect(pl.result.size).toBe(cat.aircraft.needs.length);
       const seen = new Map<string, string[]>();

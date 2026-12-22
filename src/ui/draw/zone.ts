@@ -107,7 +107,7 @@ export function legendSVG(j: Job, z: Zone): string {
   const here = j.project.slotOf ? j.cat.aircraft.needs.filter(n => n.control && j.cat.aircraft.panel.get(n.control.panel)?.zone === z.id).map(n => n.slot) : [];
   const items = [...new Set([...(z.slots ?? []), ...here])].flatMap(id => {
     const slot = j.cat.aircraft.slot.get(id)!, bs = boardsIn(j.placed, id);
-    return bs.length ? bs.map(b => ({ slot, second: b.nth > 0, t: `${slot.name}${b.nth ? ' 2' : ''} · ${b.board.pack.short} ${b.board.pack.volts}` }))
+    return bs.length ? bs.map(b => ({ slot, second: b.nth > 0, t: `${slot.name}${b.nth ? ` ${b.nth + 1}` : ''} · ${b.board.pack.short} ${b.board.pack.volts}` }))
       : [{ slot, second: false, t: `${slot.name} · no board` }];
   });
   let right = z.w - 20, s = '';

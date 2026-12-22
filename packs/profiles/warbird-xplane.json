@@ -3,7 +3,7 @@
   "format": "simpit-profile",
   "version": 1,
   "id": "warbird-xplane",
-  "order": 301,
+  "order": 701,
   "cockpit": "warbird",
   "name": "Any propeller aircraft",
   "sim": "xplane",

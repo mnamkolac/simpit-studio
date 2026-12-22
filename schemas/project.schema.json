@@ -21,10 +21,9 @@
     "firmware": { "type": "string", "description": "Id of the target, where several can make firmware for the same boards. Left out = the first." },
     "boards": {
       "type": "object",
-      "description": "slot -> no board, one board, or a board and a second board",
+      "description": "slot -> its boards, as many as the builder wants. The first fills up first; an expansion board belongs to a main board before it",
       "additionalProperties": {
         "type": "array",
-        "maxItems": 2,
         "items": {
           "type": "object",
           "required": ["board"],
@@ -43,7 +42,7 @@
     "ownBoards": { "type": "array", "items": { "$ref": "simpit:own-board" }, "description": "Bought boards the app doesn't know, described by the builder" },
     "overrides": {
       "type": "object",
-      "description": "contact key -> \"P:A2\" (second board: \"P2:A2\") or \"none\". Unchanged from version 1.",
+      "description": "contact key -> \"P:A2\" (second board: \"P2:A2\", third: \"P3:A2\") or \"none\". Unchanged from version 1.",
       "propertyNames": { "pattern": "^[A-Za-z0-9_-]+#\\d+$" },
       "additionalProperties": { "type": "string", "pattern": "^(none|[A-Z][A-Z0-9]*:.+)$" }
     },

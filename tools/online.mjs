@@ -18,6 +18,15 @@ for (const f of await readdir(out)) if (f !== '.git') await rm(new URL(f, out), 
 const put = async (name, data) => { const to = new URL(name, out); await mkdir(dirname(fileURLToPath(to)), { recursive: true }); await writeFile(to, data); };
 for (const f of files) { const to = new URL(f, out); await mkdir(dirname(fileURLToPath(to)), { recursive: true }); await copyFile(new URL(f, root), to); }
 
+// The key lists come from the files of DCS: only the names our packs and descriptions use go out, which is all that npm run aircraft and the tests need.
+for (const f of files.filter(x => /^tools\/aircraft\/keys-.*\.json$/.test(x))) {
+  const { switches, names } = JSON.parse(await readFile(new URL(f, root), 'utf8')), used = new Set();
+  for (const p of files.filter(x => /^packs\/aircraft\/.*\.json$/.test(x))) { const pack = JSON.parse(await readFile(new URL(p, root), 'utf8')); if (f.endsWith(`-${pack.source?.module}.json`)) JSON.stringify(pack, (_, v) => { if (typeof v === 'string') used.add(v); return v; }); }
+  const words = (await Promise.all(files.filter(x => /^tools\/aircraft\/.*\.mjs$/.test(x)).map(x => readFile(new URL(x, root), 'utf8')))).join('\n');
+  for (const n of names) if (words.includes(n)) used.add(n);
+  const some = Object.entries(switches).map(([s, by]) => [s, Object.fromEntries(Object.entries(by).filter(([, n]) => used.has(n)))]).filter(([, by]) => Object.keys(by).length);
+  await put(f, JSON.stringify({ switches: Object.fromEntries(some), names: names.filter(n => used.has(n)) }, null, 1) + '\n');
+}
 // GitHub Pages shows the folder docs/
 await put('docs/index.html', await readFile(new URL('dist/index.html', root)));
 await put('docs/.nojekyll', '');
@@ -36,9 +45,9 @@ await put('THIRD-PARTY-LICENSES.txt', `Parts of SimPit I/O Studio made by others
 
 ${line}\nControl lists\n${line}
 
-The identifiers, numbers and descriptions of the P-51D and Spitfire controls in packs/ come from
-DCS-BIOS, https://github.com/DCS-Skunkworks/dcs-bios, GNU General Public License version 3
-(see LICENSE), changed into another format in December 2026.
+The identifiers, numbers and descriptions of the P-51D, Spitfire, P-47D and F4U-1D controls in
+packs/ and tests/fixtures/ come from DCS-BIOS, https://github.com/DCS-Skunkworks/dcs-bios,
+GNU General Public License version 3 (see LICENSE), changed into another format in December 2026.
 
 ${(await Promise.all(parts.map(async ([name, file]) => `${line}\n${name}\n${line}\n\n${await text(file)}`))).join('\n\n')}
 

@@ -87,17 +87,23 @@ inline bool missionStarted() {
 }
 
 /** Four switches per call, in table order. While the bus is busy it waits at its place, so a guard always goes
- *  out before the switch under it, and one restless switch can't keep the others waiting. */
+ *  out before the switch under it, and one restless switch can't keep the others waiting. Reading goes on meanwhile,
+ *  and what a switch said stays until it is sent: one short press can have twenty things to say. */
 template <size_t N> void pollSwitches(const Switch (&table)[N], const Contact *contacts, SwitchState (&state)[N], bool all) {
-  static uint8_t i;
+  static uint8_t i, look;
   if (all) { i = 0; for (SwitchState &st : state) st.sent = UNKNOWN; }
+  for (uint8_t n = N < 4 ? N : 4; n; n--) {
+    SwitchState &st = state[look];
+    if (st.held == UNKNOWN || st.held == st.sent) settle(fromFlash(table[look]), contacts, st);
+    if (++look >= N) look = 0;
+  }
   for (uint8_t n = N < 4 ? N : 4; n; n--) {
     const Switch s = fromFlash(table[i]);
     SwitchState &st = state[i];
-    settle(s, contacts, st);
+    if (isMute(s, st.held)) st.sent = NONE;
     if (st.held != UNKNOWN && st.held != st.sent) {
       const uint16_t value = valueOf(s, contacts, st.held);
-      const bool known = st.sent == UNKNOWN ? !SIMPIT_SYNC : value == valueOf(s, contacts, st.sent);
+      const bool known = st.sent == UNKNOWN ? !SIMPIT_SYNC : !isMute(s, st.sent) && value == valueOf(s, contacts, st.sent);
       if (!known && !send(s.name, value)) return;
       st.sent = st.held;
     }
@@ -109,7 +115,7 @@ template <size_t N> void pollSteppers(const Stepper (&table)[N], const Contact *
     const Stepper s = fromFlash(table[i]);
     StepperState &st = state[i];
     settle(s.sw, contacts, st.sw);
-    if (st.sw.held == UNKNOWN || !simRunning || !words[s.word].seen()) continue;
+    if (st.sw.held == UNKNOWN || isMute(s.sw, st.sw.held) || !simRunning || !words[s.word].seen()) continue;
     if (st.sw.sent != st.sw.held) { st.sw.sent = st.sw.held; st.tries = 0; }
     const uint16_t want = valueOf(s.sw, contacts, st.sw.held), have = (words[s.word].get() & s.mask) >> s.shift;
     if (have == want) { st.tries = 0; continue; }

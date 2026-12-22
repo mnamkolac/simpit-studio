@@ -16,8 +16,10 @@
     "build": "vite build",
     "pretest": "npm run gen",
     "test": "vitest run",
+    "aircraft": "node tools/build-aircraft.mjs",
     "cockpits": "node tools/build-cockpits.mjs",
     "app": "npm run build && cargo build --release --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol",
+    "test:dcs": "node tools/test-dcs.mjs",
     "test:all": "node tools/test-all.mjs",
     "setup:arduino": "node tools/setup-arduino.mjs",
     "check": "npm run gen && tsc --noEmit"

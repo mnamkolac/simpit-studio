@@ -17,10 +17,12 @@ import { target as link } from '../src/targets/simpit-link';
 import { build } from '../src/targets/types';
 import { target as wiring } from '../src/targets/wiring-sheet';
 import { type App, startApp } from '../src/ui/app';
+import { mainZone } from '../src/ui/guide';
 import { PaperPc } from './link/paper';
 import { catalog, files, json } from './packs';
 
-const packs: AircraftPack[] = files('packs/aircraft').map(json).sort((a, b) => (a.order ?? 99) - (b.order ?? 99)), profiles = files('packs/profiles').map(json);
+const plain: AircraftPack = { ...json('tests/fixtures/spitfire-list.json'), id: 'plain', order: 90 }; // without drawings
+const packs: AircraftPack[] = [...files('packs/aircraft').map(json), plain].sort((a, b) => (a.order ?? 99) - (b.order ?? 99)), profiles = files('packs/profiles').map(json);
 const targets = [dcsBios, link, joystick, wiring, bindings, parts];
 const map = (jobs: ProjectJob): LinkMap | null => { const f = build(link, jobs).shared.find(x => x.path.endsWith('simpit-link.json')); return f ? JSON.parse(f.text) : null; };
 let root = document.createElement('div') as HTMLElement, app: App, store: Storage, listeners: EventListener[] = [];
@@ -107,6 +109,35 @@ describe('the start page', () => {
     expect(app.view().project).toEqual(old);
     expect($('#continue')).toBeTruthy();
   });
+  it('keeps an aircraft imported before the app had it itself, next to the new one', () => {
+    const id = 'p-47d', old = { ...plain, id, name: 'My import' };
+    store.setItem('simpit-aircraft', JSON.stringify([id])); store.setItem(`simpit-aircraft:${id}`, JSON.stringify(old)); store.setItem('simpit-current', id);
+    const cat = withAircraft(catalog(), old), mine = suggestAll(cat, presetProject(cat));
+    store.setItem(`simpit-project:${id}`, JSON.stringify(mine));
+    for (let visit = 0; visit < 2; visit++) {
+      start();
+      expect(app.view().cat.aircraft.pack).toMatchObject({ id: `${id}-imported`, name: 'My import (imported)' });
+      expect(app.view().project).toEqual({ ...mine, aircraft: `${id}-imported` });
+      click('[data-stage=cockpit]');
+      expect(all('[data-cockpit]').map(b => b.dataset.cockpit).filter(x => x!.startsWith(id))).toEqual([id, `${id}-imported`]);
+    }
+    click(`[data-cockpit="${id}"]`);
+    expect(app.view().cat.aircraft.pack.zones?.length).toBeGreaterThan(0);
+    expect(app.view().placed.boards.length).toBeGreaterThan(2);
+  });
+  it('suggests boards for a setup whose parts of the cockpit are gone', () => {
+    const id = 'p-47d', cat = withAircraft(catalog(), packs.find(p => p.id === id)!), want = suggestAll(cat, presetProject(cat));
+    store.setItem('simpit-current', id); store.setItem('simpit-stage', 'boards'); store.setItem(`simpit-project:${id}`, JSON.stringify({ ...want, boards: { Y: [{ board: 'uno' }], Z: [{ board: 'nano' }] } }));
+    start(); click('#continue');
+    expect(app.view().project).toEqual(want);
+    expect(text('#cfgmsg')).toContain('Boards suggested for you');
+  });
+  it('opens an own cockpit where its switches are', () => {
+    start(); click('#startown');
+    const own = app.view().cat.aircraft.pack, zones = own.zones!, last = zones.at(-1)!, panel = own.panels.find(p => p.zone === last.id)!;
+    expect(mainZone(own)!.id).toBe('front');
+    expect(mainZone({ ...own, controls: [{ id: 'x', label: 'x', panel: panel.id }] as never })!.id).toBe(last.id);
+  });
   it('opens the cockpit maker for "Build your own"', () => {
     start(); click('#startown');
     expect(app.view().stage).toBe('cockpit');
@@ -150,7 +181,7 @@ describe('the steps', () => {
     expect($('[data-zonetab=left]').getAttribute('aria-pressed')).toBe('true');
   });
   it('show an aircraft without drawings as a list, all the way', async () => {
-    start(); click('[data-stage=cockpit]'); click('[data-cockpit=spitfirelfmkix]');
+    start(); click('[data-stage=cockpit]'); click('[data-cockpit=plain]');
     expect(all('.pick .nopic').length).toBe(1);
     expect(all('.plist tr').length).toBeGreaterThan(40);
     click('.next .copy'); click('.next .copy'); await run(1500);
@@ -176,6 +207,50 @@ describe('choosing boards', () => {
     expect(text('#cfgmsg')).toMatch(/^Suggested: /);
     pick(`select.kind[data-slot=${slot}]`, '');
     expect(card().textContent).toMatch(/No board yet/);
+  });
+  it('takes as many boards as somebody wants', () => {
+    const slot = app.view().cat.aircraft.slots[0]!.id, ids = () => app.view().project.boards[slot]!.map(b => b.board), menus = () => [...card().querySelectorAll<HTMLSelectElement>('select.kind2')];
+    pick(`select.kind[data-slot=${slot}]`, 'pro-micro');
+    click(`[data-fill=${slot}]`);
+    expect(ids().length).toBeGreaterThan(1);
+    expect(new Set(ids())).toEqual(new Set(['pro-micro']));
+    expect(card().querySelector('.fits')).toBeTruthy();
+    expect(text('#cfgmsg')).toMatch(/^Added \d × /);
+    const n = ids().length;
+    expect(menus().map(m => m.value)).toEqual([...Array(n - 1).fill('pro-micro'), '']);
+    menus().at(-1)!.value = 'uno'; menus().at(-1)!.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(ids()).toHaveLength(n + 1);
+    expect(card().textContent).toContain('nothing to do');
+    menus()[0]!.value = ''; menus()[0]!.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(ids()).toEqual([...Array(n - 1).fill('pro-micro'), 'uno']);
+  });
+  it('says when wires that belong together are on two boards', () => {
+    const slot = app.view().cat.aircraft.slots[0]!.id;
+    pick(`select.kind[data-slot=${slot}]`, 'pro-micro'); click(`[data-fill=${slot}]`);
+    expect(card().querySelector('.fits')).toBeTruthy();
+    const { cat, project, placed } = app.view(), many = cat.aircraft.needsOf.get(slot)!.map(n => cat.aircraft.together.get(n.key) ?? []).find(k => k.length > 1)!, [a, b] = many;
+    const spare = (board: string) => { const x = placed.boards.find(y => y.id === board)!; return x.board.pins.find(p => (p.caps as string[]).includes('sw') && !x.used.get(p.id)?.some(k => !many.includes(k)))!.id; };
+    app.set(setOverride(setOverride(project, a!, `${slot}:${spare(slot)}`), b!, `${slot}2:${spare(`${slot}2`)}`));
+    expect(card().querySelector('.fits')).toBeNull();
+    expect(card().textContent).toContain('belong together are on two boards');
+    click(`#card-${slot.toLowerCase()} [data-fill]`);
+    expect(text('#cfgmsg')).toContain('a pin set by hand keeps these wires apart');
+  });
+  it('gives a panel a board of its own, and takes it back', () => {
+    const was = app.view().project, before = all('.bcard').length, slot = app.view().cat.aircraft.slots[0]!.id, menu = `[data-ownboard=${slot}]`, panel = $<HTMLSelectElement>(menu).options[1]!;
+    const name = panel.textContent!;
+    pick(menu, panel.value);
+    expect(all('.bcard').length).toBe(before + 1);
+    expect(all('.bcard').at(-1)!.textContent).toContain(name);
+    expect(all('.bcard .fits').length).toBe(before + 1);
+    click('[data-back]');
+    expect(all('.bcard').length).toBe(before);
+    expect(app.view().project).toEqual(was);
+    // a panel of a module without a board of its own goes back to the board it shared
+    const shared = Object.values(app.view().cat.aircraft.pack.share!)[0]!, home = Object.keys(app.view().cat.aircraft.pack.share!)[0]!, m = `[data-ownboard=${shared}]`;
+    const theirs = app.view().cat.aircraft.controls.find(c => c.contacts?.[0]?.slot === home)!.panel;
+    pick(m, theirs); click('[data-back]');
+    expect(app.view().project).toEqual(was);
   });
   it('replaces everything on request, and Undo brings it back', () => {
     const slot = app.view().cat.aircraft.slots[0]!.id;
@@ -253,11 +328,26 @@ describe('trying it on screen', () => {
         if (s.length !== 1 || !app.view().cat.aircraft.panel.get(c.panel)?.zone) continue;
         click(`[data-zonetab="${zoneOf(c)}"]`);
         for (let i = 0; i < 2; i++) { click(`.plan .ctl[data-id="${c.id}"]`); await run(250); }
-        const said = [...root.querySelectorAll('#flyhost .sent li b')].some(b => b.textContent === s[0]!.label), why = /has nothing like this|Nothing is sent yet/.test(text('#flyhost .one'));
+        const said = [...root.querySelectorAll('#flyhost .sent li b')].some(b => b.textContent === s[0]!.label), why = /has nothing like|Nothing is sent yet/.test(text('#flyhost .one'));
         if (said === why) wrong.push(`${pack.id} ${mine.id} ${c.id}: sent ${said}, explained ${why}`);
       }
     }
     expect(wrong).toEqual([]);
+  });
+  it.each([['p-47d', 20, ['1', '0']], ['f4u-1d', 23, ['0']]] as const)('%s: one button resets all breakers, at every press', async (id, count, says) => {
+    click('[data-stage=cockpit]'); click(`[data-cockpit="${id}"]`); click('[data-stage=try]'); await run(3000);
+    const c = app.view().cat.aircraft.control.get('cbreset')!;
+    click(`[data-zonetab="${zoneOf(c)}"]`);
+    for (let press = 0; press < 3; press++) {
+      click('.plan .ctl[data-id="cbreset"]'); await run(300);
+      expect(text('#flyhost .one [aria-pressed=true]')).toBe('pressed');
+      await run(1500);
+      expect(all('#flyhost .one li')).toHaveLength(1); // one button, not one for each breaker
+      expect(text('#flyhost .one [aria-pressed=true]')).toMatch(/^(released|off|OUT|IN|in)$/i);
+      const sent = [...root.querySelectorAll('#flyhost .sent li')].map(x => x.textContent!);
+      expect(sent.every(x => x.startsWith('Reset all breakers') && says.some(v => x.endsWith(` ${v}`))), sent.join()).toBe(true);
+    }
+    expect(app.view().cat.aircraft.control.get('cbreset')!.signals).toHaveLength(count);
   });
   it('explains the numbers still missing', async () => {
     click('[data-stage=start]'); click('#example'); await run(1500);

@@ -3,7 +3,7 @@ import type { Project } from '../generated/project';
 import { validProject } from '../generated/validators';
 import { type BoardDesign } from './design';
 import { type OwnBoard, ownBoardPack } from './own-board';
-import { type Catalog, canBeSecond, isMain, isMoved, presetOf } from './model';
+import { type Catalog, canJoin, hostsOf, isMoved, presetOf } from './model';
 import { ownSlots, resetPanels, tidy, withProject } from './layout';
 
 export type { Project };
@@ -26,19 +26,37 @@ export function presetProject(cat: Catalog): Project {
 }
 
 // ------------------------------------------------------------------ edits
+const withEntries = (p: Project, slot: string, list: BoardEntry[]): Project => ({ ...p, boards: { ...p.boards, [slot]: list as Project['boards'][string] } });
 /** Keeps what is known about a board (bus address, jumpers) while that board stays in its place. */
 function withBoards(p: Project, slot: string, ids: string[]): Project {
   const old = boardEntries(p, slot);
-  const next = ids.map((id, i) => (old[i]?.board === id ? old[i] : { board: id }));
-  return { ...p, boards: { ...p.boards, [slot]: next as Project['boards'][string] } };
+  return withEntries(p, slot, ids.map((id, i) => (old[i]?.board === id ? old[i]! : { board: id })));
 }
-/** `id` '' = no board. The second board stays if it still fits. */
-export function setFirstBoard(cat: Catalog, p: Project, slot: string, id: string): Project {
-  const second = boardIds(p, slot)[1];
-  return withBoards(p, slot, !id ? [] : second && canBeSecond(cat, id, second) ? [id, second] : [id]);
+/** The name of a board in overrides and on tags: the slot, and a number from the second board on */
+export const boardName = (slot: string, nth: number): string => (nth ? `${slot}${nth + 1}` : slot);
+/** Takes one board out. Those behind it move up, with their settings and the pins set by hand. */
+export function dropBoard(p: Project, slot: string, nth: number): Project {
+  const list = boardEntries(p, slot), renamed = new Map(list.map((_, i) => [boardName(slot, i), i === nth ? null : boardName(slot, i > nth ? i - 1 : i)]));
+  const overrides = Object.fromEntries(Object.entries(p.overrides).flatMap(([k, o]) => {
+    const at = o.indexOf(':'), to = renamed.get(o.slice(0, at));
+    return at < 0 || to === undefined ? [[k, o]] : to === null ? [] : [[k, to + o.slice(at)]];
+  }));
+  return { ...withEntries(p, slot, list.filter((_, i) => i !== nth)), overrides };
 }
-export const setSecondBoard = (p: Project, slot: string, id: string): Project =>
-  withBoards(p, slot, id ? [boardIds(p, slot)[0]!, id] : [boardIds(p, slot)[0]!]);
+/** Boards that lost what they were plugged onto go as well. */
+function settle(cat: Catalog, p: Project, slot: string): Project {
+  const at = hostsOf(cat, boardIds(p, slot)).indexOf(-1);
+  return at < 0 ? p : settle(cat, dropBoard(p, slot, at), slot);
+}
+/** `id` '' = this board goes. `nth` one past the last adds a board. */
+export function setBoard(cat: Catalog, p: Project, slot: string, nth: number, id: string): Project {
+  const ids = boardIds(p, slot);
+  if (!id) return nth < ids.length ? settle(cat, dropBoard(p, slot, nth), slot) : p;
+  return settle(cat, withBoards(p, slot, [...ids.slice(0, nth), id, ...ids.slice(nth + 1)]), slot);
+}
+export const addBoard = (cat: Catalog, p: Project, slot: string, id: string): Project => setBoard(cat, p, slot, boardIds(p, slot).length, id);
+/** `id` '' = the slot has no board any more. The others stay if they still fit. */
+export const setFirstBoard = (cat: Catalog, p: Project, slot: string, id: string): Project => (id ? setBoard(cat, p, slot, 0, id) : withBoards(p, slot, []));
 /** `value` is "<board>:<pin>", "none", or null for automatic. */
 export function setOverride(p: Project, key: string, value: string | null): Project {
   const { [key]: _, ...rest } = p.overrides;
@@ -79,7 +97,7 @@ export function removeDesign(cat: Catalog, p: Project, id: string): Project {
 }
 function takeOut(cat: Catalog, p: Project, id: string): Project {
   let q = p;
-  for (const s of cat.aircraft.slots) { const ids = boardIds(p, s.id); if (ids[0] === id) q = withBoards(q, s.id, []); else if (ids[1] === id) q = withBoards(q, s.id, [ids[0]!]); }
+  for (const s of cat.aircraft.slots) for (let i = boardIds(q, s.id).length; i--;) if (boardIds(q, s.id)[i] === id) q = setBoard(cat, q, s.id, i, '');
   return q;
 }
 const prune = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
@@ -116,7 +134,7 @@ const MIGRATIONS: Record<number, (j: Json, cat: Catalog) => Json> = {
     ...emptyProject(cat),
     ...(typeof j.saved === 'string' ? { saved: j.saved } : {}),
     boards: Object.fromEntries(Object.entries(j.boards ?? j.b).filter(([, v]) => Array.isArray(v))
-      .map(([s, v]) => [s, (v as unknown[]).slice(0, 2).map(name => ({ board: cat.alias.get(String(name)) ?? String(name) }))])),
+      .map(([s, v]) => [s, (v as unknown[]).map(name => ({ board: cat.alias.get(String(name)) ?? String(name) }))])),
     overrides: Object.fromEntries(Object.entries(j.overrides ?? j.ov ?? {}).filter(([, v]) => typeof v === 'string')),
   }),
 };
@@ -154,11 +172,12 @@ export function loadProject(raw: unknown, packs: Catalog): Loaded {
   cat = withProject(cat, p);
   for (const s of cat.aircraft.slots) {
     const list = p.boards[s.id] as BoardEntry[] | undefined, ids = (list ?? []).map(e => e.board);
-    const first = cat.board.get(ids[0] ?? '');
-    const ok = list && (!ids.length || (first && isMain(first) && (ids.length === 1 || canBeSecond(cat, ids[0]!, ids[1]!))));
+    const ok = list && canJoin(cat, ids);
     if (list && !ok) warnings.push(`${s.name}: ${ids.join(' + ')} is not a board choice this app knows, so the slot was reset`);
     boards[s.id] = ok ? list : base.boards[s.id] ?? [];
   }
+  const gone = Object.entries(p.boards).filter(([s, list]) => list.length && !cat.aircraft.slot.has(s)).map(([s]) => s);
+  if (gone.length) warnings.push(`the boards of ${gone.join(', ')} left out: this cockpit has no such part any more`);
   const unknown = Object.keys(p.overrides).filter(k => !cat.aircraft.need.has(k));
   if (unknown.length) warnings.push(`${unknown.length} override${unknown.length === 1 ? '' : 's'} for unknown controls left out`);
   p = dropOverrides({ ...p, boards }, unknown);

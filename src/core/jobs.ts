@@ -2,9 +2,9 @@
 // The targets turn this into firmware. Nothing here knows a sim's protocol.
 import type { AircraftPack, Contact, Control, Slot } from '../generated/aircraft-pack';
 import { axesOf, buttonsOf, restButton } from './hid';
-import { type Catalog, type Need, type Pin, isMain } from './model';
+import { type Catalog, type Need, type Pin, hostsOf, isMain } from './model';
 import { type Placement, type PlacedBoard, isPlaced } from './place';
-import { type BoardEntry, type Calibration, type Project, boardEntries } from './project';
+import { type BoardEntry, type Calibration, type Project, boardEntries, boardIds } from './project';
 
 export type Logic = NonNullable<Control['logic']>[number];
 export type Position = Extract<Logic, { mode: 'position' }>;
@@ -70,8 +70,8 @@ export function buildJobs(cat: Catalog, project: Project, placed: Placement): Pr
   const jobs: BoardJob[] = placed.boards.filter(b => isMain(b.board)).map(main => {
     const slot = aircraft.slot.get(main.slot)!, entry = boardEntries(project, main.slot)[main.nth]!, links = main.board.pack.links ?? {};
     return {
-      id: main.id, name: slot.name + (main.nth ? '2' : ''), slot, project, main, entry, tasks: [], asHid: [], rests: [],
-      boards: [main, ...(main.nth ? [] : placed.boards.filter(b => b.slot === main.slot && !isMain(b.board)))],
+      id: main.id, name: slot.name + (main.nth ? main.nth + 1 : ''), slot, project, main, entry, tasks: [], asHid: [], rests: [],
+      boards: placed.boards.filter(b => b.slot === main.slot && hostsOf(cat, boardIds(project, main.slot))[b.nth] === main.nth),
       link: links.rs485 && entry.link !== 'usb' ? entry.link ?? 'rs485' : 'usb',
       address: entry.rs485 ?? slots.indexOf(slot) + 1 + main.nth * slots.length,
     };

@@ -100,7 +100,20 @@ Settled in M3 from DCS's own cockpit files (`clickabledata.lua`, key bindings, a
 - Rocket delay: 1 DELAY, 0 INST. Ram air: 0 UNRAMMED FILTERED. Hot air: 0 HOT.
 - BC-602 mode: `RADIO_MODE3` seems to step between T and R, `RADIO_MODE2` between R and REM. The firmware tries both and watches the result.
 
+## Spitfire LF Mk IX, P-47D-40, F4U-1D (22 Dec 2026)
+
+- Which number is which position: from DCS's own key names (`default.lua` of each module, with the values it sends) and its cockpit files, read on this PC. DCS-BIOS names hardly any, and the Corsair's gear handle the wrong way round: its list says 0 is GEAR DOWN, the cockpit file (`clickabledata.lua`: 1 down, 0 up, -1 brakes) makes DOWN 2 and BRAKES 0.
+- All trims and dials take a position directly, so no trim has to be stepped as on the P-51D.
+- P-47D: 20 breakers, pressing sends 1. F4U-1D: 23 breakers, 1 = pulled out, 0 = in; its reset button therefore sends 0 at each press and nothing on release.
+- F4U-1D: some switches have no DCS-BIOS control, so they are buttons of a small joystick board (EXTRA), bound in the DCS controls menu.
+- Assumed, to be seen in the cockpit: P-47D cockpit light (2 = ON), canopy switch (2 = OPEN by the key names, the DCS-BIOS list says the opposite), hatch knobs (1 = OPEN); F4U-1D gun camera (two sources disagree), bomb arming (0 = NOSE & TAIL by the key names), canopy handle (1 = OPEN); Spitfire gun safety (1 = FIRE).
+- The same comparison found wrong numbers in the general warbird cockpit, corrected on 22 Dec 2026: P-47D landing gear, magnetos, fuel selector, gun switch, recognition lights, canopy, radio mode, rockets; F4U-1D landing gear, dive brake, tail wheel lock; Spitfire landing gear and radio mode.
+- X-Plane and MSFS: names already checked for the P-51D and the warbird, for any propeller aircraft. No profile for these three aircraft as add-ons.
+- None of it has met a running DCS yet: `npm run test:dcs`.
+
 ## Test in the DCS-BIOS Hub
+
+`npm run test:dcs` does all of this by itself and asks what only eyes can see. By hand:
 
 Move the switch in the cockpit and note the number the Hub shows. The first three switches stay out of the sketch until their number is filled in (Firmware section of the app); the rest of the board works. No hardware needed, just the mouse:
 

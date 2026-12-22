@@ -4,9 +4,9 @@ Parts of SimPit I/O Studio made by others.
 Control lists
 ==============================================================================
 
-The identifiers, numbers and descriptions of the P-51D and Spitfire controls in packs/ come from
-DCS-BIOS, https://github.com/DCS-Skunkworks/dcs-bios, GNU General Public License version 3
-(see LICENSE), changed into another format in December 2026.
+The identifiers, numbers and descriptions of the P-51D, Spitfire, P-47D and F4U-1D controls in
+packs/ and tests/fixtures/ come from DCS-BIOS, https://github.com/DCS-Skunkworks/dcs-bios,
+GNU General Public License version 3 (see LICENSE), changed into another format in December 2026.
 
 ==============================================================================
 lit-html, Google LLC, BSD-3-Clause, https://github.com/lit/lit

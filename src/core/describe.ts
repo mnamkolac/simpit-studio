@@ -1,7 +1,7 @@
 // Words for a placement: what a contact is called, how it reaches the sim, why it has no pin. Shared by page, sheets and CSV.
 import type { Control } from '../generated/aircraft-pack';
 import { axesOf, buttonsOf } from './hid';
-import { type Catalog, type Need, type NeedType, type Pin, mainBoards } from './model';
+import { type Catalog, type Need, type NeedType, type Pin, isAnalog, mainBoards } from './model';
 import { type Placed, type PlacedBoard, type Placement, type Result, boardsIn, isPlaced, keysOn } from './place';
 import { type Project, asPreset, boardIds } from './project';
 
@@ -9,6 +9,11 @@ import { type Project, asPreset, boardIds } from './project';
 export interface Job { cat: Catalog; project: Project; placed: Placement }
 
 export const s = (n: number): string => (n === 1 ? '' : 's');
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+/** 0 -> first */
+export const ordinal = (nth: number): string => ORDINALS[nth] ?? `${nth + 1}.`;
+/** 0 -> 1st */
+export const ordinalShort = (nth: number): string => `${nth + 1}${['st', 'nd', 'rd'][nth] ?? 'th'}`;
 export const resultOf = (j: Job, n: Need): Result => j.placed.result.get(n.key)!;
 export const needsOf = (j: Job, c: Control): Need[] => (c.contacts ?? []).map(x => j.cat.aircraft.need.get(x.key)!);
 export const pinShort = (r: Placed): string => r.choice.pins.map(p => r.board.board.pin.get(p)!.short).join('+');
@@ -26,16 +31,21 @@ export function valueOf(j: Job, n: Need, b?: PlacedBoard): string {
 /** " (A)" or " (B)" for one pin of an encoder pair. */
 export const pairPart = (r: Placed, pin: string): string => (r.choice.pins.length > 1 ? (r.choice.pins[0] === pin ? ' (A)' : ' (B)') : '');
 
+/** One contact may stand for several switches of the sim */
+const signalsOf = (n: Need): string => {
+  const more = new Set((n.control?.logic ?? []).flatMap(l => (l.mode === 'position' && l.contacts.length === 1 && l.contacts[0] === n.key ? [l.signal] : []))).size - 1;
+  return more > 0 ? `${n.signal} and ${more} more` : n.signal;
+};
 /** How the contact reaches the sim: a sim id, or a game controller input. */
 export function linkOf(n: Need, r: Result): string {
-  if (!isPlaced(r)) return n.signal || n.contact.hidText || '';
+  if (!isPlaced(r)) return signalsOf(n) || n.contact.hidText || '';
   const b = r.board.board;
   if (b.hidOnly) {
     if (n.type === 'an' || n.type === 'ax') return `HID axis ${axesOf(r.board).get(r.choice.pins[0]!) ?? '— none left'}`;
     const numbers = r.choice.pins.flatMap(p => buttonsOf(b).get(p) ?? []);
     return n.type === 'enc' ? `HID buttons ${numbers.join('+')}, encoder` : `HID button ${numbers[0]}`;
   }
-  return n.hid && b.hid ? n.contact.hidText ?? '' : n.signal;
+  return n.hid && b.hid ? n.contact.hidText ?? '' : signalsOf(n);
 }
 export function hintOf(j: Job, n: Need, r: Placed): string {
   const b = r.board.board, pin = b.pin.get(r.choice.pins[0]!)!, sim = j.cat.aircraft.pack.sim;
@@ -48,6 +58,7 @@ export function whyNot(j: Job, n: Need): string {
   const r = resultOf(j, n), bs = boardsIn(j.placed, n.slot), sim = j.cat.aircraft.pack.sim;
   if (r.status === 'no-board') return 'no board chosen for this slot yet';
   if (r.status === 'off') return 'not wired (your choice)';
+  if (r.status === 'full' && isAnalog(n) && bs.some(b => b.board.axes < Infinity && b.board.pins.some(p => p.caps.includes('an') && !keysOn(b, p.id).length))) return `all ${bs[0]!.board.axes} axes of the game controller are taken`;
   if (r.status === 'full') return `no free ${TYPE_NAME[n.type]} left on ${bs.map(b => b.id).join(' + ')}`;
   if (n.follow && bs.every(b => b.board.hidOnly)) return `not available on this board: the firmware follows the ${sim.name} trim value, which needs ${sim.link}`;
   if (n.hid) return `not in ${sim.link}, so it needs a HID board (${hidBoards(j.cat)})`;
@@ -150,7 +161,7 @@ export function toCSV(j: Job): string {
     const key = keysOn(b, p.id).at(-1);
     if (!key) continue;
     const n = ac.need.get(key)!, r = resultOf(j, n) as Placed;
-    rows.push([ac.slot.get(b.slot)!.name + (b.nth ? ' 2' : ''), p.id, p.text, n.label, valueOf(j, n, b) + pairPart(r, p.id), linkOf(n, r), n.control ? noteOf(j, n.control) : ''].map(quote).join(','));
+    rows.push([ac.slot.get(b.slot)!.name + (b.nth ? ` ${b.nth + 1}` : ''), p.id, p.text, n.label, valueOf(j, n, b) + pairPart(r, p.id), linkOf(n, r), n.control ? noteOf(j, n.control) : ''].map(quote).join(','));
   }
   return rows.join('\n');
 }

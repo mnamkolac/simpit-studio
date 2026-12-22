@@ -16,7 +16,8 @@ enum : uint8_t { GPA0, GPA1, GPA2, GPA3, GPA4, GPA5, GPA6, GPA7, GPB0, GPB1, GPB
 
 struct Chip    { uint8_t address, inputsA, inputsB, pullupsA, pullupsB, closed; }; // closed: what a closed switch reads
 struct Contact { uint8_t at; uint16_t value; };
-/** One control with 1 to 16 contacts. `rest` is sent when none is closed for restMs, coming from a contact in the restFrom bits. */
+/** One control with 1 to 16 contacts. `rest` is sent when none is closed for restMs, coming from a contact in the restFrom bits.
+ *  Without restFrom bits nothing is sent then: a selector keeps its last position, a button says its value at every press. */
 struct Switch  { const char *name; uint8_t first, count; uint16_t rest, restMs, restFrom; };
 const uint16_t ANY = 0xFFFF;
 
@@ -138,11 +139,13 @@ inline void settle(const Switch &s, const Contact *contacts, SwitchState &st, ui
   if (closed == st.held) return;
   uint16_t wait = debounce;
   if (closed == NONE) { // the rest position, or a gap between two detents
-    if (!s.restFrom || (st.held < 16 && !(s.restFrom >> st.held & 1))) return;
-    wait = s.restMs;
+    if (s.restFrom ? st.held < 16 && !(s.restFrom >> st.held & 1) : s.count > 1) return;
+    if (s.restFrom) wait = s.restMs;
   }
   if ((uint16_t)(now16() - st.since) >= wait) st.held = closed;
 }
+/** Released, and nothing to say about it */
+inline bool isMute(const Switch &s, uint8_t held) { return held == NONE && !s.restFrom; }
 inline uint16_t valueOf(const Switch &s, const Contact *contacts, uint8_t held) {
   return held == NONE ? s.rest : pgm_read_word(&contacts[s.first + held].value);
 }

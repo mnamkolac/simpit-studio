@@ -3,7 +3,7 @@
   "format": "simpit-profile",
   "version": 1,
   "id": "jet-xplane",
-  "order": 302,
+  "order": 702,
   "cockpit": "jet",
   "name": "Any jet",
   "sim": "xplane",

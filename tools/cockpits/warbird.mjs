@@ -9,10 +9,10 @@ export const aircraft = {
 };
 
 export const cockpit = {
-  id: 'warbird', order: 2, name: 'Warbird cockpit', shortName: 'Warbird', title: 'Warbird cockpit I/O map',
+  id: 'warbird', order: 5, name: 'Warbird cockpit', shortName: 'Warbird', title: 'Warbird cockpit I/O map',
   intro: 'One cockpit for four piston fighters: F4U-1D, P-47D, Mosquito and Spitfire IX. Three modules with one board each, and a small one for the throttle. The program on the PC knows what every switch means in the aircraft you fly.',
   rules: [
-    '**One board per module, plus a Pro Micro for the throttle.** Each has its own USB cable, or one board has the cable and the others hang on it.',
+    '**One board per module is enough, plus a Pro Micro for the throttle.** Use more if you like: see Boards. Each has its own USB cable, or one board has the cable and the others hang on it.',
     '**The rest position of every switch has no contact**, as in the P-51D.',
     '**Trims are endless encoders**, because each aircraft starts with its own trim setting.',
     '**A switch an aircraft doesn\'t have does nothing there.** The list of aircraft says which ones.',
@@ -38,11 +38,11 @@ export const cockpit = {
       ],
       [
         { id: 'gear', name: 'Gear and flaps', cols: 6, items: [
-          tog('gear', 'LANDING GEAR', ['DOWN', 'UP'], { C: 'GEAR_BRAKE_HANDLE:0,1', T: 'GEAR_LVR', M: 'CHASSIS_LVR:0,2', S: 'UC', lever: true, hold: true, note: 'A microswitch at each end; between them the last one counts.' }),
+          tog('gear', 'LANDING GEAR', ['DOWN', 'UP'], { C: 'GEAR_BRAKE_HANDLE:2,1', T: 'GEAR_LVR:1,0', M: 'CHASSIS_LVR:0,2', S: 'UC:1,0', lever: true, hold: true, note: 'A microswitch at each end; between them the last one counts.' }),
           rot('flaps', 'FLAPS', ['UP', '10', '20', '30', '40', '50'], { C: 'FLAPS_LEVER', T: 'FLAPS_LVR:0,2,2,2,2,2', M: 'FLAPS_LVR:0,2,2,2,2,2', S: 'FLAPS:0,1,1,1,1,1', lever: true }),
-          tog('divebrake', 'DIVE BRAKE', ['OFF', 'ON'], { C: 'GEAR_BRAKE_HANDLE:1,2', T: 'RECOV_FLAP_SW', guard: { T: 'RECOV_FLAP_SW_C' } }),
-          tog('tailwheel', 'TAIL WHEEL', ['FREE', 'LOCK'], { C: 'TAIL_WHEEL_LOCK', T: 'TAIL_LOCK' }),
-          pull('gearemer', 'GEAR EMERG', { C: 'EMERGENCY_PRESSURE_RELEASE', M: 'CHASSIS_GATE', S: 'UC_EMER' }),
+          tog('divebrake', 'DIVE BRAKE', ['OFF', 'ON'], { C: 'GEAR_BRAKE_HANDLE:x,0', T: 'RECOV_FLAP_SW', guard: { T: 'RECOV_FLAP_SW_C' }, note: 'F4U: ON lowers the wheels as brakes. Move the gear lever to raise them again.' }),
+          tog('tailwheel', 'TAIL WHEEL', ['FREE', 'LOCK'], { C: 'TAIL_WHEEL_LOCK:1,0', T: 'TAIL_LOCK' }),
+          pull('gearemer', 'GEAR EMERG', { M: 'CHASSIS_GATE', S: 'UC_EMER' }),
         ] },
         { id: 'wing', name: 'Wing fold, brake', cols: 3, items: [
           tog('wingfold', 'WING FOLD', ['SPREAD', 'OFF', 'FOLD'], { C: 'WING_FOLD' }),
@@ -58,10 +58,10 @@ export const cockpit = {
       ],
       [
         { id: 'fuel', name: 'Fuel', cols: 7, items: [
-          rot('fuelsel', 'FUEL TANK', ['OFF', 'MAIN', 'RESERVE', 'LEFT', 'RIGHT', 'CENTER'], { C: 'FUEL_SELECTOR:0,1,2,4,3,5', T: 'MAIN_FUEL_SEL:0,1,2,3,3,4', M: 'PORT_FUEL_COCK:0,1,2,2,2,2 + STBD_FUEL_COCK:0,1,2,2,2,2', S: 'FUEL_COCK:0,1,1,1,1,1' }),
+          rot('fuelsel', 'FUEL TANK', ['OFF', 'MAIN', 'RESERVE', 'LEFT', 'RIGHT', 'CENTER'], { C: 'FUEL_SELECTOR:0,1,2,4,3,5', T: 'MAIN_FUEL_SEL:2,0,3,1,1,1', M: 'PORT_FUEL_COCK:0,1,2,2,2,2 + STBD_FUEL_COCK:0,1,2,2,2,2', S: 'FUEL_COCK:0,1,1,1,1,1' }),
           tog('droptank', 'DROP TANKS', ['OFF', 'LEFT', 'RIGHT'], { T: 'DROP_TANK_SEL', S: 'DROPTANK_COCK:0,1,1', M: 'TRANSFER_COCK_OUT:0,1,1', rest: 0 }),
           tog('fuelpump', 'FUEL PUMP', ['OFF', 'ON'], { C: 'PILOT_DISTRO_FUEL_PUMP_SWITCH', T: 'MSB_BOOSTERPUMP:0,65535', M: 'FUEL_PUMP_SW', S: 'FUEL_PUMP' }),
-          tog('tankpress', 'TANK PRESS', ['OFF', 'ON'], { M: 'TANK_PRESS', S: 'TANK_PRS' }),
+          tog('tankpress', 'TANK PRESS', ['OFF', 'ON'], { C: 'EMERGENCY_PRESSURE_RELEASE', M: 'TANK_PRESS', S: 'TANK_PRS' }),
           btn('primer', 'PRIMER', { C: 'PILOT_DISTRO_PRIMER_SWITCH', T: 'PRIMER_PULL', S: 'PRIMER_PULL' }),
           btn('handpump', 'HAND PUMP', { C: 'HYD_HAND_PUMP', T: 'HYDR_HP', S: 'WOBBLE_PUMP' }),
         ] },
@@ -98,7 +98,7 @@ export const cockpit = {
       ],
       [
         { id: 'start', name: 'Ignition and start', cols: 13, items: [
-          rot('mags1', 'MAGNETOS 1', ['OFF', 'R', 'L', 'BOTH'], { C: 'IGNITION_MAGS', T: 'MAGNETO_SEL', M: 'PORT_MAGNETO_1:0,0,1,1 + PORT_MAGNETO_2:0,1,0,1', S: 'MAGNETO0:0,0,1,1 + MAGNETO1:0,1,0,1' }),
+          rot('mags1', 'MAGNETOS 1', ['OFF', 'R', 'L', 'BOTH'], { C: 'IGNITION_MAGS', T: 'MAGNETO_SEL:0,2,1,3', M: 'PORT_MAGNETO_1:0,0,1,1 + PORT_MAGNETO_2:0,1,0,1', S: 'MAGNETO0:0,0,1,1 + MAGNETO1:0,1,0,1' }),
           rot('mags2', 'MAGNETOS 2', ['OFF', 'R', 'L', 'BOTH'], { M: 'STBD_MAGNETO_1:0,0,1,1 + STBD_MAGNETO_2:0,1,0,1' }),
           btn('starter1', 'STARTER 1', { C: 'PILOT_DISTRO_STARTER_SWITCH', T: 'STARTER_SW:1,2', M: 'PORT_START_SW', S: 'STARTER', guard: { C: 'PILOT_DISTRO_STARTER_SWITCH_COVER', M: 'PORT_START_CVR + STBD_START_CVR', S: 'STARTER_COVER' } }),
           btn('starter2', 'STARTER 2', { T: 'STARTER_SW:1,0', M: 'STBD_START_SW', note: 'P-47: this one winds up the flywheel, starter 1 engages it.' }),
@@ -112,7 +112,7 @@ export const cockpit = {
       ],
       [
         { id: 'arms', name: 'Weapons', cols: 13, items: [
-          tog('master', 'MASTER ARM', ['SAFE', 'ARM'], { C: 'GUN_BOX_MASTER_ARM', T: 'GUNS_SW:1,2', M: 'GUN_MASTER', S: 'SAFETY', guard: { T: 'GUNS_SW_C', M: 'GUN_MASTER_CVR' } }),
+          tog('master', 'MASTER ARM', ['SAFE', 'ARM'], { C: 'GUN_BOX_MASTER_ARM', T: 'GUNS_SW:1,0', M: 'GUN_MASTER', S: 'SAFETY', guard: { T: 'GUNS_SW_C', M: 'GUN_MASTER_CVR' } }),
           tog('gunin', 'GUNS INBD', ['OFF', 'ON'], { C: 'GUN_BOX_INBOARD' }),
           tog('gunmid', 'GUNS CTR', ['OFF', 'ON'], { C: 'GUN_BOX_CENTER' }),
           tog('gunout', 'GUNS OUTBD', ['OFF', 'ON'], { C: 'GUN_BOX_OUTBOARD' }),
@@ -124,8 +124,8 @@ export const cockpit = {
           tog('bombr', 'BOMB RIGHT', ['OFF', 'ON'], { C: 'BOMB_BOX_RELEASE_R', T: 'R_WING_BOMB_SW', M: 'WING_ORD_2' }),
           tog('bombarm', 'BOMB FUZE', ['NOSE', 'SAFE', 'TAIL'], { C: 'BOMB_BOX_ARMING', T: 'ARM_L_HAND:1,0,1 + ARM_B_HAND:1,0,1 + ARM_R_HAND:1,0,1', M: 'NOSE_BOMBS:1,0,0 + TAIL_BOMBS:0,0,1' }),
           tog('bombdoor', 'BOMB DOORS', ['CLOSE', 'OPEN'], { M: 'BOMB_DOORS_LVR:0,2' }),
-          tog('rktarm', 'ROCKETS', ['SAFE', 'ARM'], { C: 'ROCKET_STATION_ARM_SAFE', T: 'RKT_DELAY_SW', M: 'RKT_MASTER_SW' }),
-          tog('rktmode', 'ROCKET MODE', ['SINGLE', 'AUTO'], { C: 'ROCKET_STATION_SINGLE_AUTO', T: 'RKT_REL_MODE:0,2', M: 'RKT_SALVO_SW' }),
+          tog('rktarm', 'ROCKETS', ['SAFE', 'ARM'], { C: 'ROCKET_STATION_ARM_SAFE', T: 'OAP_READY_SW_C + OAP_READY_SW + OAP_SEL_SW', M: 'RKT_MASTER_SW' }),
+          tog('rktmode', 'ROCKET MODE', ['SINGLE', 'AUTO'], { C: 'ROCKET_STATION_SINGLE_AUTO', T: 'RKT_REL_MODE:1,2', M: 'RKT_SALVO_SW' }),
           btn('rktfire', 'ROCKET FIRE', { C: 'ROCKETS_FIRE', M: 'RKT_FIRING_SW', T: 'STICK_SEC_TRIGGER' }),
         ] },
       ],
@@ -154,17 +154,17 @@ export const cockpit = {
           tog('tail', 'TAIL', ['DIM', 'OFF', 'BRIGHT'], { C: 'PILOT_DISTRO_TAIL_LIGHTS_SWITCH', T: 'MSB_NAV2' }),
           tog('formation', 'FORMATION', ['DIM', 'OFF', 'BRIGHT'], { C: 'PILOT_DISTRO_FORMATION_LIGHTS_SWITCH + PILOT_DISTRO_SECTION_LIGHTS_SWITCH', M: 'RESIN_L_SW:1,0,1' }),
           tog('landing', 'LANDING', ['OFF', 'ON'], { C: 'PILOT_DISTRO_APPROACH_LIGHTS_SWITCH', T: 'MSB_LANDING:1,2', M: 'PORT_LAND_L_SW + STBD_LAND_L_SW' }),
-          tog('recred', 'RECOG RED', ['STEADY', 'OFF', 'KEY'], { C: 'PILOT_DISTRO_RECOGNITION_LIGHT_SWITCH_RED', T: 'RLB_RED' }),
-          tog('recgreen', 'RECOG GREEN', ['STEADY', 'OFF', 'KEY'], { C: 'PILOT_DISTRO_RECOGNITION_LIGHT_SWITCH_GREEN', T: 'RLB_GREEN' }),
-          tog('recamber', 'RECOG AMBER', ['STEADY', 'OFF', 'KEY'], { C: 'PILOT_DISTRO_RECOGNITION_LIGHT_SWITCH_AMBER', T: 'RLB_YELLOW', S: 'MORSE_DN_MODE', M: 'DOWNWARD_LVR' }),
-          tog('recwhite', 'RECOG WHITE', ['STEADY', 'OFF', 'KEY'], { C: 'PILOT_DISTRO_EXTERIOR_LIGHTS_SWITCH:2,1,0', T: 'RLB_WHITE', S: 'MORSE_UP_MODE', M: 'UPWARD_LVR' }),
+          tog('recred', 'RECOG RED', ['STEADY', 'OFF', 'KEY'], { C: 'PILOT_DISTRO_RECOGNITION_LIGHT_SWITCH_RED', T: 'RLB_RED:2,1,0' }),
+          tog('recgreen', 'RECOG GREEN', ['STEADY', 'OFF', 'KEY'], { C: 'PILOT_DISTRO_RECOGNITION_LIGHT_SWITCH_GREEN', T: 'RLB_GREEN:2,1,0' }),
+          tog('recamber', 'RECOG AMBER', ['STEADY', 'OFF', 'KEY'], { C: 'PILOT_DISTRO_RECOGNITION_LIGHT_SWITCH_AMBER', T: 'RLB_YELLOW:2,1,0', S: 'MORSE_DN_MODE', M: 'DOWNWARD_LVR' }),
+          tog('recwhite', 'RECOG WHITE', ['STEADY', 'OFF', 'KEY'], { C: 'PILOT_DISTRO_EXTERIOR_LIGHTS_SWITCH:2,1,0', T: 'RLB_WHITE:2,1,0', S: 'MORSE_UP_MODE', M: 'UPWARD_LVR' }),
           btn('morse', 'MORSE KEY', { T: 'RLB_KEY', M: 'MORSE_KEY', S: 'MORSE_KEY' }),
         ] },
       ],
       [
         { id: 'radio', name: 'Radio', cols: 7, items: [
           rot('channel', 'CHANNEL', ['OFF', 'A', 'B', 'C', 'D'], { C: 'C30A_ON_OFF_SWITCH:0,1,1,1,1 + C30A_CHANNEL_SELECTOR:x,0,1,2,3', T: 'RCTRL_OFF:1,0,0,0,0 + RCTRL_A:0,1,0,0,0 + RCTRL_B:0,0,1,0,0 + RCTRL_C:0,0,0,1,0 + RCTRL_D:0,0,0,0,1', S: 'RCTRL_OFF:1,0,0,0,0 + RCTRL_A:0,1,0,0,0 + RCTRL_B:0,0,1,0,0 + RCTRL_C:0,0,0,1,0 + RCTRL_D:0,0,0,0,1', M: 'RADIO_OFF:1,0,0,0,0 + RADIO_A:0,1,0,0,0 + RADIO_B:0,0,1,0,0 + RADIO_C:0,0,0,1,0 + RADIO_D:0,0,0,0,1' }),
-          tog('radiomode', 'MODE', ['T', 'REM', 'R'], { T: 'RCTRL_T_MODE', M: 'RADIO_T_MODE', S: 'RCTRL_T_MODE' }),
+          tog('radiomode', 'MODE', ['T', 'REM', 'R'], { T: 'RCTRL_T_MODE:0,2,1', M: 'RADIO_T_MODE', S: 'RCTRL_T_MODE:0,2,1' }),
           knob('radiovol', 'VOLUME', { C: 'RECEIVER_C38_VOLUME_ROTARY', T: 'RCTRL_VOL', M: 'RADIO_VOL' }),
           lamp('lradioa', 'A', '#f4f2e8', { T: 'VHF_RADIO_A_L', M: 'RADIO_A_L', S: 'RADIO_A_LIGHT' }),
           lamp('lradiob', 'B', '#f4f2e8', { T: 'VHF_RADIO_B_L', M: 'RADIO_B_L', S: 'RADIO_B_LIGHT' }),
@@ -192,7 +192,7 @@ export const cockpit = {
           tog('gunheat', 'GUN HEAT', ['OFF', 'ON'], { M: 'GUN_HEATER_LVR' }),
         ] },
         { id: 'canopy', name: 'Canopy', cols: 3, items: [
-          tog('canopy', 'CANOPY', ['OPEN', 'OFF', 'CLOSE'], { C: 'CANOPY_HANDLE:1,0,1', T: 'CANOPY_SW', S: 'HATCH:1,x,0', note: 'F4U: either way presses the handle.' }),
+          tog('canopy', 'CANOPY', ['OPEN', 'OFF', 'CLOSE'], { C: 'CANOPY_HANDLE:1,0,1', T: 'CANOPY_SW:2,1,0', S: 'HATCH:1,x,0', note: 'F4U: either way presses the handle.' }),
           pull('canopyjett', 'JETTISON', { C: 'CANOPY_JETTISON_HANDLES', T: 'CANOPY_JETT_SW', M: 'DOOR_JETT', S: 'HATCH_JETTISON' }),
         ] },
       ],

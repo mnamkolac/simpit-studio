@@ -35,6 +35,14 @@ export function resetPanels(p: Project, cat: Catalog, slot: string): Project {
   const slotOf = Object.fromEntries(Object.entries(p.slotOf ?? {}).filter(([id, to]) => to !== slot && home(id) !== slot));
   return tidy({ ...p, slotOf });
 }
+/** The panels of an own slot go back to the slot the pack has them in, or to the one that shares its board with that. The slot goes. */
+export function putBack(packs: Catalog, p: Project, slot: string): Project {
+  const cat = withProject(packs, p);
+  return wiredPanels(cat).filter(x => slotsOf(cat, x.id).includes(slot)).reduce((q, x) => {
+    const home = controlsOf(cat, x.id)[0]!.contacts![0]!.slot ?? '';
+    return movePanel(packs, q, x.id, q.boards[home]?.length ? home : packs.aircraft.pack.share?.[home] ?? home);
+  }, p);
+}
 /** After the pack itself changed: moves stay only for controls that are still there and that the change didn't rewire. */
 export function followPack(p: Project, before: Catalog, after: Catalog): Project {
   const home = (cat: Catalog, id: string) => cat.aircraft.control.get(id)?.contacts?.[0]?.slot, places = new Set([...after.aircraft.pack.slots, ...ownSlots(p)].map(s => s.id));

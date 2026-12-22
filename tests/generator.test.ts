@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildJobs } from '../src/core/jobs';
 import { place } from '../src/core/place';
-import { type Project, emptyProject, presetProject, setBoardOption, setCalibration, setFirstBoard, setOverride, setSecondBoard } from '../src/core/project';
+import { type Project, addBoard, emptyProject, presetProject, setBoardOption, setCalibration, setFirstBoard, setOverride } from '../src/core/project';
 import { target } from '../src/targets/dcs-bios';
 import { build } from '../src/targets/types';
 import { catalog, p51, randomProject } from './packs';
@@ -84,7 +84,7 @@ describe('what it refuses', () => {
     expect(texts(p, 'PORT').join()).toMatch(/shares pin P·D8/);
   });
   it('a ribbon board without its jumpers, and two chips at one address', () => {
-    const p = setSecondBoard(base, 'P', 'simpanel28-ribbon');
+    const p = addBoard(cat, base, 'P', 'simpanel28-ribbon');
     expect(texts(p, 'PORT').join()).toMatch(/choose how its address jumpers are set/);
     expect(texts(setBoardOption(p, 'P', 1, { chipAddresses: { U2: '0x20', U3: '0x23' } }), 'PORT').join()).toMatch(/both have I²C address 0x20/);
     expect(texts(setBoardOption(p, 'P', 1, { chipAddresses: { U2: '0x22', U3: '0x23' } }), 'PORT')).toEqual([]);
@@ -94,7 +94,7 @@ describe('what it refuses', () => {
     expect(texts(setCalibration(base, 'defrost#0', { min: 900, max: 100 }), 'PORT').join()).toMatch(/lowest reading must be below/);
   });
   it('one selector spread over two controllers', () => {
-    const p = setOverride(setSecondBoard(base, 'P', 'simpanel28'), 'flaps#4', 'P2:A2');
+    const p = setOverride(addBoard(cat, base, 'P', 'simpanel28'), 'flaps#4', 'P2:A2');
     expect(texts(p, 'PORT').join()).toMatch(/spread over two controllers/);
   });
 });

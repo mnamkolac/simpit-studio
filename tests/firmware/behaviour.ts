@@ -15,7 +15,10 @@ export function behaves(set: string, name: string, from: { boards: Built[]; proj
   const built = from.boards.find(b => b.job.name === name)!, { job } = built;
   const tasks = (mode: Task['logic']['mode']) => job.tasks.filter(t => t.logic.mode === mode);
   const positions = job.tasks.filter(isPosition), direct = positions.filter(t => t.logic.send !== 'step-until');
-  const gated = direct.filter(t => t.logic.noContact !== 'hold' && t.logic.noContact.onlyFrom), quick = direct.filter(t => !gated.includes(t));
+  // One contact with several things to say, and buttons that say nothing when released
+  const silent = (t: (typeof direct)[number]) => t.logic.noContact === 'hold' && t.logic.contacts.length === 1;
+  const many = direct.filter(t => t.wired.length === 1 && (silent(t) || direct.some(o => o !== t && o.wired.some(w => w.need.key === t.wired[0]!.need.key)))), loud = direct.filter(t => !silent(t));
+  const gated = direct.filter(t => t.logic.noContact !== 'hold' && t.logic.noContact.onlyFrom), quick = direct.filter(t => !gated.includes(t) && !many.includes(t));
   const steppers = positions.filter(t => t.logic.send === 'step-until'), none = tasks('press-when-none');
   const values = (list: Message[]) => Object.fromEntries(list.map(m => [m.name, m.arg]));
   let rig: Rig;
@@ -36,10 +39,10 @@ export function behaves(set: string, name: string, from: { boards: Built[]; proj
       rig.run(1500);
       rig.news();
       rig.run(2200); // 3 s after the first export data
-      const got = rig.news(), want = new Set([...direct, ...none, ...tasks('analog')].map(t => t.logic.signal));
-      for (const t of direct) expect(read(got, t.logic.signal), t.label).toEqual([String(t.rest)]);
+      const got = rig.news(), want = new Set([...loud, ...none, ...tasks('analog')].map(t => t.logic.signal));
+      for (const t of loud) expect(read(got, t.logic.signal), t.label).toEqual([String(t.rest)]);
       // in the pack's order, so a guard opens before the switch under it moves
-      expect(got.map(m => m.name).filter(n => direct.some(t => t.logic.signal === n))).toEqual(direct.map(t => t.logic.signal));
+      expect(got.map(m => m.name).filter(n => loud.some(t => t.logic.signal === n))).toEqual(loud.map(t => t.logic.signal));
       for (const t of none) expect(read(got, t.logic.signal), t.label).toEqual(['1']);
       for (const t of tasks('analog')) expect(Math.abs(Number(read(got, t.logic.signal).at(-1)) - 16384), t.label).toBeLessThan(700);
       const other = got.filter(m => !want.has(m.name) && !tasks('follow').some(t => t.logic.signal === m.name) && !steppers.some(t => t.logic.signal === m.name));
@@ -74,6 +77,18 @@ export function behaves(set: string, name: string, from: { boards: Built[]; proj
       expect(rig.news().filter(m => quick.some(t => t.logic.signal === m.name))).toEqual([]);
     });
 
+    for (const key of new Set(many.map(t => t.wired[0]!.need.key))) it(`${key}: one short press says everything, every time`, () => {
+      const mine = many.filter(t => t.wired[0]!.need.key === key);
+      rig.news();
+      for (let press = 0; press < 3; press++) {
+        rig.set(key, true); rig.run(90); rig.set(key, false); // shorter than all of it takes to send
+        rig.run(1200);
+        const got = rig.news();
+        for (const t of mine) expect(read(got, t.logic.signal), `${t.logic.signal}, press ${press + 1}`).toEqual([String(t.wired[0]!.value), ...(silent(t) ? [] : [String(t.rest)])]);
+        expect(got.length).toBe(mine.length * (silent(mine[0]!) ? 1 : 2));
+      }
+    });
+
     for (const t of gated) it(`${t.label}: a gap between detents is not the rest position`, () => {
       const { onlyFrom, afterMs = 50 } = t.logic.noContact as Exclude<Position['noContact'], 'hold'>, signal = t.logic.signal;
       rig.news();
@@ -92,6 +107,8 @@ export function behaves(set: string, name: string, from: { boards: Built[]; proj
         rig.run(afterMs + SETTLE);
         expect(read(rig.news(), signal), w.need.text).toEqual(onlyFrom!.includes(w.need.key) ? [String(t.rest)] : []);
       }
+      // and back to rest, the way the lever goes
+      rig.set(onlyFrom![0]!, true); rig.run(SETTLE); rig.set(onlyFrom![0]!, false); rig.run(afterMs + SETTLE);
     });
 
     for (const t of none) it(`${t.logic.signal} is pressed only while no channel is in`, () => {
@@ -208,7 +225,7 @@ export function behaves(set: string, name: string, from: { boards: Built[]; proj
       rig.startSim(); rig.traffic = 200; // a busy cockpit
       rig.run(3500);
       const got = values(rig.news());
-      for (const t of direct) expect(got[t.logic.signal], t.label).toBe(String(t.rest));
+      for (const t of loud) expect(got[t.logic.signal], t.label).toBe(String(t.rest));
       expect(rig.faults).toEqual([]);
     });
   });

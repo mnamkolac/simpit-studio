@@ -1,0 +1,466 @@
+{
+ "switches": {
+  "CANOPY_SW": {
+   "0": "Systems › Canopy Electrical Switch CLOSE",
+   "2": "Systems › Canopy Electrical Switch OPEN"
+  },
+  "CANOPY_JETT_SW": {
+   "1": "Systems › Jettison Canopy"
+  },
+  "CLK_PINION_PULL": {
+   "0": "Front Dash › Clock Winding/Adjust - winding",
+   "1": "Front Dash › Clock Winding/Adjust - adjust"
+  },
+  "CLK_PINION": {
+   "dec": "Front Dash › Clock Winding or Adjustment - decrease",
+   "inc": "Front Dash › Clock Winding or Adjustment - increase"
+  },
+  "STARTER_SW": {
+   "0": "Front Dash › Starter ENERGIZE",
+   "2": "Front Dash › Starter ENGAGE"
+  },
+  "PRIMER_PULL": {
+   "1": "Front Dash › Operate Fuel Priming Pump"
+  },
+  "COWL_FLAP_SW": {
+   "1": "Front Dash › Cowl Flaps OPEN"
+  },
+  "DEFROSTER_KNB": {
+   "0": "Environment System › Defroster OFF",
+   "1": "Environment System › Defroster ON"
+  },
+  "COCKPIT_VENT_KNB": {
+   "0": "Environment System › Cockpit Ventilation CLOSE",
+   "1": "Environment System › Cockpit Ventilation OPEN"
+  },
+  "MAGNETO_SEL": {
+   "0": "Front Dash › Magneto Switch OFF"
+  },
+  "DI": {
+   "dec": "Front Dash › Directional Gyro Course DECREASE",
+   "inc": "Front Dash › Directional Gyro Course INCREASE"
+  },
+  "AH_CAGE": {
+   "1": "Front Dash › Horizon Cage"
+  },
+  "ALT_SET_PRESS": {
+   "dec": "Front Dash › Altimeter Set Pressure DECREASE",
+   "inc": "Front Dash › Altimeter Set Pressure INCREASE"
+  },
+  "ACCEL_RESET": {
+   "1": "Front Dash › Accelerometer Reset"
+  },
+  "TURB_OVER_SP_T_BTN": {
+   "1": "Front Dash › Turbine Overspeed Lamp Test Button"
+  },
+  "LAND_WARN_GN_T_BTN": {
+   "1": "Front Dash › Landing Gear Down GREEN Light Test Button"
+  },
+  "LAND_WARN_RD_T_BTN": {
+   "1": "Front Dash › Landing Gear Warning RED Light Test Button"
+  },
+  "FUEL_PRESS_T_BTN": {
+   "1": "Front Dash › Fuel Level Warning Lamp Test Button"
+  },
+  "BATTERY_SW": {
+   "0": "Front Dash › Battery OFF",
+   "1": "Front Dash › Battery ON"
+  },
+  "PARK_BRAKE": {
+   "1": "Flight Control › Wheel brake Parking"
+  },
+  "JETT_STORES_L": {
+   "1": "Weapons › Jettison Left Wing Hardpoint"
+  },
+  "JETT_STORES_R": {
+   "1": "Weapons › Jettison Right Wing Hardpoint"
+  },
+  "JETT_STORES_B": {
+   "1": "Weapons › Jettison Belly Hardpoint"
+  },
+  "OAP_READY_SW_C": {
+   "0": "Weapons › Weapon Ready Switch Cover OFF",
+   "1": "Weapons › Weapon Ready Switch Cover ON"
+  },
+  "OAP_READY_SW": {
+   "0": "Weapons › Weapon Ready Switch OFF",
+   "1": "Weapons › Weapon Ready Switch ON"
+  },
+  "OAP_SEL_SW": {
+   "0": "Weapons › Rocket Selector OFF",
+   "1": "Weapons › Rocket Selector ON"
+  },
+  "ARM_B_HAND": {
+   "0": "Weapons › Belly Arming OFF",
+   "1": "Weapons › Belly Arming ON"
+  },
+  "ARM_L_HAND": {
+   "0": "Weapons › Left Arming OFF",
+   "1": "Weapons › Left Arming ON"
+  },
+  "ARM_R_HAND": {
+   "0": "Weapons › Right Arming OFF",
+   "1": "Weapons › Right Arming ON"
+  },
+  "RKT_DELAY_SW": {
+   "0": "Weapons › Rockets Set Instant",
+   "1": "Weapons › Rockets Set Delay"
+  },
+  "RKT_COUNT_CONTR": {
+   "flip": "Weapons › Rockets Counter (next selection)"
+  },
+  "RKT_SALVO_SIZE_SEL": {
+   "0": "Weapons › Rockets Salvo DUAL",
+   "1": "Weapons › Rockets Salvo SINGLE"
+  },
+  "RECOV_FLAP_SW_C": {
+   "0": "Flight Control › Compressibility Recovery Flaps Switch Cover CLOSE",
+   "1": "Flight Control › Compressibility Recovery Flaps Switch Cover OPEN"
+  },
+  "RECOV_FLAP_SW": {
+   "0": "Flight Control › Compressibility Recovery Flaps UP",
+   "1": "Flight Control › Compressibility Recovery Flaps DOWN"
+  },
+  "INTCOOL_FLP_SW": {
+   "0": "Engine Controls › Intercooler Shutter CLOSE",
+   "2": "Engine Controls › Intercooler Shutter OPEN"
+  },
+  "OILCOOL_FLP_SW": {
+   "0": "Engine Controls › Oil Cooler Shutter CLOSE",
+   "2": "Engine Controls › Oil Cooler Shutter OPEN"
+  },
+  "GUNS_SW_C": {
+   "0": "Weapons › Gun Safety Switch Cover CLOSE",
+   "1": "Weapons › Gun Safety Switch Cover OPEN"
+  },
+  "GUNS_SW": {
+   "0": "Weapons › Gun Safety GUNS & CAMERA",
+   "1": "Weapons › Gun Safety OFF",
+   "2": "Weapons › Gun Safety CAMERA ONLY"
+  },
+  "FLAPS_LVR": {
+   "0": "Flight Control › Landing Flaps RETRACT",
+   "1": "Flight Control › Landing Flaps NEUTRAL",
+   "2": "Flight Control › Landing Flaps EXTEND"
+  },
+  "LH_C5_CAP": {
+   "axis": "Axis Commands › Instrument UV Left Light (analog)"
+  },
+  "GEAR_LVR": {
+   "0": "Systems › Undercarriage UP",
+   "1": "Systems › Undercarriage DOWN"
+  },
+  "PROP_RPM_LVR": {
+   "axis": "Axis Commands › Engine (selected) RPM / Propeller Pitch - axis"
+  },
+  "PROP_LOCK": {
+   "0": "Engine Controls › Interconnect Pitch Lever to Throttle FREE",
+   "1": "Engine Controls › Interconnect Pitch Lever to Throttle LOCK"
+  },
+  "BOOST_LVR": {
+   "axis": "Axis Commands › Boost (analog)"
+  },
+  "BOOST_LOCK": {
+   "0": "Engine Controls › Interconnect Boost Lever to Throttle FREE",
+   "1": "Engine Controls › Interconnect Boost Lever to Throttle LOCK"
+  },
+  "MIX_LVR": {
+   "inc": "Flight Control › Water Injection Button",
+   "axis": "Axis Commands › Mixture (analog)"
+  },
+  "TRIM_WH_AILERON": {
+   "axis": "Axis Commands › Trim Aileron (analog)"
+  },
+  "TRIM_WH_ELEVATOR": {
+   "axis": "Axis Commands › Trim Elevator (analog)"
+  },
+  "TRIM_WH_RUDDER": {
+   "axis": "Axis Commands › Trim Rudder (analog)"
+  },
+  "MSB_GUNSIGHT": {
+   "axis": "Axis Commands › K-14 Brightness"
+  },
+  "MSB_COMPASS": {
+   "axis": "Axis Commands › Compass Light (analog)"
+  },
+  "MSB_UV": {
+   "axis": "Axis Commands › Instrument Light (analog)"
+  },
+  "MSB_BOOSTERPUMP": {
+   "axis": "Axis Commands › Fuel Booster Pump Rheostat (analog)"
+  },
+  "MSB_NAV1": {
+   "0": "Main Switch Box › Wing Position Lights DIM",
+   "1": "Main Switch Box › Wing Position Lights OFF",
+   "2": "Main Switch Box › Wing Position Lights BRIGHT"
+  },
+  "MSB_NAV2": {
+   "0": "Main Switch Box › Tail Position Light DIM",
+   "1": "Main Switch Box › Tail Position Light OFF",
+   "2": "Main Switch Box › Tail Position Light BRIGHT"
+  },
+  "MSB_LANDING": {
+   "0": "Main Switch Box › Landing Light RETRACT",
+   "1": "Main Switch Box › Landing Light OFF",
+   "2": "Main Switch Box › Landing Light EXTEND"
+  },
+  "MSB_GENERATOR": {
+   "0": "Main Switch Box › Generator OFF",
+   "1": "Main Switch Box › Generator ON"
+  },
+  "MSB_PITOT": {
+   "0": "Main Switch Box › Pitot Heater OFF",
+   "1": "Main Switch Box › Pitot Heater ON"
+  },
+  "MSB_DILUTE": {
+   "0": "Main Switch Box › Oil Dilution OFF",
+   "1": "Main Switch Box › Oil Dilution ON"
+  },
+  "MSB_TEST1": {
+   "0": "Main Switch Box › L.G. / Fl. Level Test Switch FUEL LEVEL",
+   "2": "Main Switch Box › L.G. / Fl. Level Test Switch LANDING GEAR"
+  },
+  "MSB_TEST2": {
+   "0": "Main Switch Box › Oxy. / Turbo Test Switch TURBINE OVERSPEED",
+   "2": "Main Switch Box › Oxy. / Turbo Test Switch OXYGEN PRESSURE"
+  },
+  "TAIL_LOCK": {
+   "0": "Flight Control › Tail Wheel Lock FREE",
+   "1": "Flight Control › Tail Wheel Lock LOCKED"
+  },
+  "RLB_KEY": {
+   "1": "Recognition Lights Control Box › Recognition Lights Keying Button"
+  },
+  "RLB_WHITE": {
+   "0": "Recognition Lights Control Box › White Recognition Light Mode KEY",
+   "1": "Recognition Lights Control Box › White Recognition Light Mode OFF",
+   "2": "Recognition Lights Control Box › White Recognition Light Mode STEADY"
+  },
+  "RLB_RED": {
+   "0": "Recognition Lights Control Box › Red Recognition Light Mode KEY",
+   "1": "Recognition Lights Control Box › Red Recognition Light Mode OFF",
+   "2": "Recognition Lights Control Box › Red Recognition Light Mode STEADY"
+  },
+  "RLB_GREEN": {
+   "0": "Recognition Lights Control Box › Green Recognition Light Mode KEY",
+   "1": "Recognition Lights Control Box › Green Recognition Light Mode OFF",
+   "2": "Recognition Lights Control Box › Green Recognition Light Mode STEADY"
+  },
+  "RLB_YELLOW": {
+   "0": "Recognition Lights Control Box › Amber Recognition Light Mode KEY",
+   "1": "Recognition Lights Control Box › Amber Recognition Light Mode OFF",
+   "2": "Recognition Lights Control Box › Amber Recognition Light Mode STEADY"
+  },
+  "RCTRL_DIM": {
+   "0": "VHF Radio › Radio Lights Dimmer - BRIGHT pos.",
+   "1": "VHF Radio › Radio Lights Dimmer - DIM pos."
+  },
+  "RCTRL_TLOCK": {
+   "0": "VHF Radio › Radio Mode Switch Locking Lever - UNLOCK pos.",
+   "1": "VHF Radio › Radio Mode Switch Locking Lever - T.LOCK pos.",
+   "axis": "Axis Commands › Radio Volume (analog)"
+  },
+  "RCTRL_T_MODE": {
+   "0": "VHF Radio › Radio Mode - T pos.",
+   "1": "VHF Radio › Radio Mode - R pos."
+  },
+  "AIRFILTER": {
+   "0": "Engine Controls › Air Filter OFF",
+   "1": "Engine Controls › Air Filter ON"
+  },
+  "HYDR_HP": {
+   "1": "Systems › Operate Emergency Hydraulic Pump"
+  },
+  "TARGET_RANGE_SEL": {
+   "axis": "Axis Commands › K-14 Range to target"
+  }
+ },
+ "names": [
+  "Axis Commands › Boost (analog)",
+  "Axis Commands › Carburetor Air Heat (analog)",
+  "Axis Commands › Compass Light (analog)",
+  "Axis Commands › Engine (selected) RPM / Propeller Pitch - axis",
+  "Axis Commands › Fuel Booster Pump Rheostat (analog)",
+  "Axis Commands › Instrument Light (analog)",
+  "Axis Commands › Instrument UV Left Light (analog)",
+  "Axis Commands › Instrument UV Right Light (analog)",
+  "Axis Commands › K-14 Brightness",
+  "Axis Commands › K-14 Range to target",
+  "Axis Commands › K-14 Target span",
+  "Axis Commands › Mixture (analog)",
+  "Axis Commands › Radio Volume (analog)",
+  "Axis Commands › Throttle (analog)",
+  "Axis Commands › Trim Aileron (analog)",
+  "Axis Commands › Trim Elevator (analog)",
+  "Axis Commands › Trim Rudder (analog)",
+  "Engine Controls › Air Filter OFF",
+  "Engine Controls › Air Filter ON",
+  "Engine Controls › Interconnect Boost Lever to Throttle FREE",
+  "Engine Controls › Interconnect Boost Lever to Throttle LOCK",
+  "Engine Controls › Interconnect Pitch Lever to Throttle FREE",
+  "Engine Controls › Interconnect Pitch Lever to Throttle LOCK",
+  "Engine Controls › Intercooler Shutter CLOSE",
+  "Engine Controls › Intercooler Shutter OPEN",
+  "Engine Controls › Oil Cooler Shutter CLOSE",
+  "Engine Controls › Oil Cooler Shutter OPEN",
+  "Engine Controls › Propeller Control AUTO",
+  "Engine Controls › Propeller Control DECREASE R.P.M.",
+  "Engine Controls › Propeller Control FIXED",
+  "Engine Controls › Propeller Control INCREASE R.P.M.",
+  "Environment System › Cockpit Ventilation CLOSE",
+  "Environment System › Cockpit Ventilation OPEN",
+  "Environment System › Defroster OFF",
+  "Environment System › Defroster ON",
+  "Flight Control › Compressibility Recovery Flaps DOWN",
+  "Flight Control › Compressibility Recovery Flaps Switch Cover CLOSE",
+  "Flight Control › Compressibility Recovery Flaps Switch Cover OPEN",
+  "Flight Control › Compressibility Recovery Flaps UP",
+  "Flight Control › Landing Flaps EXTEND",
+  "Flight Control › Landing Flaps NEUTRAL",
+  "Flight Control › Landing Flaps RETRACT",
+  "Flight Control › Tail Wheel Lock FREE",
+  "Flight Control › Tail Wheel Lock LOCKED",
+  "Flight Control › Water Injection Button",
+  "Flight Control › Water Injection Button Lock (toggle)",
+  "Flight Control › Wheel brake Parking",
+  "Front Dash › Accelerometer Reset",
+  "Front Dash › Altimeter Set Pressure DECREASE",
+  "Front Dash › Altimeter Set Pressure INCREASE",
+  "Front Dash › Battery OFF",
+  "Front Dash › Battery ON",
+  "Front Dash › Clock Winding or Adjustment - decrease",
+  "Front Dash › Clock Winding or Adjustment - increase",
+  "Front Dash › Clock Winding/Adjust - adjust",
+  "Front Dash › Clock Winding/Adjust - winding",
+  "Front Dash › Cowl Flaps CLOSE",
+  "Front Dash › Cowl Flaps OPEN",
+  "Front Dash › Directional Gyro Course DECREASE",
+  "Front Dash › Directional Gyro Course INCREASE",
+  "Front Dash › Fuel Level Warning Lamp Test Button",
+  "Front Dash › Horizon Cage",
+  "Front Dash › Landing Gear Down GREEN Light Test Button",
+  "Front Dash › Landing Gear Warning RED Light Test Button",
+  "Front Dash › Magneto Switch BOTH",
+  "Front Dash › Magneto Switch LEFT",
+  "Front Dash › Magneto Switch OFF",
+  "Front Dash › Magneto Switch RIGHT",
+  "Front Dash › Operate Fuel Priming Pump",
+  "Front Dash › Starter ENERGIZE",
+  "Front Dash › Starter ENGAGE",
+  "Front Dash › Turbine Overspeed Lamp Test Button",
+  "Fuel System › External Tanks Fuel Selector Valve BELLY",
+  "Fuel System › External Tanks Fuel Selector Valve LEFT",
+  "Fuel System › External Tanks Fuel Selector Valve RIGHT",
+  "Fuel System › Main Fuel Selector Valve AUXILIARY",
+  "Fuel System › Main Fuel Selector Valve EXTERNAL",
+  "Fuel System › Main Fuel Selector Valve MAIN",
+  "Fuel System › Main Fuel Selector Valve OFF",
+  "K-14 gunsight › Gunsight fixed ring blanc lever FIXED RING",
+  "K-14 gunsight › Gunsight fixed ring blanc lever NO RING",
+  "Main Switch Box › Canopy Motor Circuit Breaker RESET",
+  "Main Switch Box › Cockpit Lighting MOMENTARY",
+  "Main Switch Box › Cockpit Lighting OFF",
+  "Main Switch Box › Cockpit Lighting ON",
+  "Main Switch Box › Cockpit and Light and Instrumentation Circuit Breaker RESET",
+  "Main Switch Box › Compressibility Recovery Flaps Motor Circuit Breaker RESET",
+  "Main Switch Box › Drop Ordinance Circuit Breaker RESET",
+  "Main Switch Box › Fuel Pumps Circuit Breaker RESET",
+  "Main Switch Box › Generator OFF",
+  "Main Switch Box › Generator ON",
+  "Main Switch Box › Gun Relay Circuit Breaker RESET",
+  "Main Switch Box › Gun Sight, Camera, and Water Injection Circuit Breaker RESET",
+  "Main Switch Box › Intercooler Shutter Circuit Breaker RESET",
+  "Main Switch Box › L.G. / Fl. Level Test Switch FUEL LEVEL",
+  "Main Switch Box › L.G. / Fl. Level Test Switch LANDING GEAR",
+  "Main Switch Box › Landing Light Circuit Breaker RESET",
+  "Main Switch Box › Landing Light EXTEND",
+  "Main Switch Box › Landing Light OFF",
+  "Main Switch Box › Landing Light RETRACT",
+  "Main Switch Box › Left Wing Inboard Guns Circuit Breaker RESET",
+  "Main Switch Box › Left Wing Outboard Circuit Breaker RESET",
+  "Main Switch Box › Oil Cooler Shutter Circuit Breaker RESET",
+  "Main Switch Box › Oil Dilution OFF",
+  "Main Switch Box › Oil Dilution ON",
+  "Main Switch Box › Oxy. / Turbo Test Switch OXYGEN PRESSURE",
+  "Main Switch Box › Oxy. / Turbo Test Switch TURBINE OVERSPEED",
+  "Main Switch Box › Pitot Head Heater and Starter Circuit Breaker RESET",
+  "Main Switch Box › Pitot Heater OFF",
+  "Main Switch Box › Pitot Heater ON",
+  "Main Switch Box › Position Lights and Landing Light Motor Circuit Breaker RESET",
+  "Main Switch Box › Propeller Governor Circuit Breaker RESET",
+  "Main Switch Box › Radio Circuit Breaker RESET",
+  "Main Switch Box › Recognition and Interaircraft Lights Circuit Breaker RESET",
+  "Main Switch Box › Right Wing Inboard Guns Circuit Breaker RESET",
+  "Main Switch Box › Right Wing Outboard Guns Circuit Breaker RESET",
+  "Main Switch Box › Tail Position Light BRIGHT",
+  "Main Switch Box › Tail Position Light DIM",
+  "Main Switch Box › Tail Position Light OFF",
+  "Main Switch Box › Warning Lamps and Instrumentation Circuit Breaker RESET",
+  "Main Switch Box › Wing Position Lights BRIGHT",
+  "Main Switch Box › Wing Position Lights DIM",
+  "Main Switch Box › Wing Position Lights OFF",
+  "Recognition Lights Control Box › Amber Recognition Light Mode KEY",
+  "Recognition Lights Control Box › Amber Recognition Light Mode OFF",
+  "Recognition Lights Control Box › Amber Recognition Light Mode STEADY",
+  "Recognition Lights Control Box › Green Recognition Light Mode KEY",
+  "Recognition Lights Control Box › Green Recognition Light Mode OFF",
+  "Recognition Lights Control Box › Green Recognition Light Mode STEADY",
+  "Recognition Lights Control Box › Recognition Lights Keying Button",
+  "Recognition Lights Control Box › Red Recognition Light Mode KEY",
+  "Recognition Lights Control Box › Red Recognition Light Mode OFF",
+  "Recognition Lights Control Box › Red Recognition Light Mode STEADY",
+  "Recognition Lights Control Box › White Recognition Light Mode KEY",
+  "Recognition Lights Control Box › White Recognition Light Mode OFF",
+  "Recognition Lights Control Box › White Recognition Light Mode STEADY",
+  "Secret Radio and IFF › Secret Radio Detonator Left Button",
+  "Secret Radio and IFF › Secret Radio Detonator Right Button",
+  "Systems › Canopy Electrical Switch CLOSE",
+  "Systems › Canopy Electrical Switch OPEN",
+  "Systems › Jettison Canopy",
+  "Systems › Operate Emergency Hydraulic Pump",
+  "Systems › Oxygen regulator Diluter lever Auto-Mix On-Off",
+  "Systems › Oxygen regulator Emergency By-Pass Valve",
+  "Systems › Undercarriage DOWN",
+  "Systems › Undercarriage UP",
+  "VHF Radio › Radio Channel A",
+  "VHF Radio › Radio Channel B",
+  "VHF Radio › Radio Channel C",
+  "VHF Radio › Radio Channel D",
+  "VHF Radio › Radio Lights Dimmer - BRIGHT pos.",
+  "VHF Radio › Radio Lights Dimmer - DIM pos.",
+  "VHF Radio › Radio Mode - R pos.",
+  "VHF Radio › Radio Mode - REM pos.",
+  "VHF Radio › Radio Mode - T pos.",
+  "VHF Radio › Radio Mode Switch Locking Lever - T.LOCK pos.",
+  "VHF Radio › Radio Mode Switch Locking Lever - UNLOCK pos.",
+  "Weapons › Belly Arming OFF",
+  "Weapons › Belly Arming ON",
+  "Weapons › Gun Safety CAMERA ONLY",
+  "Weapons › Gun Safety GUNS & CAMERA",
+  "Weapons › Gun Safety OFF",
+  "Weapons › Gun Safety Switch Cover CLOSE",
+  "Weapons › Gun Safety Switch Cover OPEN",
+  "Weapons › Jettison Belly Hardpoint",
+  "Weapons › Jettison Left Wing Hardpoint",
+  "Weapons › Jettison Right Wing Hardpoint",
+  "Weapons › Left Arming OFF",
+  "Weapons › Left Arming ON",
+  "Weapons › Right Arming OFF",
+  "Weapons › Right Arming ON",
+  "Weapons › Rocket Selector OFF",
+  "Weapons › Rocket Selector ON",
+  "Weapons › Rockets Counter (next selection)",
+  "Weapons › Rockets Counter (previous selection)",
+  "Weapons › Rockets Release AUTO",
+  "Weapons › Rockets Release OFF",
+  "Weapons › Rockets Release SINGLE",
+  "Weapons › Rockets Salvo DUAL",
+  "Weapons › Rockets Salvo SINGLE",
+  "Weapons › Rockets Set Delay",
+  "Weapons › Rockets Set Instant",
+  "Weapons › Weapon Ready Switch Cover OFF",
+  "Weapons › Weapon Ready Switch Cover ON",
+  "Weapons › Weapon Ready Switch OFF",
+  "Weapons › Weapon Ready Switch ON"
+ ]
+}

@@ -3,7 +3,7 @@
   "format": "simpit-profile",
   "version": 1,
   "id": "jet-msfs",
-  "order": 402,
+  "order": 802,
   "cockpit": "jet",
   "name": "Any jet",
   "sim": "msfs",

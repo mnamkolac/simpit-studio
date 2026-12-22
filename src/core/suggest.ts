@@ -1,9 +1,10 @@
 // Boards for somebody who has none yet: per module the first board from the shops that takes all its controls, else one made to fit.
 import type { BoardDesign } from './design';
 import { withProject } from './layout';
-import type { Board, Catalog } from './model';
-import { place } from './place';
-import { type Project, addDesign, dropOverrides, emptyProject, setFirstBoard } from './project';
+import { type Board, type Catalog, isMain } from './model';
+import { place, splitIn } from './place';
+import { boardIds } from './project';
+import { type Project, addBoard, addDesign, dropOverrides, emptyProject, setFirstBoard } from './project';
 import { countsOf, shareBoards, sizeBoard } from './size';
 
 /** Boards that can be bought ready-made, in the order to try them */
@@ -39,6 +40,15 @@ export function suggestAll(packs: Catalog, p: Project): Project {
   const shared = shareBoards(packs, p), cat = withProject(packs, shared), { designs: old, ...rest } = shared, designs = old?.filter(d => !d.name.endsWith(', sized'));
   const start = { ...rest, ...(designs?.length ? { designs } : {}), boards: emptyProject(cat, null).boards, overrides: {} } as Project;
   return cat.aircraft.slots.reduce((q, s) => put(packs, q, s.id), start);
+}
+/** Adds boards until everything has a pin, with no switch spread over two boards, or one more doesn't help: more of the last kind, or else ones from the shops. */
+export function addBoards(packs: Catalog, p: Project, slot: string): Project {
+  const cat = withProject(packs, p), needs = cat.aircraft.needsOf.get(slot)!, left = (q: Project) => { const placed = place(cat, q); return needs.filter(n => ['full', 'unsupported'].includes(placed.result.get(n.key)!.status)).length + splitIn(cat, q, placed, slot).length; };
+  for (let q = p, now = left(p); ; ) {
+    const last = boardIds(q, slot).filter(id => isMain(cat.board.get(id)!)).at(-1), next = !now ? undefined : [...(last ? [last] : []), ...shopBoards(cat).map(b => b.id)].map(id => addBoard(cat, q, slot, id)).find(x => left(x) < now);
+    if (!next) return q;
+    q = next; now = left(q);
+  }
 }
 /** One module; the others stay as they are. */
 export function suggestOne(packs: Catalog, p: Project, slot: string): Project {

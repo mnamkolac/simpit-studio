@@ -3,7 +3,7 @@
   "format": "simpit-profile",
   "version": 1,
   "id": "jet-mig-21bis",
-  "order": 304,
+  "order": 604,
   "cockpit": "jet",
   "name": "MiG-21bis",
   "sim": "dcs",

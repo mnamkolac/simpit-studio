@@ -12,10 +12,10 @@ export const aircraft = {
 
 const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
 export const cockpit = {
-  id: 'jet', order: 3, name: 'Jet cockpit', shortName: 'Jet', title: 'Jet cockpit I/O map',
+  id: 'jet', order: 6, name: 'Jet cockpit', shortName: 'Jet', title: 'Jet cockpit I/O map',
   intro: 'One cockpit for the F/A-18C, F-16C, A-10C, F-4E and MiG-21bis; the Mi-24P uses part of it. Three modules with one board each, and a small one for the throttle. The program on the PC knows what every switch means in the aircraft you fly.',
   rules: [
-    '**One board per module, plus a Pro Micro for the throttle.** Each has its own USB cable, or one board has the cable and the others hang on it.',
+    '**One board per module is enough, plus a Pro Micro for the throttle.** Use more if you like: see Boards. Each has its own USB cable, or one board has the cable and the others hang on it.',
     '**The rest position of every switch has no contact**, as in the P-51D.',
     '**MFD frames are not in here.** Ready-made ones with 20 buttons each work next to this cockpit; the free space on the front module is for them.',
     '**A switch an aircraft doesn\'t have does nothing there.** The list of aircraft says which ones.',

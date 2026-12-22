@@ -1,10 +1,10 @@
 // Game controller inputs: which button or axis each pin is. Numbers belong to pins, not to controls, so adding a switch
 // never moves the bindings that were set up in the sim before.
-import type { Board } from './model';
+import { AXES, type Board } from './model';
 import type { PlacedBoard } from './place';
 import { keysOn } from './place';
 
-export const AXES = ['X', 'Y', 'Z', 'Rx', 'Ry', 'Rz'] as const; // the six every sim and Windows agree on
+export { AXES };
 export const MAX_BUTTONS = 128; // DirectInput
 
 /** Pin id -> its button numbers: one, or two for an encoder header with both lines on one plug */

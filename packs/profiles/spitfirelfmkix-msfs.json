@@ -1,0 +1,41 @@
+{
+  "$schema": "../../schemas/profile.schema.json",
+  "format": "simpit-profile",
+  "version": 1,
+  "id": "spitfirelfmkix-msfs",
+  "order": 202,
+  "cockpit": "spitfirelfmkix",
+  "name": "Any propeller aircraft",
+  "sim": "msfs",
+  "simName": "MSFS 2024",
+  "about": "For any propeller aircraft; MSFS 2024 brings no Spitfire IX of its own. The throttle is a joystick axis, bound in MSFS.",
+  "map": [
+    {"from":"UC","text":"Landing gear handle","acts":["event:GEAR_UP","event:GEAR_DOWN"],"sure":true},
+    {"from":"UC_EMER","text":"Pump the gear down","acts":[null,"event:GEAR_PUMP"],"sure":true},
+    {"from":"FLAPS","to":"event:FLAPS_SET","text":"Flap handle","values":[0,16383],"sure":true},
+    {"from":"MIX","to":"event:MIXTURE_SET","text":"Mixture","values":[0,16383],"sure":true},
+    {"from":"PROP","to":"event:PROP_PITCH1_SET","text":"Propeller lever","scale":[0,16383],"sure":true},
+    {"from":"TRIM_WHEEL","to":"event:ELEVATOR_TRIM_SET","text":"Elevator trim","scale":[-16383,16383],"sure":true},
+    {"from":"RTRIM_WHEEL","to":"event:RUDDER_TRIM_SET","text":"Rudder trim","scale":[-100,100],"sure":true},
+    {"from":"CARB_AIR","to":"event:ANTI_ICE_SET_ENG1","text":"Carburettor heat","values":[0,1],"sure":true},
+    {"from":"RADIATOR","to":"event:COWLFLAP1_SET","text":"Cowl flaps","values":[0,16383],"sure":true},
+    {"from":"MAGNETO0","to":"var:RECIP ENG LEFT MAGNETO:1,bool","text":"Left magneto","values":[0,1],"sure":true},
+    {"from":"MAGNETO1","to":"var:RECIP ENG RIGHT MAGNETO:1,bool","text":"Right magneto","values":[0,1],"sure":true},
+    {"from":"STARTER","to":"event:SET_STARTER1_HELD","text":"Starter","values":[0,1],"sure":true},
+    {"from":"PRIMER_PULL","text":"Primer","acts":[null,"event:ENGINE_PRIMER"],"sure":true},
+    {"from":"FUEL_PUMP","to":"event:ELECT_FUEL_PUMP1_SET","text":"Fuel pump","values":[0,1],"sure":true},
+    {"from":"FUEL_COCK","to":"event:FUEL_SELECTOR_SET","text":"Fuel selector: on = all","values":[0,1],"sure":true},
+    {"from":"DROPTANK_JETT","text":"Drop the tank","acts":[null,"event:RELEASE_DROP_TANK_ALL"],"sure":true},
+    {"from":"PITOT","to":"event:PITOT_HEAT_SET","text":"Pitot heat","values":[0,1],"sure":true},
+    {"from":"DEICER","to":"event:WINDSHIELD_DEICE_SET","text":"Windshield de-ice","values":[0,1],"sure":true},
+    {"from":"NAV_LIGHTS","to":"event:NAV_LIGHTS_SET","text":"Navigation lights","values":[0,1],"sure":true},
+    {"from":"MORSE_UP_MODE","to":"event:STROBES_SET","text":"Strobe lights","values":[1,0,1],"sure":true},
+    {"from":"MORSE_DN_MODE","to":"event:LANDING_LIGHTS_SET","text":"Landing lights","values":[1,0,1],"sure":true},
+    {"from":"ALT_MBAR","text":"Altimeter setting","acts":["event:KOHLSMAN_DEC","event:KOHLSMAN_INC"],"sure":true},
+    {"from":"DI","text":"Directional gyro","acts":["event:GYRO_DRIFT_DEC","event:GYRO_DRIFT_INC"],"sure":true}
+  ],
+  "out": [
+    {"from":"var:GEAR LEFT POSITION,percent over 100","to":"GEAR_DOWN","text":"Gear down","on":[0.99,1.01]},
+    {"from":"var:GEAR TOTAL PCT EXTENDED,percent over 100","to":"GEAR_UP","text":"Gear moving","on":[0.01,0.98]}
+  ]
+}

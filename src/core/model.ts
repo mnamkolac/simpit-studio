@@ -5,6 +5,9 @@ import { type BoardDesign, designBoard } from './design';
 import { type OwnBoard, ownBoardPack } from './own-board';
 
 export type NeedType = Contact['type'];
+/** The six axes every sim and Windows agree on */
+export const AXES = ['X', 'Y', 'Z', 'Rx', 'Ry', 'Rz'] as const;
+export const isAnalog = (n: { type: NeedType }): boolean => n.type === 'an' || n.type === 'ax';
 export interface Pin extends PackPin { index: number }
 /** One way to connect a contact on a board: a single pin or header, or an encoder pair. */
 export interface Choice { id: string; pins: string[]; cost: number }
@@ -19,6 +22,8 @@ export interface Board {
   hid: boolean;
   /** Game controller only: no link to the sim, no outputs */
   hidOnly: boolean;
+  /** So many pots it can report */
+  axes: number;
   /** Where it came from, if it was made in the designer */
   design: BoardDesign | null;
   /** One of the builder's own boards */
@@ -55,6 +60,8 @@ export interface Aircraft {
   needs: Need[];
   need: Map<string, Need>;
   needsOf: Map<string, Need[]>;
+  /** Contacts that only say something together, such as the positions of a selector: contact -> all of them */
+  together: Map<string, string[]>;
 }
 
 export interface Catalog {
@@ -77,15 +84,23 @@ function indexBoard(pack: BoardPack, design: BoardDesign | null = null, own = fa
   const pin = by(pins, p => p.id);
   const cost = (id: string) => pin.get(id)!.caps.length;
   const links = pack.links ?? {};
-  const hid = !!links.usbHid;
+  const hid = !!links.usbHid, hidOnly = hid && !links.usbSerial && !links.rs485, named = pins.filter(p => p.at.on === 'hid' && p.at.axis).length;
   return {
     id: pack.id, pack, pins, pin, hid, design, own,
-    hidOnly: hid && !links.usbSerial && !links.rs485,
+    hidOnly, axes: hidOnly ? named || AXES.length : Infinity,
     pairs: (pack.pairs ?? []).map(p => ({ id: p.join('+'), pins: [...p], cost: p.length === 1 ? 0 : p.reduce((s, x) => s + cost(x), 0) })),
     runs: (pack.runs ?? []).map(r => new RegExp(r)),
   };
 }
 
+function groupsOf(controls: Control[]): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const l of controls.flatMap(c => c.logic ?? [])) if (l.mode === 'position' || l.mode === 'press-when-none') {
+    const all = [...new Set(l.contacts.flatMap(k => out.get(k) ?? [k]))];
+    for (const k of all) out.set(k, all);
+  }
+  return out;
+}
 function indexAircraft(pack: AircraftPack, extra: Slot[] = [], slotOf: Record<string, string> = {}): Aircraft {
   const slots = [...pack.slots, ...extra];
   const need = (c: Contact, control: Control | null): Omit<Need, 'order'> => ({
@@ -98,7 +113,7 @@ function indexAircraft(pack: AircraftPack, extra: Slot[] = [], slotOf: Record<st
   return {
     pack, slots, slot: by(slots, s => s.id), controls: pack.controls, control: by(pack.controls, c => c.id),
     panel: by(pack.panels, p => p.id), zone: by(pack.zones ?? [], z => z.id), needs, need: by(needs, n => n.key),
-    needsOf: new Map(slots.map(s => [s.id, needs.filter(n => n.slot === s.id)])),
+    needsOf: new Map(slots.map(s => [s.id, needs.filter(n => n.slot === s.id)])), together: groupsOf(pack.controls),
   };
 }
 
@@ -129,13 +144,23 @@ export function withOwn(cat: Catalog, own: BoardDesign[] = [], bought: OwnBoard[
 
 export const isMain = (b: Board): boolean => b.pack.role === 'main';
 export const mainBoards = (cat: Catalog): Board[] => cat.boards.filter(isMain);
-/** Boards that may join `first` in a slot: expansions that fit it come first, then every main board. */
-export function secondBoards(cat: Catalog, first: Board): Board[] {
-  return [...cat.boards.filter(b => !isMain(b) && b.pack.expands?.includes(first.id)), ...mainBoards(cat)];
+/** The boards of a slot, in order -> for each the place of the main board whose processor it uses. An expansion joins the nearest
+ *  one before it that it fits and that has none yet. -1 = it can't be there. */
+export function hostsOf(cat: Catalog, ids: string[]): number[] {
+  const hosts: number[] = [];
+  ids.forEach((id, i) => {
+    const b = cat.board.get(id);
+    if (!b) return void hosts.push(-1);
+    if (isMain(b)) return void hosts.push(i);
+    let at = i - 1;
+    while (at >= 0 && (hosts[at] !== at || hosts.includes(at, at + 1) || !b.pack.expands?.includes(ids[at]!))) at--;
+    hosts.push(at);
+  });
+  return hosts;
 }
-export const canBeSecond = (cat: Catalog, first: string, second: string): boolean => {
-  const f = cat.board.get(first);
-  return !!f && secondBoards(cat, f).some(b => b.id === second);
-};
+/** Boards that may join these in a slot: expansions that fit one of them come first, then every main board. */
+export const moreBoards = (cat: Catalog, ids: string[]): Board[] =>
+  (ids.length ? [...cat.boards.filter(b => !isMain(b) && hostsOf(cat, [...ids, b.id]).at(-1)! >= 0), ...mainBoards(cat)] : mainBoards(cat));
+export const canJoin = (cat: Catalog, ids: string[]): boolean => !hostsOf(cat, ids).includes(-1);
 export const presetOf = (cat: Catalog, id: string | null | undefined): Preset | null =>
   cat.aircraft.pack.presets?.find(p => p.id === id) ?? null;

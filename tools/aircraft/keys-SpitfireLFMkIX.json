@@ -1,0 +1,356 @@
+{
+ "switches": {
+  "SAFETY": {
+   "flip": "Stick › Guns Safety Lever (toggle)"
+  },
+  "BUTTON_LINKED": {
+   "1": "Stick › Fire Machineguns and Cannons"
+  },
+  "WHEEL_BRAKES": {
+   "axis": "Axis Commands › Wheel Brakes (analog)"
+  },
+  "ALT_MBAR": {
+   "dec": "Front Dash › Altimeter Set Pressure - decrease",
+   "inc": "Front Dash › Altimeter Set Pressure - increase"
+  },
+  "DI": {
+   "dec": "Front Dash › Directional Gyro Course - decrease",
+   "inc": "Front Dash › Directional Gyro Course - increase"
+  },
+  "FUEL_GAUGE": {
+   "1": "Front Dash › Show Fuel Contents"
+  },
+  "NAV_LIGHTS": {
+   "0": "Front Dash › Nav. Lights OFF",
+   "1": "Front Dash › Nav. Lights ON"
+  },
+  "FLAPS": {
+   "0": "Flight Control › Flaps RETRACT",
+   "1": "Flight Control › Flaps EXTEND"
+  },
+  "UC_BLIND": {
+   "0": "Front Dash › U/C Indicator Blind RAISE",
+   "1": "Front Dash › U/C Indicator Blind DRAW"
+  },
+  "CLK_PINION_PULL": {
+   "0": "Front Dash › Clock Winding/Adjust WINDING",
+   "1": "Front Dash › Clock Winding/Adjust ADJUST"
+  },
+  "CLK_PINION": {
+   "dec": "Front Dash › Clock Winding/Adjust DECREASE",
+   "inc": "Front Dash › Clock Winding/Adjust INCREASE"
+  },
+  "MAGNETO0": {
+   "0": "Engine Controls › Magneto № 1 - off",
+   "1": "Engine Controls › Magneto № 1 - on"
+  },
+  "MAGNETO1": {
+   "0": "Engine Controls › Magneto № 2 - off",
+   "1": "Engine Controls › Magneto № 2 - on"
+  },
+  "BLOWER": {
+   "0": "Engine Controls › Supercharger Mode AUTO",
+   "1": "Engine Controls › Supercharger Mode M.S."
+  },
+  "PITLITE_LH": {
+   "axis": "Axis Commands › LH Dashboard Lamp Brightness (analog)"
+  },
+  "PITLITE_RH": {
+   "axis": "Axis Commands › RH Dashboard Lamp Brightness (analog)"
+  },
+  "STARTER_COVER": {
+   "0": "Engine Controls › Starter, button cover - close",
+   "1": "Engine Controls › Starter, button cover - open"
+  },
+  "STARTER": {
+   "1": "Engine Controls › Starter, button - press"
+  },
+  "BOOSTER_COVER": {
+   "0": "Engine Controls › Booster coil, button cover - close",
+   "1": "Engine Controls › Booster coil, button cover - open"
+  },
+  "BOOSTER": {
+   "1": "Engine Controls › Booster сoil, button - press"
+  },
+  "PRIMER_PULL": {
+   "1": "Engine Controls › Primer"
+  },
+  "TANK_PRS": {
+   "0": "Systems › Fuel Tank Pressure - OFF",
+   "1": "Systems › Fuel Tank Pressure - ON"
+  },
+  "COMPASS_RING": {
+   "dec": "Front Dash › Compass Course - decrease",
+   "inc": "Front Dash › Compass Course - increase"
+  },
+  "GUNSIGHT_RANGE": {
+   "axis": "Axis Commands › Gun Sight Range - axis"
+  },
+  "GUNSIGHT_BASE": {
+   "axis": "Axis Commands › Gun Sight Base - axis"
+  },
+  "GUNSIGHT_TINT": {
+   "0": "Gun Sight › Gun Sight Tint Screen HIDE",
+   "1": "Gun Sight › Gun Sight Tint Screen DRAW"
+  },
+  "GUNSIGHT_SWITCH": {
+   "0": "Gun Sight › Gun Sight Master OFF",
+   "1": "Gun Sight › Gun Sight Master ON"
+  },
+  "GUNSIGHT_DIMMER": {
+   "axis": "Axis Commands › Gun Sight Illumination (analog)"
+  },
+  "TRIM_WHEEL": {
+   "axis": "Axis Commands › Trim Elevator (analog)"
+  },
+  "RTRIM_WHEEL": {
+   "axis": "Axis Commands › Trim Rudder (analog)"
+  },
+  "RCTRL_DIM": {
+   "0": "VHF Radio › Radio Lights Dimmer - BRIGHT pos.",
+   "1": "VHF Radio › Radio Lights Dimmer - DIM pos."
+  },
+  "RCTRL_TLOCK": {
+   "0": "VHF Radio › Radio Mode Switch Locking Lever - UNLOCK pos.",
+   "1": "VHF Radio › Radio Mode Switch Locking Lever - T.LOCK pos."
+  },
+  "RCTRL_T_MODE": {
+   "0": "VHF Radio › Radio Mode - T pos.",
+   "1": "VHF Radio › Radio Mode - R pos."
+  },
+  "BUTTON_BOMB": {
+   "1": "Systems › Drop Bombs"
+  },
+  "PROP": {
+   "axis": "Axis Commands › Engine RPM (analog)"
+  },
+  "MIX": {
+   "0": "Engine Controls › Mixture Control IDLE CUT-OFF",
+   "1": "Engine Controls › Mixture Control RUN"
+  },
+  "UC_DOWN_C": {
+   "0": "Systems › U/C Indicator OFF",
+   "1": "Systems › U/C Indicator ON"
+  },
+  "RADIATOR": {
+   "0": "Systems › Radiator AUTO",
+   "1": "Systems › Radiator OPEN"
+  },
+  "PITOT": {
+   "0": "Systems › Pitot Heating OFF",
+   "1": "Systems › Pitot Heating ON"
+  },
+  "FUEL_PUMP": {
+   "0": "Engine Controls › Fuel Pump OFF",
+   "1": "Engine Controls › Fuel Pump ON"
+  },
+  "CARB_AIR": {
+   "0": "Engine Controls › Carburettor Air Filter OFF",
+   "1": "Engine Controls › Carburettor Air Filter ON"
+  },
+  "DILUTER_COVER": {
+   "0": "Engine Controls › Oil Dilution Button Cover CLOSE",
+   "1": "Engine Controls › Oil Dilution Button Cover OPEN"
+  },
+  "DILUTER": {
+   "1": "Engine Controls › Oil Dilution"
+  },
+  "MS_TEST_COVER": {
+   "0": "Engine Controls › Supercharger Test Button Cover CLOSE",
+   "1": "Engine Controls › Supercharger Test Button Cover OPEN"
+  },
+  "MS_TEST": {
+   "1": "Engine Controls › Supercharger Test"
+  },
+  "RAD_TEST_COVER": {
+   "0": "Engine Controls › Radiator Test Button Cover CLOSE",
+   "1": "Engine Controls › Radiator Test Button Cover OPEN"
+  },
+  "RAD_TEST": {
+   "1": "Engine Controls › Radiator Test"
+  },
+  "DEICER": {
+   "0": "Systems › Widscreen De-Icing OFF",
+   "1": "Systems › Widscreen De-Icing ON"
+  },
+  "UC_EMER": {
+   "1": "Systems › Undercarriage Emergency Release"
+  },
+  "WOBBLE_PUMP": {
+   "1": "Engine Controls › Opeate Wobble Type Fuel Pump"
+  },
+  "UC": {
+   "0": "Systems › Undercarriage UP",
+   "1": "Systems › Undercarriage DOWN"
+  },
+  "MORSE_UP_MODE": {
+   "0": "Radio › ID Upward Lamp, mode - STEADY",
+   "1": "Radio › ID Upward Lamp, mode - OFF",
+   "2": "Radio › ID Upward Lamp, mode - MORSE"
+  },
+  "MORSE_DN_MODE": {
+   "0": "Radio › ID Downward Lamp, mode - STEADY",
+   "1": "Radio › ID Downward Lamp, mode - OFF",
+   "2": "Radio › ID Downward Lamp, mode - MORSE"
+  },
+  "MORSE_KEY": {
+   "1": "Radio › ID Operate Morse Key - press"
+  },
+  "IFF_B": {
+   "0": "IFF › I.F.F. Circuit B OFF",
+   "1": "IFF › I.F.F. Circuit B ON"
+  },
+  "IFF_D": {
+   "0": "IFF › I.F.F. Circuit D OFF",
+   "1": "IFF › I.F.F. Circuit D ON"
+  },
+  "IFF_COVER": {
+   "0": "IFF › I.F.F. Cover CLOSE",
+   "1": "IFF › I.F.F. Cover OPEN"
+  },
+  "IFF_0": {
+   "1": "IFF › I.F.F. Detonate Button 1"
+  },
+  "IFF_1": {
+   "1": "IFF › I.F.F. Detonate Button 2"
+  },
+  "FUEL_COCK": {
+   "0": "Engine Controls › Main Fuel Cock OFF",
+   "1": "Engine Controls › Main Fuel Cock ON"
+  },
+  "DROPTANK_COCK": {
+   "0": "Engine Controls › Drop Tank Fuel Cock OFF",
+   "1": "Engine Controls › Drop Tank Fuel Cock ON"
+  },
+  "DROPTANK_JETT": {
+   "1": "Systems › Jettison Drop Tank"
+  },
+  "HATCH": {
+   "0": "Systems › Canopy CLOSE",
+   "1": "Systems › Canopy OPEN"
+  },
+  "HATCH_JETTISON": {
+   "1": "Systems › Jettison Canopy"
+  },
+  "SIDE_DOOR": {
+   "0": "Systems › Side Door CLOSE",
+   "1": "Systems › Side Door OPEN"
+  }
+ },
+ "names": [
+  "Axis Commands › Engine RPM (analog)",
+  "Axis Commands › Gun Sight Base - axis",
+  "Axis Commands › Gun Sight Illumination (analog)",
+  "Axis Commands › Gun Sight Range - axis",
+  "Axis Commands › LH Dashboard Lamp Brightness (analog)",
+  "Axis Commands › RH Dashboard Lamp Brightness (analog)",
+  "Axis Commands › Throttle (analog)",
+  "Axis Commands › Trim Elevator (analog)",
+  "Axis Commands › Trim Rudder (analog)",
+  "Axis Commands › Wheel Brakes (analog)",
+  "Engine Controls › Booster coil, button cover - close",
+  "Engine Controls › Booster coil, button cover - open",
+  "Engine Controls › Booster сoil, button - press",
+  "Engine Controls › Carburettor Air Filter OFF",
+  "Engine Controls › Carburettor Air Filter ON",
+  "Engine Controls › Drop Tank Fuel Cock OFF",
+  "Engine Controls › Drop Tank Fuel Cock ON",
+  "Engine Controls › Fuel Pump OFF",
+  "Engine Controls › Fuel Pump ON",
+  "Engine Controls › Magneto № 1 - off",
+  "Engine Controls › Magneto № 1 - on",
+  "Engine Controls › Magneto № 2 - off",
+  "Engine Controls › Magneto № 2 - on",
+  "Engine Controls › Main Fuel Cock OFF",
+  "Engine Controls › Main Fuel Cock ON",
+  "Engine Controls › Mixture Control IDLE CUT-OFF",
+  "Engine Controls › Mixture Control RUN",
+  "Engine Controls › Oil Dilution",
+  "Engine Controls › Oil Dilution Button Cover CLOSE",
+  "Engine Controls › Oil Dilution Button Cover OPEN",
+  "Engine Controls › Opeate Wobble Type Fuel Pump",
+  "Engine Controls › Primer",
+  "Engine Controls › Radiator Test",
+  "Engine Controls › Radiator Test Button Cover CLOSE",
+  "Engine Controls › Radiator Test Button Cover OPEN",
+  "Engine Controls › Starter, button - press",
+  "Engine Controls › Starter, button cover - close",
+  "Engine Controls › Starter, button cover - open",
+  "Engine Controls › Supercharger Mode AUTO",
+  "Engine Controls › Supercharger Mode M.S.",
+  "Engine Controls › Supercharger Test",
+  "Engine Controls › Supercharger Test Button Cover CLOSE",
+  "Engine Controls › Supercharger Test Button Cover OPEN",
+  "Flight Control › Flaps EXTEND",
+  "Flight Control › Flaps RETRACT",
+  "Front Dash › Altimeter Set Pressure - decrease",
+  "Front Dash › Altimeter Set Pressure - increase",
+  "Front Dash › Clock Winding/Adjust ADJUST",
+  "Front Dash › Clock Winding/Adjust DECREASE",
+  "Front Dash › Clock Winding/Adjust INCREASE",
+  "Front Dash › Clock Winding/Adjust WINDING",
+  "Front Dash › Compass Course - decrease",
+  "Front Dash › Compass Course - increase",
+  "Front Dash › Directional Gyro Course - decrease",
+  "Front Dash › Directional Gyro Course - increase",
+  "Front Dash › Nav. Lights OFF",
+  "Front Dash › Nav. Lights ON",
+  "Front Dash › Show Fuel Contents",
+  "Front Dash › U/C Indicator Blind DRAW",
+  "Front Dash › U/C Indicator Blind RAISE",
+  "Gun Sight › Gun Sight Master OFF",
+  "Gun Sight › Gun Sight Master ON",
+  "Gun Sight › Gun Sight Tint Screen DRAW",
+  "Gun Sight › Gun Sight Tint Screen HIDE",
+  "IFF › I.F.F. Circuit B OFF",
+  "IFF › I.F.F. Circuit B ON",
+  "IFF › I.F.F. Circuit D OFF",
+  "IFF › I.F.F. Circuit D ON",
+  "IFF › I.F.F. Cover CLOSE",
+  "IFF › I.F.F. Cover OPEN",
+  "IFF › I.F.F. Detonate Button 1",
+  "IFF › I.F.F. Detonate Button 2",
+  "Radio › ID Downward Lamp, mode - MORSE",
+  "Radio › ID Downward Lamp, mode - OFF",
+  "Radio › ID Downward Lamp, mode - STEADY",
+  "Radio › ID Operate Morse Key - press",
+  "Radio › ID Upward Lamp, mode - MORSE",
+  "Radio › ID Upward Lamp, mode - OFF",
+  "Radio › ID Upward Lamp, mode - STEADY",
+  "Stick › Fire Machineguns and Cannons",
+  "Stick › Guns Safety Lever (toggle)",
+  "Systems › Canopy CLOSE",
+  "Systems › Canopy OPEN",
+  "Systems › Drop Bombs",
+  "Systems › Fuel Tank Pressure - OFF",
+  "Systems › Fuel Tank Pressure - ON",
+  "Systems › Jettison Canopy",
+  "Systems › Jettison Drop Tank",
+  "Systems › Oxygen Valve - close",
+  "Systems › Oxygen Valve - open",
+  "Systems › Pitot Heating OFF",
+  "Systems › Pitot Heating ON",
+  "Systems › Radiator AUTO",
+  "Systems › Radiator OPEN",
+  "Systems › Side Door CLOSE",
+  "Systems › Side Door OPEN",
+  "Systems › U/C Indicator OFF",
+  "Systems › U/C Indicator ON",
+  "Systems › Undercarriage DOWN",
+  "Systems › Undercarriage Emergency Release",
+  "Systems › Undercarriage UP",
+  "Systems › Widscreen De-Icing OFF",
+  "Systems › Widscreen De-Icing ON",
+  "VHF Radio › Radio Channel A",
+  "VHF Radio › Radio Channel B",
+  "VHF Radio › Radio Channel C",
+  "VHF Radio › Radio Channel D",
+  "VHF Radio › Radio Lights Dimmer - BRIGHT pos.",
+  "VHF Radio › Radio Lights Dimmer - DIM pos.",
+  "VHF Radio › Radio Mode - R pos.",
+  "VHF Radio › Radio Mode - REM pos.",
+  "VHF Radio › Radio Mode - T pos.",
+  "VHF Radio › Radio Mode Switch Locking Lever - T.LOCK pos.",
+  "VHF Radio › Radio Mode Switch Locking Lever - UNLOCK pos."
+ ]
+}

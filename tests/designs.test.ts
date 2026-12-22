@@ -1,15 +1,16 @@
 // The board designer: whatever somebody clicks together must be a sound board, and the expander advice must hold.
+import { whyNot } from '../src/core/describe';
 import { describe, expect, it } from 'vitest';
 import { type BoardDesign, busPins, chipNets, designBoard, designProblems, fitBase, jobsOf, partsOf, resize } from '../src/core/design';
 import { customise, fewestExpanders, fitOf, startFrom } from '../src/core/fit';
 import { AXES, axesOf, buttonsOf, restButton } from '../src/core/hid';
 import { buildJobs } from '../src/core/jobs';
-import { withOwn } from '../src/core/model';
+import { withOwn, withAircraft } from '../src/core/model';
 import { place } from '../src/core/place';
 import { addDesign, boardIds, emptyProject, loadProject, presetProject, removeDesign, resetSlot, saveProject, setFirstBoard, setOverride, updateDesign } from '../src/core/project';
 import { validBoardDesign, validBoardPack, validProject } from '../src/generated/validators';
 import { setField } from '../src/ui/designer';
-import { boardPacks, catalog, designs, random } from './packs';
+import { boardPacks, catalog, designs, random, json } from './packs';
 import { soundBoard } from './sound-board';
 
 const cat = catalog(), base = (d: BoardDesign) => boardPacks.find(b => b.id === d.base)!;
@@ -151,4 +152,16 @@ describe('button and axis numbers', () => {
     expect(jobs('bu0836x', 'F').rests).toEqual([]);
     expect(restButton(cat.board.get('button-box-56')!, 100)).toBeNull();
   });
+});
+
+it('a joystick board takes no more pots than it has axes, and says so', () => {
+  const cat = withAircraft(catalog(), json('packs/aircraft/jet.json')), boards = cat.boards.filter(b => b.hidOnly && b.pins.some(p => p.caps.includes('an')));
+  expect(boards.map(b => b.axes).every(n => n === 6 || n === 8)).toBe(true);
+  let refused = 0;
+  for (const b of boards) for (const s of cat.aircraft.slots) {
+    const project = setFirstBoard(cat, emptyProject(cat, null), s.id, b.id), placed = place(cat, project), pots = cat.aircraft.needsOf.get(s.id)!.filter(n => n.type === 'an' || n.type === 'ax');
+    expect(pots.filter(n => placed.result.get(n.key)!.status === 'placed').length).toBeLessThanOrEqual(b.axes);
+    for (const n of pots) if (placed.result.get(n.key)!.status === 'full') { refused++; expect(whyNot({ cat, project, placed }, n)).toMatch(/all \d axes|no free analog input/); }
+  }
+  expect(refused).toBeGreaterThan(0);
 });
