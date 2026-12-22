@@ -5,7 +5,7 @@
 Pick boards, place every cockpit control on a pin, get ready-to-flash firmware and wiring sheets.
 Three cockpits so far: the P-51D, a general warbird and a general jet. They fly DCS, X-Plane 12 and MSFS 2024. Other aircraft, boards and sims plug in as data packs or target plug-ins.
 
-Status: M1 to M6 are done. **Nothing has run on real hardware or with a running sim yet**; the firmware runs on simulated boards and the PC link against stand-in sims.
+Status: **Nothing has run on real hardware or with a running sim yet**; the firmware runs on simulated boards and the PC link against stand-in sims.
 
 ## Aircraft
 
