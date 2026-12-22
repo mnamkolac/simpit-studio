@@ -25,7 +25,10 @@ for (const [file, name] of Object.entries(SCHEMAS)) {
   const ts = await compile({ ...schema, title: name, $id: undefined }, name, { bannerComment: `// Generated from schemas/${file}.schema.json. Do not edit.`, additionalProperties: true });
   await writeFile(new URL(`${file}.d.ts`, out), ts);
 }
-await writeFile(new URL('validators.js', out), '// Generated from schemas/. Do not edit.\n' + standalone.default(ajv, names));
+// Ajv asks for its text length helper with require(), which a browser doesn't have. It counts characters, not UTF-16 units.
+const code = standalone.default(ajv, names).replaceAll('require("ajv/dist/runtime/ucs2length").default', '(t => [...t].length)');
+if (/\brequire\(/.test(code)) throw new Error('The validators need another helper of Ajv: put it in here.');
+await writeFile(new URL('validators.js', out), '// Generated from schemas/. Do not edit.\n' + code);
 await writeFile(new URL('validators.d.ts', out), `// Generated. Do not edit.
 export interface Issue { instancePath: string; message?: string }
 export interface Validator { (data: unknown): boolean; errors?: Issue[] | null }

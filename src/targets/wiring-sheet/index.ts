@@ -56,6 +56,7 @@ const page = (project: ProjectJob, jobs: BoardJob[]) => document(jobs.length ===
 export const target: Target = {
   id: 'wiring-sheet', name: 'Wiring sheet', sheet: true,
   about: 'Every connector, pin by pin: the control, the position, and what the wire needs.',
+  task: { title: 'Wire the switches', text: "Which wire goes to which pin, board by board. Print it and take it to the workbench.", order: 2 },
   supports: () => true,
   check: () => [],
   generate: (j, project): GeneratedFile[] => [{ path: `wiring-${j.name}.html`, text: page(project, [j]) }],

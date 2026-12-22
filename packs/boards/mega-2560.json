@@ -4,6 +4,7 @@
   "version": 1,
   "id": "mega-2560",
   "order": 13,
+  "suggest": 3,
   "menu": "Arduino boards",
   "label": "Arduino Mega 2560 · 5 V",
   "short": "Mega",

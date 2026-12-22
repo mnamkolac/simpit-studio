@@ -24,4 +24,4 @@ let store: Storage | null = null;
 try { store = localStorage; } catch { /* blocked: choices last until the page closes */ }
 
 const pc = windowsPc(), menu = aircraft.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-startApp(document.getElementById('app')!, buildCatalog(menu[0]!, boards, designs), store, [dcsBios, link, joystick, wiring, bindings, parts], { packs: menu, importers: [dcsBiosList], profiles, sims: simInfos(dcsBiosList), ...(pc ? { workshop: pc.workshop } : {}), live: { ...(pc ? { io: pc.io } : {}), map: jobs => { const f = build(link, jobs).shared.find(x => x.path.endsWith('simpit-link.json')); return f ? JSON.parse(f.text) : null; } } });
+startApp(document.getElementById('app')!, buildCatalog(menu[0]!, boards, designs), store, [dcsBios, link, joystick, wiring, bindings, parts], { guide: true, packs: menu, importers: [dcsBiosList], profiles, sims: simInfos(dcsBiosList), ...(pc ? { workshop: pc.workshop } : {}), live: { ...(pc ? { io: pc.io } : {}), map: jobs => { const f = build(link, jobs).shared.find(x => x.path.endsWith('simpit-link.json')); return f ? JSON.parse(f.text) : null; } } });

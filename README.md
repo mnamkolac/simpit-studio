@@ -7,6 +7,16 @@ Three cockpits so far: the P-51D, a general warbird and a general jet. They fly 
 
 Status: **Nothing has run on real hardware or with a running sim yet**; the firmware runs on simulated boards and the PC link against stand-in sims.
 
+## Finding your way
+
+The start page offers a ready cockpit, your own, or an example to play with. Then four steps, one at a time:
+1. **Cockpit:** pick one. Click a switch to see what it does and where its wires go.
+2. **Boards:** boards you can buy are suggested so that everything fits. Change any of them.
+3. **Try it:** click the switches in the drawing and see what the sim would get. No hardware needed.
+4. **Build it:** parts list, wiring sheets, firmware, in that order.
+
+**Everything** (top right) is the full page: pin tables, board designer, rules, aircraft editor. The sections below describe that page. Both work on the same setup, so you can switch at any time.
+
 ## Aircraft
 
 The menu at the top switches between aircraft; each keeps its own setup. "Import an aircraft" reads a DCS-BIOS control list (`Saved Games\DCS\Scripts\DCS-BIOS\doc\json`) and gives a panel-by-panel list, wiring and firmware for it, without drawings. To build one in for good: `node tools/import-aircraft.mjs "<list>.json" "<name>"`. Under Boards, panels can be moved to other boards.

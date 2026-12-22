@@ -20,6 +20,10 @@ export interface Target {
   mainBoard?: boolean;
   /** One line about this board's part in the whole */
   says?(job: BoardJob, project: ProjectJob): string;
+  /** For the guided page: what to do with it, in plain words. Sheets below 3 come before the firmware, those above it after. */
+  task?: { title: string; text: string; order: number };
+  /** Works only while this app runs on the PC */
+  pcProgram?: boolean;
   /** Files are pages to print, not firmware */
   sheet?: boolean;
   check(job: BoardJob, project: ProjectJob): Problem[];

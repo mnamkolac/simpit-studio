@@ -61,6 +61,7 @@ function page(project: ProjectJob, jobs: BoardJob[]): string {
 export const target: Target = {
   id: 'parts-list', name: 'Parts list', sheet: true,
   about: 'What to buy: switches by type, encoders, potentiometers, lamps and boards, for the whole cockpit and for each module.',
+  task: { title: 'Get the parts', text: "Everything to buy: switches by type, dials, lamps and boards, for the whole cockpit and for each module.", order: 1 },
   supports: j => j.boards.some(b => b.used.size > 0),
   check: () => [],
   generate: (j, project): GeneratedFile[] => [{ path: `parts-${j.name}.html`, text: page(project, [j]) }],

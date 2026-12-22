@@ -152,6 +152,7 @@
       ]
     },
     "order": { "type": "integer", "description": "Place in the board menus" },
+    "suggest": { "type": "integer", "description": "Only for boards sold ready-made: the order in which the app suggests them to somebody who has none yet" },
     "menu": { "type": "string", "description": "Heading in the board menus" },
     "about": { "type": "string", "description": "One line for the rules section. **bold** is allowed." },
     "runs": { "type": "array", "items": { "type": "string" }, "description": "Patterns of pin ids that may be shortened to a range on tags: A2–A5" }

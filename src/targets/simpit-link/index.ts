@@ -95,6 +95,8 @@ export const target: Target = {
   id: 'simpit-link',
   name: 'Universal firmware',
   about: 'One firmware for every sim: the boards only report their switches, and the SimPit Link program on the PC translates for the sim you fly. No library is needed.',
+  task: { title: 'For every sim', text: "DCS, X-Plane and MSFS with the same firmware. This app runs on the PC while you fly and translates.", order: 2 },
+  pcProgram: true,
   group: 'sketch',
   mainBoard: true,
   supports: canLink,

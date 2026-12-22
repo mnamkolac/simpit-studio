@@ -37,6 +37,7 @@ const page = (project: ProjectJob, jobs: BoardJob[]) => document(jobs.length ===
 export const target: Target = {
   id: 'bindings-sheet', name: 'Binding sheet', sheet: true,
   about: 'For boards that are a game controller: which button or axis each control is, and what to bind it to.',
+  task: { title: 'Set up the joystick inputs', text: "Some controls reach the sim as a joystick. This sheet says which button or axis is which, to set in the sim's own controls.", order: 4 },
   supports: j => j.asHid.length > 0,
   check: () => [],
   generate: (j, project): GeneratedFile[] => [{ path: `bindings-${j.name}.html`, text: page(project, [j]) }],

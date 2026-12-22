@@ -5,6 +5,7 @@
   "id": "pro-micro",
   "aliases": ["Pro Micro"],
   "order": 3,
+  "suggest": 1,
   "menu": "Arduino boards",
   "label": "Pro Micro · 5 V",
   "short": "Pro Micro",

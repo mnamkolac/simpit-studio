@@ -4,6 +4,7 @@
   "version": 1,
   "id": "nano",
   "order": 11,
+  "suggest": 2,
   "menu": "Arduino boards",
   "label": "Arduino Nano · 5 V",
   "short": "Nano",

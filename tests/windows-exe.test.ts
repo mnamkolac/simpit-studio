@@ -21,8 +21,9 @@ const short = (n: string) => n.replace(/^\w+:/, '');
 
 describe.skipIf(!EXE)('the Windows app', () => {
   const dcs = new PaperDcs('P-51D-30-NA', 'p-51d'), xplane = new PaperXPlane(), msfs = new PaperMsfs(), closers: (() => void)[] = [];
+  let lost = 0; // answers that never came: a page that is still loading drops what it was asked
   let app: ChildProcess, call: (js: string) => Promise<any>;
-  const until = async (js: string, ms = 15_000) => { const end = Date.now() + ms; let got; while (!(got = await call(js)) && Date.now() < end) await wait(100); return got; };
+  const until = async (js: string, ms = 15_000) => { const end = Date.now() + ms; let got; while (!(got = await Promise.race([call(js), wait(3000).then(() => void lost++)])) && Date.now() < end) await wait(100); return got; };
   const start = () => call(`(() => { const f = document.querySelector('#flyhost'), c = f.querySelector('[data-live=screen]'); if (!c.checked) c.click(); f.querySelector('[data-live=start]').click(); })()`);
   const stop = () => call(`document.querySelector('#flyhost [data-live=stop]').click()`);
 
@@ -67,9 +68,10 @@ describe.skipIf(!EXE)('the Windows app', () => {
     let n = 0;
     call = expression => new Promise((ok, no) => { const id = ++n; open.set(id, m => (m.result?.exceptionDetails ? no(new Error(JSON.stringify(m.result.exceptionDetails).slice(0, 600))) : ok(m.result?.result?.value))); line.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
     closers.push(() => line.close());
-    expect(await until(`!!document.querySelector('#flyhost [data-live=start]')`)).toBe(true);
+    expect(await until(`document.querySelectorAll('#step-start .pick').length`)).toBe(3); // the start page; the tests below use the full page
+    expect(await until(`(location.hash = '#/all', !!document.querySelector('#flyhost [data-live=start]'))`)).toBe(true);
   }, 60_000);
-  afterAll(() => { for (const c of closers.reverse()) c(); });
+  afterAll(() => { for (const c of closers.reverse()) c(); if (lost) console.log('questions without an answer:', lost); });
 
   it('sends the switches of the P-51D to DCS, and hears it', async () => {
     dcs.on = true;

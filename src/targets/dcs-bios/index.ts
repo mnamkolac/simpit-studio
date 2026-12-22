@@ -179,6 +179,7 @@ export const target: Target = {
   id: 'dcs-bios',
   name: 'DCS-BIOS',
   about: `Arduino sketches, one folder per board. Flash them with the Arduino IDE and the library ${LIB}.`,
+  task: { title: 'For DCS only', text: "The boards talk to DCS-BIOS, a free add-on that runs inside DCS.", order: 1 },
   sims: ['dcs'],
   group: 'sketch',
   supports: j => j.main.board.pack.targets.includes('dcs-bios') && !j.main.board.hidOnly,

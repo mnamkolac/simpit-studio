@@ -23,20 +23,22 @@ import type { Target } from '../targets/types';
 import type { Profile } from '../core/profile';
 import type { Editor } from './profiles';
 import type { Volts } from '../core/size';
+import type { Stage } from './guide';
 
-export interface AircraftEntry { id: string; name: string; imported: boolean }
+/** `picture`, `second`: drawings of it; `about`: its size and what it can fly */
+export interface AircraftEntry { id: string; name: string; imported: boolean; picture?: string; second?: string; about?: string }
 
-export interface View extends Job { packs: Catalog; packVersion: number; profiles: Profile[]; maker: MakerView | null; /** The Fly section draws itself into #flyhost */ fly: boolean; /** So does compiling and uploading, into #shophost: only in the Windows app */ shop: boolean; editor: Editor | null; /** Kinds of firmware to choose from */ ways: Target[]; /** Just removed, for Undo */ removed: AircraftPack | null; volts: Record<string, Volts>; mode: TagMode; selected: string | null; open: boolean; message: string; canUndo: boolean; at: 'boards' | 'designer' | 'aircraft'; library: AircraftEntry[]; importHelp: string; find: string; sheet: string; csvMessage: string; outputs: Output[]; jobs: ProjectJob; outputMessage: string; outputAt: string }
+export interface View extends Job { /** null: only the whole page */ stage: Stage | null; /** The drawing shown in a step */ zone: string; /** Name of the cockpit somebody already worked on */ known: string; /** Names of the sims */ sims: string[]; packs: Catalog; packVersion: number; profiles: Profile[]; maker: MakerView | null; /** The Fly section draws itself into #flyhost */ fly: boolean; /** So does compiling and uploading, into #shophost: only in the Windows app */ shop: boolean; editor: Editor | null; /** Kinds of firmware to choose from */ ways: Target[]; /** Just removed, for Undo */ removed: AircraftPack | null; volts: Record<string, Volts>; mode: TagMode; selected: string | null; open: boolean; message: string; canUndo: boolean; at: 'boards' | 'designer' | 'aircraft'; library: AircraftEntry[]; importHelp: string; find: string; sheet: string; csvMessage: string; outputs: Output[]; jobs: ProjectJob; outputMessage: string; outputAt: string }
 export type T = TemplateResult | typeof nothing;
 export interface MakerView { on: boolean; view(): T }
 
 const STATUS: Record<string, string> = { mechanical: 'Mechanical only', 'not-simulated': 'Not simulated in ', 'no-pin': 'No pin left', implied: 'No contact (implied)' };
-const statusText = (v: Job, c: Control) => (STATUS[c.status] ?? '') + (c.status === 'not-simulated' ? v.cat.aircraft.pack.sim.name : '');
+export const statusText = (v: Job, c: Control) => (STATUS[c.status] ?? '') + (c.status === 'not-simulated' ? v.cat.aircraft.pack.sim.name : '');
 const presetName = (v: Job) => presetOf(v.cat, v.project.preset)?.name ?? null;
 /** Pack texts may use **bold**. */
 const rich = (t = '') => t.split('**').map((x, i) => (i % 2 ? html`<b>${x}</b>` : x));
 export const badge = (slot: Slot, t: string) => html`<span class="bd" style="background:${slot.color};color:${slot.ink}">${t}</span>`;
-const whereOf = (v: Job, c: Control) => {
+export const whereOf = (v: Job, c: Control) => {
   const p = v.cat.aircraft.panel.get(c.panel)!, z = v.cat.aircraft.zone.get(p.zone ?? '');
   return z ? `${z.name} · ${p.name}` : p.name;
 };
@@ -44,11 +46,11 @@ const whereOf = (v: Job, c: Control) => {
 // ------------------------------------------------------------------ board menus
 export const option = (value: string, label: string) => html`<option value=${value}>${label}</option>`;
 /** Boards under their headings, in menu order */
-const grouped = (list: Board[], name: (b: Board) => string) => [...new Set(list.map(b => b.pack.menu ?? 'Other boards'))].map(m =>
+export const grouped = (list: Board[], name: (b: Board) => string) => [...new Set(list.map(b => b.pack.menu ?? 'Other boards'))].map(m =>
   html`<optgroup label=${m}>${list.filter(b => (b.pack.menu ?? 'Other boards') === m).map(b => option(b.id, name(b)))}</optgroup>`);
 const firstMenu = (v: Job, slot: Slot) => html`<select class="kind" data-slot=${slot.id} data-v=${boardIds(v.project, slot.id)[0] ?? ''} aria-label="Board for ${slot.name}">
   ${option('', 'No board')}${grouped(mainBoards(v.cat), b => b.pack.label)}</select>`;
-const secondMenu = (v: Job, slot: Slot, name: (b: Board) => string) => {
+export const secondMenu = (v: Job, slot: Slot, name: (b: Board) => string) => {
   const [first, second] = boardIds(v.project, slot.id);
   return html`<select class="kind2" data-slot=${slot.id} data-v=${second ?? ''} aria-label="Second board for ${slot.name}">
     ${option('', 'none')}${grouped(secondBoards(v.cat, v.cat.board.get(first!)!), name)}</select>`;
@@ -179,17 +181,24 @@ function contactRows(v: Job, n: Need, hints: boolean): T {
     : html`<tr><td><span class="bd nob">${r.status === 'off' ? 'off' : 'no pin'}</span></td><td>${n.text}<br><span class="muted">${whyNot(v, n)}</span></td><td><code>${linkOf(n, r)}</code></td></tr>`}
     <tr class="ov"><td colspan="3">${pinMenu(v, n)}${hint ? html`<p class="hint">${hint}</p>` : nothing}</td></tr>`;
 }
+/** Every contact with its pin, and a menu to change it */
+export function pinsOf(v: View, c: Control): T {
+  const needs = needsOf(v, c), slot = slotOfControl(v, c);
+  const full = needs.length > 0 && (c.status === 'wired' || needs.some(n => isPlaced(resultOf(v, n))));
+  return html`${full ? html`<table><tbody>${needs.map(n => contactRows(v, n, !!slot && !asPreset(v.cat, v.project, slot)))}</tbody></table>`
+    : html`<p><b>${statusText(v, c)}</b></p>${c.signals?.length ? html`<p><code>${c.signals.join(', ')}</code></p>` : nothing}
+      ${needs.length ? html`<table><tbody>${needs.map(n => html`<tr class="ov"><td colspan="3">${pinMenu(v, n)}</td></tr>`)}</tbody></table>` : nothing}`}`;
+}
 function inspector(v: View): T {
   const c = v.cat.aircraft.control.get(v.selected ?? '');
   if (!c) return nothing;
-  const needs = needsOf(v, c), slot = slotOfControl(v, c), note = noteOf(v, c);
-  const full = needs.length > 0 && (c.status === 'wired' || needs.some(n => isPlaced(resultOf(v, n))));
+  const note = noteOf(v, c);
   return html`<h3>${c.label}</h3><div class="w">${whereOf(v, c)}</div>
-    ${full ? html`<table><tbody>${needs.map(n => contactRows(v, n, !!slot && !asPreset(v.cat, v.project, slot)))}</tbody></table>`
-    : html`<p><b>${statusText(v, c)}</b></p>${c.signals?.length ? html`<p><code>${c.signals.join(', ')}</code></p>` : nothing}
-      ${needs.length ? html`<table><tbody>${needs.map(n => html`<tr class="ov"><td colspan="3">${pinMenu(v, n)}</td></tr>`)}</tbody></table>` : nothing}`}
+    ${pinsOf(v, c)}
     ${c.positions ? html`<p><b>Positions:</b> ${c.positions}</p>` : nothing}${note ? html`<p>${note}</p>` : nothing}${inEach(v, c)}`;
 }
+
+export const license = (): T => html`<div class="wrap" id="license">© 2026 mnamkolac. Free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPL 3</a>, without any warranty: an untested prototype, so check everything before you order or flash. <a href="https://github.com/mnamkolac/simpit-studio" target="_blank" rel="noopener">Source code and licenses</a></div>`;
 
 // ------------------------------------------------------------------ the page
 export function page(v: View): T {
@@ -228,6 +237,6 @@ ${v.outputs.length ? html`${firmware(v)}${sheets(v)}` : nothing}
     <li><b>Placement order:</b> encoders first (dedicated encoder headers, then pairs of free 5 V pins), then axes and analog inputs, PWM, lamp and LED outputs, encoder push contacts, and switches last, in panel order. Each takes the plainest free pin that can do the job, so pins that can also read analog or drive PWM stay free longest.</li>
     ${v.cat.boards.filter(b => b.pack.about && v.placed.boards.some(x => x.board === b)).map(b => html`<li>${rich(b.pack.about)}</li>`)}
     <li><b>Overrides</b> beat the automatic placement. Two overrides on one pin are flagged as a conflict; an automatic pin simply moves out of the way.</li></ul></div></section>
-<div class="wrap" id="license">© 2026 mnamkolac. Free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPL 3</a>, without any warranty: an untested prototype, so check everything before you order or flash. <a href="https://github.com/mnamkolac/simpit-studio" target="_blank" rel="noopener">Source code and licenses</a></div>
+${license()}
 <footer><div class="wrap">${rich(pack.texts?.sources)}</div></footer>`;
 }

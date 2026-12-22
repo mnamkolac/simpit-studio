@@ -75,6 +75,10 @@ export function tagSVG(j: Job, c: Control, x: number, y: number, mode: TagMode):
   return emptyChip(x, y, st.includes('full') ? 'no free pin' : 'not on this board', c.id, true);
 }
 
+/** What the switch says right now, while the cockpit is tried on screen */
+export const stateSVG = (id: string, x: number, y: number, t: string, moved: boolean): string =>
+  chip(x, y, t.length * 6.2 + 14, id, moved ? 'fill="#ffd84a"' : `fill="#11150c" stroke="${COLOR.edge}"`, text(x, y + 4.3, t, 12, moved ? '#1c2216' : COLOR.placard, 'middle', 700));
+
 // ------------------------------------------------------------------ notes box and legend
 export function notesSVG(j: Job, box: Notes): string {
   const { x, y, w, lines } = box, slotOf = (id: string) => j.cat.aircraft.slot.get(id)!;

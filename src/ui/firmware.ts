@@ -72,8 +72,14 @@ function card(b: Built, project: ProjectJob, target: Target): T {
     </div><div>${numbers(j)}</div></div></article>`;
 }
 
-export function firmware({ outputs, ways, jobs: project, shop, outputMessage, outputAt }: Shown): T {
+/** One card per board: what is open, settings, numbers, the sketch itself */
+export const cards = (v: Shown, o: Output): T => html`${o.boards.map(b => card(b, v.jobs, o.target))}`;
+export function noFirmware({ outputs, jobs: project }: Shown): T {
   const targets = outputs.filter(o => !o.target.sheet), none = project.jobs.filter(j => !targets.some(o => o.boards.some(b => b.job === j)));
+  return none.length ? html`<p class="note">${none.map(j => `${j.name}: ${j.main.board.pack.short}`).join(', ')}. No firmware needed: ${none.length === 1 ? 'this board is' : 'these boards are'} ready to use. See the binding sheet below.</p>` : nothing;
+}
+export function firmware(v: Shown): T {
+  const { outputs, ways, shop, outputMessage, outputAt } = v, targets = outputs.filter(o => !o.target.sheet);
   return html`<section class="sec" id="firmware"><div class="wrap"><h2>Firmware</h2>
     ${shop ? html`<div id="shophost"></div>` : nothing}
     ${ways.length > 1 ? html`<p class="cfgbar"><label>Kind <select id="firmwareway" data-v=${outputs.find(o => o.target.group)!.target.id}>${ways.map(t => html`<option value=${t.id}>${t.name}</option>`)}</select></label></p>` : nothing}
@@ -85,9 +91,9 @@ export function firmware({ outputs, ways, jobs: project, shop, outputMessage, ou
           <span class="muted">${!o.boards.length ? 'Pick a board above first.' : [ready.length ? `Ready: ${names(ready)}.` : '', open.length ? `Waiting: ${names(open)}, see below.` : ''].join(' ')}</span>
           <span class="muted" aria-live="polite">${message}</span></p>
         ${notes.map(f => html`<p class="note"><b>${f.path.split('/').at(-1)}</b> ${f.note}</p>`)}
-        ${o.boards.map(b => card(b, project, o.target))}`;
+        ${cards(v, o)}`;
     })}
-    ${none.length ? html`<p class="note">${none.map(j => `${j.name}: ${j.main.board.pack.short}`).join(', ')}. No firmware needed: ${none.length === 1 ? 'this board is' : 'these boards are'} ready to use. See the binding sheet below.</p>` : nothing}</div></section>`;
+    ${noFirmware(v)}</div></section>`;
 }
 /** The document the Sheets section shows: a target and one board, or all of them */
 export function sheetOf(outputs: Output[], want: string): { output: Output; file: GeneratedFile; id: string } | null {
@@ -96,6 +102,7 @@ export function sheetOf(outputs: Output[], want: string): { output: Output; file
   const b = output.boards.find(x => x.job.id === job);
   return { output, file: b ? b.files[0]! : output.shared[0]!, id: `${output.target.id}:${b ? b.job.id : ''}` };
 }
+export const sheetPaper = (now: NonNullable<ReturnType<typeof sheetOf>>): T => html`<iframe class="paper" title=${now.output.target.name} .srcdoc=${live(now.file.text)}></iframe>`;
 export function sheets({ outputs, sheet, outputMessage, outputAt }: Shown): T {
   const now = sheetOf(outputs, sheet);
   return html`<section class="sec" id="sheets"><div class="wrap"><h2>Sheets to print</h2>
@@ -103,7 +110,7 @@ export function sheets({ outputs, sheet, outputMessage, outputAt }: Shown): T {
         <option value="${o.target.id}:">${o.target.name}: all boards</option>${o.boards.map(b => html`<option value="${o.target.id}:${b.job.id}">${o.target.name}: ${b.job.name}</option>`)}</optgroup>`)}</select>
         <button class="copy" id="printsheet">Print</button> <button class="lnk" id="savesheet">Save as a file</button>
         <span class="muted" aria-live="polite">${outputAt === 'sheet' ? outputMessage : ''}</span></p>
-      <iframe class="paper" title=${now.output.target.name} .srcdoc=${live(now.file.text)}></iframe>`
+      ${sheetPaper(now)}`
     : html`<p class="muted">Pick a board above first.</p>`}</div></section>`;
 }
 export const zipName = (o: Output, aircraft: string) => `${aircraft}-${o.target.id}.zip`;
