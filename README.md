@@ -2,6 +2,8 @@
 
 **Try it in the browser: https://mnamkolac.github.io/simpit-studio/** Nothing to install; your setup stays in your own browser.
 
+This project was done with extensive help of claude opus 5.6.
+
 Pick boards, place every cockpit control on a pin, get ready-to-flash firmware and wiring sheets.
 Six cockpits so far: the P-51D, Spitfire LF Mk IX, P-47D-40 and F4U-1D, each with its own drawings, a general warbird and a general jet. They fly DCS, X-Plane 12 and MSFS 2024. Other aircraft, boards and sims plug in as data packs or target plug-ins.
 
