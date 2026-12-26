@@ -33,7 +33,7 @@ await sim.open();
 const timer = setInterval(() => sim.tick(performance.now()), 20);
 const end = async code => { clearInterval(timer); sim.close(); keys.close(); process.exit(code); };
 
-console.log('Waiting for DCS. Start a mission and sit in the aircraft: P-51D, Spitfire, P-47D or F4U-1D.\nStand on the ground, engine off. Ctrl+C stops the test.');
+console.log('Waiting for DCS. Start a mission and sit in the aircraft: P-51D, Spitfire, P-47D, F4U-1D or Bf 109 K-4.\nStand on the ground, engine off. Ctrl+C stops the test.');
 let pack = null, told = '';
 while (!pack) {
   await wait(200);

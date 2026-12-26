@@ -1,4 +1,4 @@
-// The aircraft drawn by tools/aircraft: Spitfire, P-47D, F4U-1D, at the level of the P-51D.
+// The aircraft drawn by tools/aircraft: Spitfire, P-47D, F4U-1D, Bf 109 K-4, at the level of the P-51D.
 import { describe, expect, it } from 'vitest';
 import type { AircraftPack } from '../src/generated/aircraft-pack';
 import type { Profile } from '../src/generated/profile';
@@ -14,7 +14,7 @@ import { target as link } from '../src/targets/simpit-link';
 import { build } from '../src/targets/types';
 import { boardPacks, designs, files, json } from './packs';
 
-const IDS = ['spitfirelfmkix', 'p-47d', 'f4u-1d'], profiles: Profile[] = files('packs/profiles').map(json);
+const IDS = ['spitfirelfmkix', 'p-47d', 'f4u-1d', 'bf-109k-4'], profiles: Profile[] = files('packs/profiles').map(json);
 const packOf = (id: string): AircraftPack => json(`packs/aircraft/${id}.json`), of = (id: string) => buildCatalog(packOf(id), boardPacks, designs);
 
 describe.each(IDS)('%s', id => {

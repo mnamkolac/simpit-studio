@@ -45,7 +45,7 @@ await put('THIRD-PARTY-LICENSES.txt', `Parts of SimPit I/O Studio made by others
 
 ${line}\nControl lists\n${line}
 
-The identifiers, numbers and descriptions of the P-51D, Spitfire, P-47D and F4U-1D controls in
+The identifiers, numbers and descriptions of the P-51D, Spitfire, P-47D, F4U-1D and Bf 109 K-4 controls in
 packs/ and tests/fixtures/ come from DCS-BIOS, https://github.com/DCS-Skunkworks/dcs-bios,
 GNU General Public License version 3 (see LICENSE), changed into another format in December 2026.
 

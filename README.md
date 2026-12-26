@@ -5,7 +5,7 @@
 This project was done with extensive help of claude opus 5.6.
 
 Pick boards, place every cockpit control on a pin, get ready-to-flash firmware and wiring sheets.
-Six cockpits so far: the P-51D, Spitfire LF Mk IX, P-47D-40 and F4U-1D, each with its own drawings, a general warbird and a general jet. They fly DCS, X-Plane 12 and MSFS 2024. Other aircraft, boards and sims plug in as data packs or target plug-ins.
+Seven cockpits so far: the P-51D, Spitfire LF Mk IX, P-47D-40, F4U-1D and Bf 109 K-4, each with its own drawings, a general warbird and a general jet. They fly DCS, X-Plane 12 and MSFS 2024. Other aircraft, boards and sims plug in as data packs or target plug-ins.
 
 Status: **Nothing has run on real hardware or with a running sim yet**; the firmware runs on simulated boards and the PC link against stand-in sims.
 
@@ -23,11 +23,13 @@ The start page offers a ready cockpit, your own, or an example to play with. The
 
 The menu at the top switches between aircraft; each keeps its own setup. "Import an aircraft" reads a DCS-BIOS control list (`Saved Games\DCS\Scripts\DCS-BIOS\doc\json`) and gives a panel-by-panel list, wiring and firmware for it, without drawings. To build one in for good: `node tools/import-aircraft.mjs "<list>.json" "<name>"`.
 
-The Spitfire, P-47D and F4U-1D are drawn from the descriptions in `tools/aircraft`; after a change there run `npm run aircraft`. The circuit breakers of the P-47D and F4U-1D are a group of their own. One button resets them all, so their board can be left out.
+The Spitfire, P-47D, F4U-1D and Bf 109 K-4 are drawn from the descriptions in `tools/aircraft`; after a change there run `npm run aircraft`. The circuit breakers of the P-47D and F4U-1D are a group of their own. One button resets them all, so their board can be left out.
+
+The Bf 109 K-4 was made without owning the module. 22 of its switches carry numbers that are assumed; the app marks them, and `npm run test:dcs` checks them. If you own it, please report what it says.
 
 ## Trying an aircraft in DCS without any hardware
 
-`npm run test:dcs`, then sit in the P-51D, Spitfire, P-47D or F4U-1D on the ground with the engine off. It moves every switch over DCS-BIOS, reads back whether it moved, and puts it back. It asks about the few numbers only eyes can check. Jettison, triggers, starter and landing gear are never moved. The result is in `build/dcs-test`.
+`npm run test:dcs`, then sit in the P-51D, Spitfire, P-47D, F4U-1D or Bf 109 K-4 on the ground with the engine off. It moves every switch over DCS-BIOS, reads back whether it moved, and puts it back. It asks about the few numbers only eyes can check. Jettison, triggers, starter and landing gear are never moved. The result is in `build/dcs-test`.
 
 ## Cockpits, profiles and the PC link
 
@@ -66,7 +68,7 @@ Then open `dist/index.html` with a double-click. It is one file and needs no int
 | `npm run setup:arduino` | Once, before the tests: arduino-cli, AVR core, DCS-BIOS and joystick library in `.arduino/`, pinned in `firmware/versions.json` |
 | `npm run test:all` | All tests, nine files at a time, about a minute: the side-by-side comparison with the original page, a build of every sketch, and the boards run on a simulated Pro Micro or Nano |
 | `npm run check` | Types only |
-| `npm run aircraft` | Makes the packs of the Spitfire, P-47D and F4U-1D again from `tools/aircraft` |
+| `npm run aircraft` | Makes the packs of the Spitfire, P-47D, F4U-1D and Bf 109 K-4 again from `tools/aircraft` |
 | `npm run test:dcs` | Tries every switch of an aircraft in the running DCS |
 | `npm run app` | The Windows .exe, a few minutes |
 
@@ -78,6 +80,6 @@ Then open `dist/index.html` with a double-click. It is one file and needs no int
 ## License
 
 © 2026 mnamkolac. [GNU General Public License, version 3](LICENSE): use, change and share it; whoever passes on a changed version shares it under the same license, with its source. No warranty.
-The control lists of the P-51D, Spitfire, P-47D and F4U-1D come from [DCS-BIOS](https://github.com/DCS-Skunkworks/dcs-bios) (GPL 3). Other parts made by others are in THIRD-PARTY-LICENSES.txt.
+The control lists of the P-51D, Spitfire, P-47D, F4U-1D and Bf 109 K-4 come from [DCS-BIOS](https://github.com/DCS-Skunkworks/dcs-bios) (GPL 3). Other parts made by others are in THIRD-PARTY-LICENSES.txt.
 
 Not connected with Eagle Dynamics, Laminar Research, Microsoft or the makers of the aircraft and boards named here.

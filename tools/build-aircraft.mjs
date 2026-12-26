@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { buildAircraft } from './aircraft.mjs';
+import { aircraft as bf109 } from './aircraft/bf109.mjs';
 import { aircraft as f4u } from './aircraft/f4u.mjs';
 import { aircraft as p47 } from './aircraft/p47.mjs';
 import { simProfiles } from './aircraft/sims.mjs';
@@ -16,7 +17,7 @@ const json = name => JSON.parse(readFileSync(join(lists, `${name}.json`), 'utf8'
 const aliases = existsSync(join(lists, 'AircraftAliases.json')) ? json('AircraftAliases') : {}, today = new Date().toISOString().slice(0, 10);
 
 let bad = 0;
-for (const d of [spitfire, p47, f4u]) {
+for (const d of [spitfire, p47, f4u, bf109]) {
   const { pack, errors } = buildAircraft(d, json(d.module), JSON.parse(readFileSync(new URL(`./aircraft/keys-${d.module}.json`, import.meta.url), 'utf8')), today);
   const match = Object.entries(aliases).filter(([, uses]) => uses.includes(d.module)).map(([name]) => name);
   if (errors.length) { bad++; console.log(`${d.name}: not written`); for (const e of errors) console.log(`  ! ${e}`); continue; }

@@ -98,6 +98,17 @@ export const plans = {
     out: { DASH_STALL_WARN: lamps.stall },
     about: ['', ''],
   },
+  'bf-109k-4': {
+    map: {
+      LG_UP: [set(`${X}controls/gear_handle_down`, 'Landing gear up', { values: [null, 0] }), press('event:GEAR_UP', 'Landing gear up')], LG_DOWN: [set(`${X}controls/gear_handle_down`, 'Landing gear down', { values: [null, 1] }), press('event:GEAR_DOWN', 'Landing gear down')], LG_EMG_RLS: r.gearEmergency(),
+      TRIM_WHEEL_UP: [press('cmd:sim/flight_controls/pitch_trim_up', 'Trim nose up'), press('event:ELEV_TRIM_UP', 'Trim nose up')], TRIM_WHEEL_DOWN: [press('cmd:sim/flight_controls/pitch_trim_down', 'Trim nose down'), press('event:ELEV_TRIM_DN', 'Trim nose down')],
+      TAIL_LOCK: r.tailwheel(ON), RADIATOR_MODE: r.cowl(4, 1, 3), MAGNETOS: r.magnetos([0, 1, 2, 3]), STARTER_HNDL: r.starter(), FUEL_PRIMER_PUMP: r.primer(), FUEL_ON_OFF: r.fuelPump(), ORD_EMG_DUMP: r.dropTank('ALL'),
+      BAT_ON_OFF: r.battery(), GEN_ON_OFF: r.generator(), RADIO_ON_OFF: r.avionics(), PIT_HEAT_ON_OFF: r.pitot(), NAV_LIGHTS_ON_OFF: r.nav(ON), L_UV_BRIGHT: r.flood(), R_UV_BRIGHT: r.instrumentLight(),
+      SIGHT_BRIGHT: r.sightLight(), TRG_SAFETY: r.masterArm(ON), CANOPY_OPEN: r.canopy([1, 0]), ALT_PRESS_SET: r.altimeter(),
+    },
+    out: { LANDINGGEARGREENLIGHTLEFT: lamps.gearDown, LANDINGGEARGREENLIGHTRIGHT: lamps.gearDown, FUEL_RESERVE_LAMP: lamps.fuelLow },
+    about: ['The flap buttons do nothing here.', 'The flap buttons do nothing here.'],
+  },
 };
 
 /** The profiles of a pack for both sims */

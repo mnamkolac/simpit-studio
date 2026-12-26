@@ -22,7 +22,7 @@ function made(id: string, way: Way, target: typeof dcsBios) {
   return buildAll(withProject(cat, p), p, target);
 }
 // A board that can't do a thing of its place stays empty, and the next one does the work: nothing to compile there.
-const all = ['spitfirelfmkix', 'p-47d', 'f4u-1d'].flatMap(id => ways.flatMap(([way, t]) => made(id, way, t).boards.filter(b => b.job.boards.some(x => x.used.size)).map(b => ({
+const all = ['spitfirelfmkix', 'p-47d', 'f4u-1d', 'bf-109k-4'].flatMap(id => ways.flatMap(([way, t]) => made(id, way, t).boards.filter(b => b.job.boards.some(x => x.used.size)).map(b => ({
   set: `${id}-${way.replace(' ', '')}-${t.id}`, name: b.job.name, files: b.files, errors: b.problems.filter(p => p.level === 'error').map(p => p.text), ino: b.files.find(f => f.path.endsWith('.ino'))?.path, chip: b.job.main.board.pack.mcu! }))));
 const done: (Compiled | undefined)[] = [];
 

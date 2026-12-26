@@ -4,7 +4,7 @@ import { target as simpitLink } from '../../src/targets/simpit-link';
 import { type Compiled, compile } from './arduino';
 import { warbird } from './reference';
 
-const all = ['spitfirelfmkix', 'p-47d', 'f4u-1d'].flatMap(id => [warbird(id, 'shop'), warbird(id, 'shop', simpitLink)].flatMap((built, n) => built.boards.map(b => ({ set: `${id}-${n ? 'link' : 'direct'}`, name: b.job.name, files: b.files, ino: b.files.find(f => f.path.endsWith('.ino'))!.path, chip: b.job.main.board.pack.mcu! }))));
+const all = ['spitfirelfmkix', 'p-47d', 'f4u-1d', 'bf-109k-4'].flatMap(id => [warbird(id, 'shop'), warbird(id, 'shop', simpitLink)].flatMap((built, n) => built.boards.map(b => ({ set: `${id}-${n ? 'link' : 'direct'}`, name: b.job.name, files: b.files, ino: b.files.find(f => f.path.endsWith('.ino'))!.path, chip: b.job.main.board.pack.mcu! }))));
 let done: Compiled[];
 
 beforeAll(async () => {
@@ -14,7 +14,7 @@ beforeAll(async () => {
   done = out;
 }, 600000);
 
-it('covers all fifteen boards twice', () => expect(all).toHaveLength(30));
+it('covers all nineteen boards twice', () => expect(all).toHaveLength(38));
 it.each(all.map((x, i) => ({ ...x, i })))('$set: $name compiles', ({ i, chip }) => {
   const c = done[i]!;
   expect(c.ok, c.output).toBe(true);

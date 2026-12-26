@@ -17,4 +17,8 @@ export const care = {
     skip: { CANOPY_JETTISON_HANDLES: gone, DROP_LEFT: gone, DROP_RIGHT: gone, ROCKETS_FIRE: shoots, PILOT_DISTRO_STARTER_SWITCH: cranks, PILOT_DISTRO_PRIMER_SWITCH: 'puts fuel into the engine', WING_FOLD: folds, WING_LOCK: folds },
     stands: { GEAR_BRAKE_HANDLE: 'DOWN' },
   },
+  'bf-109k-4': {
+    skip: { JETTISON_CANOPY: gone, ORD_EMG_DUMP: gone, FUEL_JETTISON: 'dumps fuel', MG_TRIGGER: shoots, CANNON_TRIGGER: shoots, BOMB_RLS: shoots, MK108_CHARGE: shoots, FLARE_GUN: shoots, FLARE_GUN_GN: shoots, FLARE_GUN_RD: shoots, FLARE_GUN_WH: shoots, FLARE_GUN_YE: shoots, STARTER_HNDL: cranks, FUEL_PRIMER_PUMP: 'puts fuel into the engine', LG_UP: 'would raise the landing gear', LG_DOWN: 'belongs to the landing gear', LG_EMG_RLS: 'unlocks the landing gear and can\'t be taken back' },
+    stands: {},
+  },
 };

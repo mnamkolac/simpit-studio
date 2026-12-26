@@ -20,7 +20,7 @@ export const breaker = (signal, label, at, o = {}) => ({ kind: 'push', signal, l
 export const knob = (signal, label, at, o = {}) => ({ kind: 'knob', signal, label, at, ...o });
 export const turn = (signal, label, at, o = {}) => ({ kind: 'enc', signal, label, at, ...o });
 export const wheel = (signal, label, at, o = {}) => ({ kind: 'wheel', signal, label, at, r: 44, ...o });
-/** A lever you fly with: a game controller axis where the board can, else DCS-BIOS; without a signal only the former */
+/** A lever you fly with: a game controller axis where the board can, else DCS-BIOS; without a signal only the former. bind null: DCS's own name for it is not known here */
 export const axis = (signal, label, at, bind, o = {}) => ({ kind: 'axis', signal, label, at, bind, ...o });
 /** DCS-BIOS can't reach it: game controller buttons. contacts: [text, binding]; `restBind`: what to bind for the rest position */
 export const joy = (label, at, contacts, o = {}) => ({ kind: 'joy', label, at, contacts, ...o });
@@ -111,8 +111,8 @@ export function buildAircraft(d, list, keys, today) {
       logic.push({ mode: 'encoder', signal: it.signal, contact: k.key, dec: by ? `-${by}` : 'DEC', inc: by ? `+${by}` : 'INC' });
     }
     if (it.kind === 'axis') {
-      if (!names.has(it.bind)) fail(`${it.label}: DCS has no "${it.bind}"`);
-      const k = { key: key(), type: 'ax', text: 'HID axis', slot: board, ...(it.signal ? { signal: it.signal, hid: 'prefer', hidText: `HID axis (${it.signal} unused)` } : { hid: 'only', hidText: 'HID axis (not in DCS-BIOS)' }), binding: it.bind };
+      if (it.bind && !names.has(it.bind)) fail(`${it.label}: DCS has no "${it.bind}"`);
+      const k = { key: key(), type: 'ax', text: 'HID axis', slot: board, ...(it.signal ? { signal: it.signal, hid: 'prefer', hidText: `HID axis (${it.signal} unused)` } : { hid: 'only', hidText: 'HID axis (not in DCS-BIOS)' }), ...(it.bind ? { binding: it.bind } : {}) };
       contacts.push(k);
       if (it.signal) {
         if (use(it.signal, it.label)?.write?.setMax !== 65535) fail(`${it.label}: ${it.signal} is no dial`);

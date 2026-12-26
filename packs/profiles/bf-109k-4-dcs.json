@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/profile.schema.json",
+  "format": "simpit-profile",
+  "version": 1,
+  "id": "bf-109k-4-dcs",
+  "order": 450,
+  "cockpit": "bf-109k-4",
+  "name": "Bf 109 K-4",
+  "sim": "dcs",
+  "simName": "DCS",
+  "match": [
+    "Bf-109K-4"
+  ],
+  "same": true,
+  "about": "The cockpit's own aircraft: every switch goes to DCS under its own name.",
+  "map": [
+
+  ],
+  "out": [
+
+  ]
+}

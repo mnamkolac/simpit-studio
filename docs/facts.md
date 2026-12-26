@@ -111,6 +111,19 @@ Settled in M3 from DCS's own cockpit files (`clickabledata.lua`, key bindings, a
 - X-Plane and MSFS: names already checked for the P-51D and the warbird, for any propeller aircraft. No profile for these three aircraft as add-ons.
 - None of it has met a running DCS yet: `npm run test:dcs`.
 
+## Bf 109 K-4 (26 Dec 2026)
+
+Made without the module, so nothing was read from its files. Sources:
+- Names, kinds and addresses: `Bf-109K-4.lua` of DCS-BIOS, release 0.11.9 of 8 Nov 2026 and the version of 20 Dec 2026, which are the same.
+- Order of the positions of ignition (named in DCS-BIOS), fuel pumps, radiators, radio and bomb fusing: the list of position names Eagle Dynamics posted in 2017 (forum.dcs.world/topic/163584). The fuel pumps are numbered there; for the last three, that 0 is the first one listed is a conclusion.
+- 0 and 1 of most two-way switches: the community key bindings (github.com/Munkwolf/dcs-community-keybinds), which send the same numbers. Vents, kill switch and the breakers are not among them; for the breakers 1 is taken as ON.
+- Which panel things stand on: the DCS manual. Places on a panel are free.
+- `GOV_ON_OFF` and `GOV_AUTO_SWITCH` press the same switch; the first reads argument 62, which belongs to the MK 108 / rockets switch. Only the second is used.
+- [ ] Assumed, to be seen in the cockpit: canopy handle (1 = CLOSED), kill switch (1 = CUT), trigger safety cover (1 = OPEN), both vents (1 = OPEN), ten breakers (1 = ON; the Corsair's are the other way round), and the order of the positions of radiators, radio and bomb fusing.
+- [ ] Flap and trim wheels: DCS-BIOS sends +1 for all four, the community key bindings use -1 for flaps down and nose up. One of each pair may turn the wrong way.
+- [ ] Landing gear buttons: is a short press enough, or must the button stay in?
+- [ ] DCS's own names for its controls menu are not known here, so the binding sheet names none (throttle, wheel brakes).
+
 ## Test in the DCS-BIOS Hub
 
 `npm run test:dcs` does all of this by itself and asks what only eyes can see. By hand:

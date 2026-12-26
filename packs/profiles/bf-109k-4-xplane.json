@@ -1,0 +1,42 @@
+{
+  "$schema": "../../schemas/profile.schema.json",
+  "format": "simpit-profile",
+  "version": 1,
+  "id": "bf-109k-4-xplane",
+  "order": 451,
+  "cockpit": "bf-109k-4",
+  "name": "Any propeller aircraft",
+  "sim": "xplane",
+  "simName": "X-Plane 12",
+  "about": "For any propeller aircraft; X-Plane 12 brings no Bf 109 K-4 of its own. The throttle is a joystick axis, bound in X-Plane. The flap buttons do nothing here.",
+  "map": [
+    {"from":"LG_UP","to":"dref:sim/cockpit2/controls/gear_handle_down","text":"Landing gear up","values":[null,0],"sure":true},
+    {"from":"LG_DOWN","to":"dref:sim/cockpit2/controls/gear_handle_down","text":"Landing gear down","values":[null,1],"sure":true},
+    {"from":"LG_EMG_RLS","text":"Emergency gear extension","acts":["cmd:sim/flight_controls/landing_gear_emer_off","cmd:sim/flight_controls/landing_gear_emer_on"],"sure":true},
+    {"from":"TRIM_WHEEL_UP","text":"Trim nose up","acts":[null,"cmd:sim/flight_controls/pitch_trim_up"],"sure":true},
+    {"from":"TRIM_WHEEL_DOWN","text":"Trim nose down","acts":[null,"cmd:sim/flight_controls/pitch_trim_down"],"sure":true},
+    {"from":"TAIL_LOCK","to":"dref:sim/cockpit2/controls/tailwheel_lock_ratio","text":"Tail wheel lock","values":[0,1],"sure":true},
+    {"from":"RADIATOR_MODE","text":"Cowl flaps","acts":[null,"cmd:sim/flight_controls/cowl_flaps_closed",null,"cmd:sim/flight_controls/cowl_flaps_open"],"sure":true},
+    {"from":"MAGNETOS","to":"dref:sim/cockpit2/engine/actuators/ignition_key[0]","text":"Magnetos","values":[0,1,2,3],"sure":true},
+    {"from":"STARTER_HNDL","text":"Starter","acts":[null,"cmd:sim/starters/engage_starter_1"],"sure":true},
+    {"from":"FUEL_PRIMER_PUMP","to":"dref:sim/cockpit2/engine/actuators/primer_on[0]","text":"Primer","values":[0,1],"sure":true},
+    {"from":"FUEL_ON_OFF","text":"Fuel pumps","acts":["cmd:sim/fuel/fuel_pumps_off","cmd:sim/fuel/fuel_pumps_on"],"sure":true},
+    {"from":"ORD_EMG_DUMP","text":"Drop the tanks","acts":[null,"cmd:sim/flight_controls/drop_tank"],"sure":true},
+    {"from":"BAT_ON_OFF","to":"dref:sim/cockpit2/electrical/battery_on[0]","text":"Battery","values":[0,1],"sure":true},
+    {"from":"GEN_ON_OFF","to":"dref:sim/cockpit2/electrical/generator_on[0]","text":"Generator","values":[0,1],"sure":true},
+    {"from":"RADIO_ON_OFF","to":"dref:sim/cockpit2/switches/avionics_power_on","text":"Avionics power","values":[0,1],"sure":true},
+    {"from":"PIT_HEAT_ON_OFF","to":"dref:sim/cockpit2/ice/ice_pitot_heat_on_pilot","text":"Pitot heat","values":[0,1],"sure":true},
+    {"from":"NAV_LIGHTS_ON_OFF","to":"dref:sim/cockpit2/switches/navigation_lights_on","text":"Navigation lights","values":[0,1],"sure":true},
+    {"from":"L_UV_BRIGHT","to":"dref:sim/cockpit2/switches/panel_brightness_ratio[0]","text":"Flood light","scale":[0,1],"sure":true},
+    {"from":"R_UV_BRIGHT","to":"dref:sim/cockpit2/switches/instrument_brightness_ratio[0]","text":"Instrument light","scale":[0,1],"sure":true},
+    {"from":"SIGHT_BRIGHT","to":"dref:sim/cockpit2/switches/HUD_brightness_ratio","text":"HUD brightness","scale":[0,1],"sure":true},
+    {"from":"TRG_SAFETY","to":"dref:sim/cockpit2/weapons/master_arm","text":"Master arm","values":[0,1],"sure":true},
+    {"from":"CANOPY_OPEN","to":"dref:sim/cockpit2/switches/canopy_open","text":"Canopy","values":[1,0],"sure":true},
+    {"from":"ALT_PRESS_SET","text":"Altimeter setting","acts":["cmd:sim/instruments/barometer_down","cmd:sim/instruments/barometer_up"],"sure":true}
+  ],
+  "out": [
+    {"from":"dref:sim/flightmodel2/gear/deploy_ratio[1]","to":"LANDINGGEARGREENLIGHTLEFT","text":"Gear down","on":[0.99,1.01]},
+    {"from":"dref:sim/flightmodel2/gear/deploy_ratio[1]","to":"LANDINGGEARGREENLIGHTRIGHT","text":"Gear down","on":[0.99,1.01]},
+    {"from":"dref:sim/cockpit2/annunciators/fuel_quantity","to":"FUEL_RESERVE_LAMP","text":"Fuel low"}
+  ]
+}
